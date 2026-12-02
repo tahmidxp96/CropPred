@@ -47,6 +47,24 @@
         "sha256": "75c7e2e14cfd1585fbbb6df0ae9755cdf3f927a804aef455f9e5837394c70f33",
         "source": "simulated"
       },
+      "crop_1995_2004.csv": {
+        "note": "Supplied by the project owner from a local folder; original download source not documented. Aus only, 11 districts.",
+        "recorded_at": "2026-12-02",
+        "sha256": "255ca95ef63bdab6b221c8994a15236717eba69284964388dbf570e0985a2a5b",
+        "source": "district rice records (old greater districts), believed BBS"
+      },
+      "crop_2005_2014.csv": {
+        "note": "Supplied by the project owner from a local folder; original download source not documented. Aus/Aman/Boro, 17 districts.",
+        "recorded_at": "2026-12-02",
+        "sha256": "48a683c30f8b89edcf94436b6950246493ad4c995e19ef76cf6e284aecdd75a5",
+        "source": "district rice records (old greater districts), believed BBS"
+      },
+      "division_agroclimatic_2000_2024.csv": {
+        "note": "Supplied by the project owner from a local folder; original download source not documented. 6 of 8 divisions; see docs/DATA_AUDIT.md for quality issues.",
+        "recorded_at": "2026-12-02",
+        "sha256": "9ef750c3b1aed59e3d943f73f0ad53d30d22ccee46f0f29766d3a23cb72b5fa7",
+        "source": "division-level yield + weather table, origin unknown"
+      },
       "nasa_weather.csv": {
         "note": "2015-2024, community AG; snapshot of the data published in public/data/nasa_raw.json",
         "recorded_at": "2026-12-02",

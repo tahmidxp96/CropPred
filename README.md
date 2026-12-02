@@ -119,7 +119,7 @@ tests/                        pytest
 4. **NOAA CPC Oceanic Niño Index** (collected, not used by the model).
 5. **District boundaries:** geoBoundaries gbOpen BGD ADM2 (BBS, OCHA ROAP), CC BY 3.0 IGO.
 
-The explorer also shows two older tables (`historical_crop_raw.json`, 1995–2014, and `division_agroclimatic_raw.json`, 2000–2024) whose origin is not documented; the model no longer uses them.
+The explorer also shows two older tables, 1995–2014 greater-district rice records and a 2000–2024 division table, committed in `data/raw/` but not used by the model. [docs/DATA_AUDIT.md](docs/DATA_AUDIT.md) records what each supplied file contains, the typos and inconsistencies found, and what would unblock real labels.
 
 ---
 
