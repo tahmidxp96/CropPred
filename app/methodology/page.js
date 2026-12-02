@@ -17,6 +17,7 @@ export default function MethodologyPage() {
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: mount guard / reset before fetch
     setIsMounted(true);
   }, []);
 
@@ -207,7 +208,7 @@ export default function MethodologyPage() {
                     Step B: Standardization & Wide-Pivot Merge
                   </h4>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed max-w-4xl">
-                    Cleans phonetic conflicts in district identifiers (e.g., standardizing "Cox's Bazar" and "Coxs Bazar") and pivots long monthly weather rows into a flattened wide format to construct features on a single spatial row.
+                    Cleans phonetic conflicts in district identifiers (e.g., standardizing &quot;Cox&apos;s Bazar&quot; and &quot;Coxs Bazar&quot;) and pivots long monthly weather rows into a flattened wide format to construct features on a single spatial row.
                   </p>
                   
                   <div className="mt-3 max-w-4xl">
@@ -237,7 +238,7 @@ export default function MethodologyPage() {
                     Step C: Seasonal Aggregation & Feature Engineering
                   </h4>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed max-w-4xl">
-                    Aggregates monthly variables into crops' growing season windows (e.g., Aman growing months: June to November). Calculates custom agronomic markers (GDD, DTR, SWDI, flood/drought indices) to build final inputs.
+                    Aggregates monthly variables into crops&apos; growing season windows (e.g., Aman growing months: June to November). Calculates custom agronomic markers (GDD, DTR, SWDI, flood/drought indices) to build final inputs.
                   </p>
                   
                   <div className="mt-3 max-w-4xl">
@@ -315,7 +316,7 @@ export default function MethodologyPage() {
                 3. Root-Zone Soil Hydration (GWETROOT)
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Paddy rice requires sustained groundwater reserves. Surface soil moisture (GWETTOP, upper 5cm) fluctuates rapidly due to direct solar evaporation. The digital twin incorporates NASA's **Root-Zone Soil Wetness (0–100cm percolation layer, `GWETROOT`)** to model actual water availability at the crop roots:
+                Paddy rice requires sustained groundwater reserves. Surface soil moisture (GWETTOP, upper 5cm) fluctuates rapidly due to direct solar evaporation. The digital twin incorporates NASA&apos;s **Root-Zone Soil Wetness (0–100cm percolation layer, `GWETROOT`)** to model actual water availability at the crop roots:
               </p>
               <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
                 <div className="bg-[#0b0e14] p-2 rounded border border-slate-900">
