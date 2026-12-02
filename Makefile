@@ -1,5 +1,6 @@
 # CropPred pipeline. `make pipeline` rebuilds public/data/ from the committed raw snapshot.
-PY ?= python3
+PYTHON ?= python3
+PY ?= $(PYTHON)
 
 .PHONY: pipeline features train export historical fetch simulate-yields test check-reproducible
 
