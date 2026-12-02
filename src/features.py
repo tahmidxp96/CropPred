@@ -49,6 +49,10 @@ _ALIASES = {
     "jessor": "Jashore",
     "bogra": "Bogura",
     "coxsbazar": "Cox's Bazar",
+    "brahamanbaria": "Brahmanbaria",
+    "maulvibazar": "Moulvibazar",
+    "nawabganj": "Chapainawabganj",
+    "netrakona": "Netrokona",
 }
 
 
