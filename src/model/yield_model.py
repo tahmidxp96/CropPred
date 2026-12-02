@@ -53,12 +53,17 @@ class TrendAnomalyModel:
     # ------------------------------------------------------------ fitting
     def fit(self, df):
         """df: one row per (district, season, year) with yield_mtha and seasonal weather."""
-        self.trend_ = self._fit_trend(df)
+        self.fit_trend(df)
         self.climatology_ = df.groupby(KEYS)[ANOMALY_FEATURES].mean()
-        self.season_trend_ = self._fit_season_trend(df)
         residual = df["yield_mtha"].to_numpy() - self.predict_trend(df)
         self.regressor_ = XGBRegressor(**self.xgb_params)
         self.regressor_.fit(self._design(df), residual)
+        return self
+
+    def fit_trend(self, df):
+        """Fit only the trend lines (needs district, season, year, yield_mtha)."""
+        self.trend_ = self._fit_trend(df)
+        self.season_trend_ = self._fit_season_trend(df)
         self.last_year_ = int(df["year"].max())
         return self
 

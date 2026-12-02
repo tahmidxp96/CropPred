@@ -19,6 +19,7 @@ data/raw/*
 !data/raw/bbs_crop_yield.csv
 !data/raw/crop_1995_2004.csv
 !data/raw/crop_2005_2014.csv
+!data/raw/nasa_weather_2004_2014.csv
 !data/raw/division_agroclimatic_2000_2024.csv
 data/processed/
 model/*.joblib

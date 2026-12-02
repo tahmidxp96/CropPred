@@ -38,6 +38,23 @@ Trained on 2015–2021, scored on held-out 2022–2023. Written by `src/model/tr
 
 Pooled R² is high because Boro yields are about twice Aus yields. Within a single season R² is 65–69%, and on year-to-year anomalies it is about 0. See the Performance page and [MODEL_CARD.md](MODEL_CARD.md).
 
+## Test on real yields (2005–2014)
+
+The only real labels so far are the supplied 2005–2014 district table (`data/raw/crop_2005_2014.csv`): 16 districts, three seasons, 450 usable rows after dropping blank and implausible entries (`src/process/historical_labels.py`). `make historical` trains on 2005–2012 and scores 2013–2014, writing `public/data/historical_evaluation.json`, which the Performance page shows.
+
+| Predictor (no weather), test 2013–2014 | R² (%) | RMSE (t/ha) | MAE (t/ha) |
+| --- | --- | --- | --- |
+| Trend only | 85.86 | 0.309 | 0.245 |
+| Last year's yield | 85.36 | 0.313 | 0.212 |
+| District-season average | 81.45 | 0.354 | 0.301 |
+
+Whether weather adds skill can only be tested once the 2004–2014 weather for those districts is downloaded (the NASA POWER API must be reachable):
+
+```bash
+python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical   # writes data/raw/nasa_weather_2004_2014.csv
+make historical
+```
+
 ## Running the pipeline
 
 Python 3.12 (`.python-version`), pinned dependencies:
