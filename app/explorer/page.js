@@ -23,6 +23,7 @@ export default function DataExplorer() {
 
   // Fetch target dataset on demand to optimize performance
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: mount guard / reset before fetch
     setLoading(true);
     setError(null);
     setCurrentPage(1);

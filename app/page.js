@@ -30,6 +30,7 @@ export default function DigitalTwinDashboard() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: mount guard / reset before fetch
     setIsMounted(true);
     
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -707,7 +708,7 @@ export default function DigitalTwinDashboard() {
         {/* Section: Academic Context block */}
         <section className="glass-panel p-6 flex flex-col gap-6">
           <h2 className="text-xl font-bold text-white border-b border-slate-800 pb-3 flex items-center gap-2">
-            <Cpu className="text-emerald-500 w-6 h-6" /> Why this is a "Simplified Digital Twin"
+            <Cpu className="text-emerald-500 w-6 h-6" /> Why this is a &quot;Simplified Digital Twin&quot;
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-slate-300 leading-relaxed">
             <div className="flex flex-col gap-4">
@@ -829,7 +830,7 @@ export default function DigitalTwinDashboard() {
             <div className="flex flex-col gap-2">
               <h4 className="font-semibold text-white flex items-center gap-1.5"><AlertTriangle className="text-amber-500 w-4 h-4" /> Static Data Decoupling</h4>
               <p className="text-xs leading-relaxed text-slate-400">
-                This digital twin does not execute live machine learning inference inside the client's browser or inside server-side request boundaries. To keep server latency and hosting cost to a minimum, all outputs are statically compiled during local pipeline execution.
+                This digital twin does not execute live machine learning inference inside the client&apos;s browser or inside server-side request boundaries. To keep server latency and hosting cost to a minimum, all outputs are statically compiled during local pipeline execution.
               </p>
             </div>
           </div>
