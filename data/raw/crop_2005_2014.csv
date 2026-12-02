@@ -1,0 +1,466 @@
+District,Division,Year,Crop Type,Area(acres),Production(tons)
+Khulna,Khulna,2006,Aus Rice,10750.0,5557.0
+Jessor,Khulna,2006,Aus Rice,72520.0,75625.0
+Satkhira,Khulna,2006,Aus Rice,3720.0,3606.0
+Chuadanga,Khulna,2006,Aus Rice,20660.0,15796.0
+Chittagong,Chittagong,2006,Aus Rice,91835.0,86859.0
+Cox's Bazar,Chittagong,2006,Aus Rice,1725.0,1897.0
+Chandpur,Chittagong,2006,Aus Rice,37490.0,24838.0
+Feni,Chittagong,2006,Aus Rice,34435.0,25262.0
+Comilla,Chittagong,2006,Aus Rice,116225.0,90069.0
+Rangamati,Chittagong,2006,Aus Rice,12790.0,7989.0
+Noakhali,Chittagong,2006,Aus Rice,82155.0,56648.0
+Khagrachhari,Chittagong,2006,Aus Rice,6585.0,5111.0
+Dinajpur,North region,2006,Aus Rice,19260.0,14343.0
+Rangpur,North region,2006,Aus Rice,0.0,0.0
+Rajshahi,North region,2006,Aus Rice,76925.0,67169.0
+Bogura,North region,2006,Aus Rice,20940.0,15891.0
+Khulna,Khulna,2007,Aus Rice,13695.0,8060.0
+Jessor,Khulna,2007,Aus Rice,86660.0,80571.0
+Satkhira,Khulna,2007,Aus Rice,3175.0,2955.0
+Chuadanga,Khulna,2007,Aus Rice,27555.0,19851.0
+Chittagong,Chittagong,2007,Aus Rice,99600.0,93523.0
+Cox's Bazar,Chittagong,2007,Aus Rice,1765.0,1837.0
+Chandpur,Chittagong,2007,Aus Rice,23450.0,15610.0
+Feni,Chittagong,2007,Aus Rice,32765.0,18206.0
+Comilla,Chittagong,2007,Aus Rice,77375.0,50677.0
+Rangamati,Chittagong,2007,Aus Rice,15435.0,8723.0
+Noakhali,Chittagong,2007,Aus Rice,98060.0,47722.0
+Khagrachhari,Chittagong,2007,Aus Rice,6545.0,5791.0
+Dinajpur,North region,2007,Aus Rice,25145.0,17608.0
+Rangpur,North region,2007,Aus Rice,,
+Rajshahi,North region,2007,Aus Rice,105520.0,84331.0
+Bogura,North region,2007,Aus Rice,52555.0,44430.0
+Khulna,Khulna,2008,Aus Rice,18980.0,11594.0
+Jessor,Khulna,2008,Aus Rice,99345.0,93031.0
+Satkhira,Khulna,2008,Aus Rice,6080.0,4559.0
+Chuadanga,Khulna,2008,Aus Rice,33950.0,27860.0
+Chittagong,Chittagong,2008,Aus Rice,103450.0,102177.0
+Cox's Bazar,Chittagong,2008,Aus Rice,1785.0,1871.0
+Chandpur,Chittagong,2008,Aus Rice,31390.0,23942.0
+Feni,Chittagong,2008,Aus Rice,34055.0,24654.0
+Comilla,Chittagong,2008,Aus Rice,124460.0,99278.0
+Rangamati,Chittagong,2008,Aus Rice,16345.0,9965.0
+Noakhali,Chittagong,2008,Aus Rice,100010.0,50873.0
+Khagrachhari,Chittagong,2008,Aus Rice,6440.0,4864.0
+Dinajpur,North region,2008,Aus Rice,22755.0,22245.0
+Rangpur,North region,2008,Aus Rice,0.0,0.0
+Rajshahi,North region,2008,Aus Rice,123455.0,115356.0
+Bogura,North region,2008,Aus Rice,71915.0,60130.0
+Khulna,Khulna,2009,Aus Rice,14517.0,8320.0
+Jessor,Khulna,2009,Aus Rice,80943.0,71742.0
+Satkhira,Khulna,2009,Aus Rice,8467.0,7425.0
+Chuadanga,Khulna,2009,Aus Rice,25372.0,19735.0
+Chittagong,Chittagong,2009,Aus Rice,104473.0,102418.0
+Cox's Bazar,Chittagong,2009,Aus Rice,1632.0,2209.0
+Chandpur,Chittagong,2009,Aus Rice,29625.0,21373.0
+Feni,Chittagong,2009,Aus Rice,29975.0,24875.0
+Comilla,Chittagong,2009,Aus Rice,160828.0,137086.0
+Rangamati,Chittagong,2009,Aus Rice,15118.0,9203.0
+Noakhali,Chittagong,2009,Aus Rice,110616.0,67155.0
+Khagrachhari,Chittagong,2009,Aus Rice,5891.0,4382.0
+Dinajpur,North region,2009,Aus Rice,9578.0,7826.0
+Rangpur,North region,2009,Aus Rice,0.0,0.0
+Rajshahi,North region,2009,Aus Rice,76695.0,63960.0
+Bogura,North region,2009,Aus Rice,40894.0,27889.0
+Khulna,Khulna,2010,Aus Rice,13986.0,8569.0
+Jessor,Khulna,2010,Aus Rice,110794.0,106195.0
+Satkhira,Khulna,2010,Aus Rice,21273.0,20849.0
+Chuadanga,Khulna,2010,Aus Rice,28466.0,23164.0
+Chittagong,Chittagong,2010,Aus Rice,108306.0,102349.0
+Cox's Bazar,Chittagong,2010,Aus Rice,12494.0,13572.0
+Chandpur,Chittagong,2010,Aus Rice,29093.0,22558.0
+Feni,Chittagong,2010,Aus Rice,29604.0,22156.0
+Comilla,Chittagong,2010,Aus Rice,161742.0,141448.0
+Rangamati,Chittagong,2010,Aus Rice,14254.0,9280.0
+Noakhali,Chittagong,2010,Aus Rice,146057.0,91366.0
+Khagrachhari,Chittagong,2010,Aus Rice,6072.0,4763.0
+Dinajpur,North region,2010,Aus Rice,10705.0,8603.0
+Rangpur,North region,2010,Aus Rice,0.0,0.0
+Rajshahi,North region,2010,Aus Rice,97528.0,85089.0
+Bogura,North region,2010,Aus Rice,54746.0,43404.0
+Khulna,Khulna,2011,Aus Rice,17965.0,10584.0
+Jessor,Khulna,2011,Aus Rice,107093.0,106649.0
+Satkhira,Khulna,2011,Aus Rice,22237.0,23451.0
+Chuadanga,Khulna,2011,Aus Rice,35404.0,37880.0
+Chittagong,Chittagong,2011,Aus Rice,111671.0,108080.0
+Cox's Bazar,Chittagong,2011,Aus Rice,7804.0,8779.0
+Chandpur,Chittagong,2011,Aus Rice,24538.0,24282.0
+Feni,Chittagong,2011,Aus Rice,30420.0,29897.0
+Comilla,Chittagong,2011,Aus Rice,172231.0,157418.0
+Rangamati,Chittagong,2011,Aus Rice,15515.0,9890.0
+Noakhali,Chittagong,2011,Aus Rice,145880.0,96321.0
+Khagrachhari,Chittagong,2011,Aus Rice,5961.0,5182.0
+Dinajpur,North region,2011,Aus Rice,14314.0,15678.0
+Rangpur,North region,2011,Aus Rice,1250.0,1004.0
+Rajshahi,North region,2011,Aus Rice,107702.0,106330.0
+Bogura,North region,2011,Aus Rice,63314.0,53248.0
+Khulna,Khulna,2012,Aus Rice,20883.0,19150.0
+Jessor,Khulna,2012,Aus Rice,150043.0,111964.0
+Satkhira,Khulna,2012,Aus Rice,11817.0,6733.0
+Chuadanga,Khulna,2012,Aus Rice,20271.0,20089.0
+Chittagong,Chittagong,2012,Aus Rice,108712.0,107343.0
+Cox's Bazar,Chittagong,2012,Aus Rice,5676.0,5690.0
+Chandpur,Chittagong,2012,Aus Rice,24725.0,22360.0
+Feni,Chittagong,2012,Aus Rice,30734.0,27255.0
+Comilla,Chittagong,2012,Aus Rice,166611.0,161670.0
+Rangamati,Chittagong,2012,Aus Rice,16131.0,9899.0
+Noakhali,Chittagong,2012,Aus Rice,141596.0,94064.0
+Khagrachhari,Chittagong,2012,Aus Rice,6243.0,4943.0
+Dinajpur,North region,2012,Aus Rice,54201.0,30776.0
+Rangpur,North region,2012,Aus Rice,1200.0,1068.0
+Rajshahi,North region,2012,Aus Rice,117019.0,102336.0
+Bogura,North region,2012,Aus Rice,57296.0,50923.0
+Khulna,Khulna,2013,Aus Rice,19414.0,17413.0
+Jessor,Khulna,2013,Aus Rice,149043.0,105251.0
+Satkhira,Khulna,2013,Aus Rice,9763.0,5621.0
+Chuadanga,Khulna,2013,Aus Rice,20873.0,22977.0
+Chittagong,Chittagong,2013,Aus Rice,109163.0,110758.0
+Cox's Bazar,Chittagong,2013,Aus Rice,5347.0,4747.0
+Chandpur,Chittagong,2013,Aus Rice,25344.0,22552.0
+Feni,Chittagong,2013,Aus Rice,33181.0,27035.0
+Comilla,Chittagong,2013,Aus Rice,172392.0,189004.0
+Rangamati,Chittagong,2013,Aus Rice,14036.0,9968.0
+Noakhali,Chittagong,2013,Aus Rice,142964.0,93622.0
+Khagrachhari,Chittagong,2013,Aus Rice,6114.0,4570.0
+Dinajpur,North region,2013,Aus Rice,57176.0,37392.0
+Rangpur,North region,2013,Aus Rice,0.0,0.0
+Rajshahi,North region,2013,Aus Rice,117246.0,103380.0
+Bogura,North region,2013,Aus Rice,57296.0,56120.0
+Khulna,Khulna,2014,Aus Rice,8392.0,4525.0
+Jessor,Khulna,2014,Aus Rice,84690.0,96397.0
+Satkhira,Khulna,2014,Aus Rice,20051.0,20133.0
+Chuadanga,Khulna,2014,Aus Rice,63034.0,70287.0
+Chittagong,Chittagong,2014,Aus Rice,108575.0,108026.0
+Cox's Bazar,Chittagong,2014,Aus Rice,4405.0,4110.0
+Chandpur,Chittagong,2014,Aus Rice,29308.0,25969.0
+Feni,Chittagong,2014,Aus Rice,29269.0,26338.0
+Comilla,Chittagong,2014,Aus Rice,169961.0,172306.0
+Rangamati,Chittagong,2014,Aus Rice,17241.0,11414.0
+Noakhali,Chittagong,2014,Aus Rice,132752.0,93409.0
+Khagrachhari,Chittagong,2014,Aus Rice,6406.0,4687.0
+Dinajpur,North region,2014,Aus Rice,12067.0,11216.0
+Rangpur,North region,2014,Aus Rice,3275.0,3438.0
+Rajshahi,North region,2014,Aus Rice,96094.0,111467.0
+Bogura,North region,2014,Aus Rice,56081.0,52125.0
+Khulna,Khulna,2006,Aman Rice,274505.0,220009.0
+Jessor,Khulna,2006,Aman Rice,330570.0,332764.0
+Satkhira,Khulna,2006,Aman Rice,245990.0,257794.0
+Chuadanga,Khulna,2006,Aman Rice,89290.0,76724.0
+Chittagong,Chittagong,2006,Aman Rice,459145.0,456501.0
+Cox's Bazar,Chittagong,2006,Aman Rice,174520.0,188959.0
+Chandpur,Chittagong,2006,Aman Rice,117990.0,77183.0
+Feni,Chittagong,2006,Aman Rice,144220.0,145924.0
+Comilla,Chittagong,2006,Aman Rice,361495.0,276646.0
+Rangamati,Chittagong,2006,Aman Rice,22705.0,22788.0
+Noakhali,Chittagong,2006,Aman Rice,278360.0,188034.0
+Khagrachhari,Chittagong,2006,Aman Rice,58020.0,58698.0
+Dinajpur,North region,2006,Aman Rice,568075.0,469396.0
+Rangpur,North region,2006,Aman Rice,349160.0,330083.0
+Rajshahi,North region,2006,Aman Rice,169020.0,147656.0
+Bogura,North region,2006,Aman Rice,421930.0,372447.0
+Khulna,Khulna,2007,Aman Rice,267735.0,192869.0
+Jessor,Khulna,2007,Aman Rice,339730.0,354555.0
+Satkhira,Khulna,2007,Aman Rice,243320.0,227075.0
+Chuadanga,Khulna,2007,Aman Rice,87165.0,86416.0
+Chittagong,Chittagong,2007,Aman Rice,450770.0,440316.0
+Cox's Bazar,Chittagong,2007,Aman Rice,161305.0,174746.0
+Chandpur,Chittagong,2007,Aman Rice,84070.0,42389.0
+Feni,Chittagong,2007,Aman Rice,107910.0,104925.0
+Comilla,Chittagong,2007,Aman Rice,366095.0,279798.0
+Rangamati,Chittagong,2007,Aman Rice,18030.0,16982.0
+Noakhali,Chittagong,2007,Aman Rice,248240.0,125346.0
+Khagrachhari,Chittagong,2007,Aman Rice,71655.0,61395.0
+Dinajpur,North region,2007,Aman Rice,569720.0,553907.0
+Rangpur,North region,2007,Aman Rice,333875.0,265742.0
+Rajshahi,North region,2007,Aman Rice,170430.0,177145.0
+Bogura,North region,2007,Aman Rice,411435.0,365945.0
+Khulna,Khulna,2008,Aman Rice,264390.0,212203.0
+Jessor,Khulna,2008,Aman Rice,349635.0,346735.0
+Satkhira,Khulna,2008,Aman Rice,272105.0,287569.0
+Chuadanga,Khulna,2008,Aman Rice,97585.0,94440.0
+Chittagong,Chittagong,2008,Aman Rice,474045.0,469112.0
+Cox's Bazar,Chittagong,2008,Aman Rice,176510.0,212418.0
+Chandpur,Chittagong,2008,Aman Rice,118510.0,79282.0
+Feni,Chittagong,2008,Aman Rice,127440.0,125732.0
+Comilla,Chittagong,2008,Aman Rice,382070.0,327417.0
+Rangamati,Chittagong,2008,Aman Rice,24075.0,22333.0
+Noakhali,Chittagong,2008,Aman Rice,279060.0,193174.0
+Khagrachhari,Chittagong,2008,Aman Rice,72520.0,75935.0
+Dinajpur,North region,2008,Aman Rice,604585.0,602007.0
+Rangpur,North region,2008,Aman Rice,348050.0,320885.0
+Rajshahi,North region,2008,Aman Rice,171015.0,179016.0
+Bogura,North region,2008,Aman Rice,443735.0,386283.0
+Khulna,Khulna,2009,Aman Rice,217912.0,215848.0
+Jessor,Khulna,2009,Aman Rice,341226.0,313555.0
+Satkhira,Khulna,2009,Aman Rice,207649.0,193309.0
+Chuadanga,Khulna,2009,Aman Rice,113537.0,104373.0
+Chittagong,Chittagong,2009,Aman Rice,469442.0,489931.0
+Cox's Bazar,Chittagong,2009,Aman Rice,181152.0,224699.0
+Chandpur,Chittagong,2009,Aman Rice,129394.0,99443.0
+Feni,Chittagong,2009,Aman Rice,141039.0,147174.0
+Comilla,Chittagong,2009,Aman Rice,368455.0,341627.0
+Rangamati,Chittagong,2009,Aman Rice,23922.0,25537.0
+Noakhali,Chittagong,2009,Aman Rice,288961.0,216300.0
+Khagrachhari,Chittagong,2009,Aman Rice,77761.0,87202.0
+Dinajpur,North region,2009,Aman Rice,607395.0,581075.0
+Rangpur,North region,2009,Aman Rice,357770.0,346055.0
+Rajshahi,North region,2009,Aman Rice,187090.0,193581.0
+Bogura,North region,2009,Aman Rice,441965.0,366445.0
+Khulna,Khulna,2010,Aman Rice,200321.0,176017.0
+Jessor,Khulna,2010,Aman Rice,375560.0,332402.0
+Satkhira,Khulna,2010,Aman Rice,251482.0,286059.0
+Chuadanga,Khulna,2010,Aman Rice,109103.0,96142.0
+Chittagong,Chittagong,2010,Aman Rice,458472.0,478656.0
+Cox's Bazar,Chittagong,2010,Aman Rice,184632.0,207762.0
+Chandpur,Chittagong,2010,Aman Rice,129839.0,82066.0
+Feni,Chittagong,2010,Aman Rice,162124.0,191320.0
+Comilla,Chittagong,2010,Aman Rice,361548.0,349487.0
+Rangamati,Chittagong,2010,Aman Rice,23578.0,24352.0
+Noakhali,Chittagong,2010,Aman Rice,291268.0,211545.0
+Khagrachhari,Chittagong,2010,Aman Rice,75644.0,88001.0
+Dinajpur,North region,2010,Aman Rice,604853.0,637965.0
+Rangpur,North region,2010,Aman Rice,343825.0,368115.0
+Rajshahi,North region,2010,Aman Rice,181820.0,201370.0
+Bogura,North region,2010,Aman Rice,453517.0,396788.0
+Khulna,Khulna,2011,Aman Rice,206177.0,181186.0
+Jessor,Khulna,2011,Aman Rice,336037.0,353267.0
+Satkhira,Khulna,2011,Aman Rice,207797.0,219388.0
+Chuadanga,Khulna,2011,Aman Rice,107381.0,122987.0
+Chittagong,Chittagong,2011,Aman Rice,455458.0,467750.0
+Cox's Bazar,Chittagong,2011,Aman Rice,182297.0,213334.0
+Chandpur,Chittagong,2011,Aman Rice,108525.0,77592.0
+Feni,Chittagong,2011,Aman Rice,162522.0,188358.0
+Comilla,Chittagong,2011,Aman Rice,352781.0,342915.0
+Rangamati,Chittagong,2011,Aman Rice,24155.0,25746.0
+Noakhali,Chittagong,2011,Aman Rice,293415.0,220437.0
+Khagrachhari,Chittagong,2011,Aman Rice,76231.0,89607.0
+Dinajpur,North region,2011,Aman Rice,610853.0,606407.0
+Rangpur,North region,2011,Aman Rice,358971.0,388317.0
+Rajshahi,North region,2011,Aman Rice,180053.0,185350.0
+Bogura,North region,2011,Aman Rice,453143.0,428279.0
+Khulna,Khulna,2012,Aman Rice,228120.0,208540.0
+Jessor,Khulna,2012,Aman Rice,327742.0,317470.0
+Satkhira,Khulna,2012,Aman Rice,230873.0,250523.0
+Chuadanga,Khulna,2012,Aman Rice,107457.0,119763.0
+Chittagong,Chittagong,2012,Aman Rice,444559.0,474409.0
+Cox's Bazar,Chittagong,2012,Aman Rice,181104.0,221200.0
+Chandpur,Chittagong,2012,Aman Rice,116604.0,90938.0
+Feni,Chittagong,2012,Aman Rice,159379.0,182253.0
+Comilla,Chittagong,2012,Aman Rice,355550.0,338564.0
+Rangamati,Chittagong,2012,Aman Rice,24009.0,24566.0
+Noakhali,Chittagong,2012,Aman Rice,307792.0,234188.0
+Khagrachhari,Chittagong,2012,Aman Rice,76139.0,91560.0
+Dinajpur,North region,2012,Aman Rice,607702.0,631882.0
+Rangpur,North region,2012,Aman Rice,385735.0,408861.0
+Rajshahi,North region,2012,Aman Rice,171087.0,196898.0
+Bogura,North region,2012,Aman Rice,449903.0,448188.0
+Khulna,Khulna,2013,Aman Rice,134596.0,125844.0
+Jessor,Khulna,2013,Aman Rice,500714.0,350174.0
+Satkhira,Khulna,2013,Aman Rice,239487.0,250786.0
+Chuadanga,Khulna,2013,Aman Rice,227391.0,273828.0
+Chittagong,Chittagong,2013,Aman Rice,440237.0,477130.0
+Cox's Bazar,Chittagong,2013,Aman Rice,178357.0,179658.0
+Chandpur,Chittagong,2013,Aman Rice,91446.0,70130.0
+Feni,Chittagong,2013,Aman Rice,165594.0,196532.0
+Comilla,Chittagong,2013,Aman Rice,347072.0,326956.0
+Rangamati,Chittagong,2013,Aman Rice,24542.0,27076.0
+Noakhali,Chittagong,2013,Aman Rice,306912.0,235917.0
+Khagrachhari,Chittagong,2013,Aman Rice,67204.0,78135.0
+Dinajpur,North region,2013,Aman Rice,195229.0,166802.0
+Rangpur,North region,2013,Aman Rice,384166.0,426809.0
+Rajshahi,North region,2013,Aman Rice,117370.0,118453.0
+Bogura,North region,2013,Aman Rice,455471.0,468936.0
+Khulna,Khulna,2014,Aman Rice,247129.0,255133.0
+Jessor,Khulna,2014,Aman Rice,322696.0,338975.0
+Satkhira,Khulna,2014,Aman Rice,230416.0,279166.0
+Chuadanga,Khulna,2014,Aman Rice,90259.0,99997.0
+Chittagong,Chittagong,2014,Aman Rice,437253.0,495198.0
+Cox's Bazar,Chittagong,2014,Aman Rice,179172.0,175192.0
+Chandpur,Chittagong,2014,Aman Rice,105836.0,71142.0
+Feni,Chittagong,2014,Aman Rice,163459.0,187203.0
+Comilla,Chittagong,2014,Aman Rice,343998.0,292803.0
+Rangamati,Chittagong,2014,Aman Rice,24900.0,27810.0
+Noakhali,Chittagong,2014,Aman Rice,313536.0,248264.0
+Khagrachhari,Chittagong,2014,Aman Rice,68359.0,78366.0
+Dinajpur,North region,2014,Aman Rice,300796.0,339766.0
+Rangpur,North region,2014,Aman Rice,388989.0,435563.0
+Rajshahi,North region,2014,Aman Rice,527641.0,605457.0
+Bogura,North region,2014,Aman Rice,448004.0,480483.0
+Khulna,Khulna,2006,Boro Rice,85440.0,113713.0
+Jessor,Khulna,2006,Boro Rice,339140.0,591955.0
+Satkhira,Khulna,2006,Boro Rice,140060.0,216233.0
+Chuadanga,Khulna,2006,Boro Rice,77735.0,116240.0
+Chittagong,Chittagong,2006,Boro Rice,173745.0,188662.0
+Cox's Bazar,Chittagong,2006,Boro Rice,98315.0,120848.0
+Chandpur,Chittagong,2006,Boro Rice,160920.0,205306.0
+Feni,Chittagong,2006,Boro Rice,70650.0,94490.0
+Comilla,Chittagong,2006,Boro Rice,393100.0,557585.0
+Rangamati,Chittagong,2006,Boro Rice,17755.0,20631.0
+Noakhali,Chittagong,2006,Boro Rice,109930.0,156504.0
+Khagrachhari,Chittagong,2006,Boro Rice,20915.0,27770.0
+Dinajpur,North region,2006,Boro Rice,397155.0,603367.0
+Rangpur,North region,2006,Boro Rice,285785.0,429051.0
+Rajshahi,North region,2006,Boro Rice,178155.0,288762.0
+Bogura,North region,2006,Boro Rice,464335.0,677991.0
+Khulna,Khulna,2007,Boro Rice,92835.0,149530.0
+Jessor,Khulna,2007,Boro Rice,374070.0,584947.0
+Satkhira,Khulna,2007,Boro Rice,158255.0,234407.0
+Chuadanga,Khulna,2007,Boro Rice,88510.0,141753.0
+Chittagong,Chittagong,2007,Boro Rice,189150.0,260882.0
+Cox's Bazar,Chittagong,2007,Boro Rice,128250.0,176572.0
+Chandpur,Chittagong,2007,Boro Rice,168430.0,252391.0
+Feni,Chittagong,2007,Boro Rice,85410.0,129323.0
+Comilla,Chittagong,2007,Boro Rice,396225.0,610166.0
+Rangamati,Chittagong,2007,Boro Rice,16395.0,23936.0
+Noakhali,Chittagong,2007,Boro Rice,134640.0,222981.0
+Khagrachhari,Chittagong,2007,Boro Rice,23155.0,32335.0
+Dinajpur,North region,2007,Boro Rice,417325.0,670664.0
+Rangpur,North region,2007,Boro Rice,299335.0,472357.0
+Rajshahi,North region,2007,Boro Rice,193860.0,341679.0
+Bogura,North region,2007,Boro Rice,469185.0,759711.0
+Khulna,Khulna,2008,Boro Rice,98333.0,139626.0
+Jessor,Khulna,2008,Boro Rice,375624.0,600007.0
+Satkhira,Khulna,2008,Boro Rice,166257.0,238982.0
+Chuadanga,Khulna,2008,Boro Rice,104716.0,167878.0
+Chittagong,Chittagong,2008,Boro Rice,158431.0,209701.0
+Cox's Bazar,Chittagong,2008,Boro Rice,124899.0,157830.0
+Chandpur,Chittagong,2008,Boro Rice,164888.0,229990.0
+Feni,Chittagong,2008,Boro Rice,78201.0,117168.0
+Comilla,Chittagong,2008,Boro Rice,397944.0,598873.0
+Rangamati,Chittagong,2008,Boro Rice,17017.0,25032.0
+Noakhali,Chittagong,2008,Boro Rice,1331128.0,214076.0
+Khagrachhari,Chittagong,2008,Boro Rice,24090.0,28557.0
+Dinajpur,North region,2008,Boro Rice,435497.0,671440.0
+Rangpur,North region,2008,Boro Rice,304290.0,483725.0
+Rajshahi,North region,2008,Boro Rice,195615.0,326367.0
+Bogura,North region,2008,Boro Rice,466761.0,782885.0
+Khulna,Khulna,2009,Boro Rice,106157.0,158228.0
+Jessor,Khulna,2009,Boro Rice,386873.0,627644.0
+Satkhira,Khulna,2009,Boro Rice,179856.0,263082.0
+Chuadanga,Khulna,2009,Boro Rice,105278.0,174804.0
+Chittagong,Chittagong,2009,Boro Rice,169489.0,233924.0
+Cox's Bazar,Chittagong,2009,Boro Rice,125575.0,160382.0
+Chandpur,Chittagong,2009,Boro Rice,162475.0,270438.0
+Feni,Chittagong,2009,Boro Rice,78097.0,102311.0
+Comilla,Chittagong,2009,Boro Rice,407809.0,640814.0
+Rangamati,Chittagong,2009,Boro Rice,18186.0,27491.0
+Noakhali,Chittagong,2009,Boro Rice,142813.0,219398.0
+Khagrachhari,Chittagong,2009,Boro Rice,27888.0,33551.0
+Dinajpur,North region,2009,Boro Rice,435378.0,665415.0
+Rangpur,North region,2009,Boro Rice,314804.0,515483.0
+Rajshahi,North region,2009,Boro Rice,176055.0,272891.0
+Bogura,North region,2009,Boro Rice,463370.0,747627.0
+Khulna,Khulna,2010,Boro Rice,107614.0,162899.0
+Jessor,Khulna,2010,Boro Rice,384554.0,647016.0
+Satkhira,Khulna,2010,Boro Rice,180942.0,260274.0
+Chuadanga,Khulna,2010,Boro Rice,102732.0,157103.0
+Chittagong,Chittagong,2010,Boro Rice,171963.0,233916.0
+Cox's Bazar,Chittagong,2010,Boro Rice,125430.0,165411.0
+Chandpur,Chittagong,2010,Boro Rice,164887.0,258904.0
+Feni,Chittagong,2010,Boro Rice,77123.0,109236.0
+Comilla,Chittagong,2010,Boro Rice,401849.0,632742.0
+Rangamati,Chittagong,2010,Boro Rice,20376.0,30774.0
+Noakhali,Chittagong,2010,Boro Rice,144502.0,228637.0
+Khagrachhari,Chittagong,2010,Boro Rice,25722.0,36266.0
+Dinajpur,North region,2010,Boro Rice,435223.0,667421.0
+Rangpur,North region,2010,Boro Rice,316099.0,480287.0
+Rajshahi,North region,2010,Boro Rice,180307.0,292510.0
+Bogura,North region,2010,Boro Rice,461051.0,696400.0
+Khulna,Khulna,2011,Boro Rice,118943.0,171587.0
+Jessor,Khulna,2011,Boro Rice,385042.0,649269.0
+Satkhira,Khulna,2011,Boro Rice,182071.0,265357.0
+Chuadanga,Khulna,2011,Boro Rice,99496.0,154396.0
+Chittagong,Chittagong,2011,Boro Rice,166150.0,227322.0
+Cox's Bazar,Chittagong,2011,Boro Rice,123621.0,168045.0
+Chandpur,Chittagong,2011,Boro Rice,162771.0,254239.0
+Feni,Chittagong,2011,Boro Rice,85113.0,119962.0
+Comilla,Chittagong,2011,Boro Rice,401980.0,623052.0
+Rangamati,Chittagong,2011,Boro Rice,20016.0,27126.0
+Noakhali,Chittagong,2011,Boro Rice,146257.0,229450.0
+Khagrachhari,Chittagong,2011,Boro Rice,26134.0,35650.0
+Dinajpur,North region,2011,Boro Rice,430005.0,660743.0
+Rangpur,North region,2011,Boro Rice,326938.0,497748.0
+Rajshahi,North region,2011,Boro Rice,189045.0,311571.0
+Bogura,North region,2011,Boro Rice,458969.0,692543.0
+Khulna,Khulna,2012,Boro Rice,1115081.0,172068.0
+Jessor,Khulna,2012,Boro Rice,381693.0,644883.0
+Satkhira,Khulna,2012,Boro Rice,178811.0,270255.0
+Chuadanga,Khulna,2012,Boro Rice,96867.0,149012.0
+Chittagong,Chittagong,2012,Boro Rice,165897.0,251413.0
+Cox's Bazar,Chittagong,2012,Boro Rice,122233.0,169475.0
+Chandpur,Chittagong,2012,Boro Rice,161352.0,233621.0
+Feni,Chittagong,2012,Boro Rice,82007.0,121705.0
+Comilla,Chittagong,2012,Boro Rice,395077.0,635359.0
+Rangamati,Chittagong,2012,Boro Rice,11832.0,16623.0
+Noakhali,Chittagong,2012,Boro Rice,144759.0,232474.0
+Khagrachhari,Chittagong,2012,Boro Rice,25383.0,33326.0
+Dinajpur,North region,2012,Boro Rice,425555.0,696518.0
+Rangpur,North region,2012,Boro Rice,326753.0,537696.0
+Rajshahi,North region,2012,Boro Rice,184627.0,302833.0
+Bogura,North region,2012,Boro Rice,454736.0,730444.0
+Khulna,Khulna,2013,Boro Rice,121589.0,198721.0
+Jessor,Khulna,2013,Boro Rice,392454.0,654035.0
+Satkhira,Khulna,2013,Boro Rice,186159.0,287339.0
+Chuadanga,Khulna,2013,Boro Rice,101707.0,150362.0
+Chittagong,Chittagong,2013,Boro Rice,156762.0,213771.0
+Cox's Bazar,Chittagong,2013,Boro Rice,123297.0,177172.0
+Chandpur,Chittagong,2013,Boro Rice,158722.0,210305.0
+Feni,Chittagong,2013,Boro Rice,81950.0,121469.0
+Comilla,Chittagong,2013,Boro Rice,397271.0,615555.0
+Rangamati,Chittagong,2013,Boro Rice,18759.0,30629.0
+Noakhali,Chittagong,2013,Boro Rice,152793.0,259655.0
+Khagrachhari,Chittagong,2013,Boro Rice,25280.0,34202.0
+Dinajpur,North region,2013,Boro Rice,431169.0,717878.0
+Rangpur,North region,2013,Boro Rice,331530.0,572403.0
+Rajshahi,North region,2013,Boro Rice,180726.0,286351.0
+Bogura,North region,2013,Boro Rice,461593.0,756043.0
+Khulna,Khulna,2014,Boro Rice,121130.0,190876.0
+Jessor,Khulna,2014,Boro Rice,214866.0,368316.0
+Satkhira,Khulna,2014,Boro Rice,90214.0,141938.0
+Chuadanga,Khulna,2014,Boro Rice,96880.0,147069.0
+Chittagong,Chittagong,2014,Boro Rice,163493.0,230000.0
+Cox's Bazar,Chittagong,2014,Boro Rice,122336.0,168002.0
+Chandpur,Chittagong,2014,Boro Rice,159197.0,221831.0
+Feni,Chittagong,2014,Boro Rice,77898.0,111634.0
+Comilla,Chittagong,2014,Boro Rice,391810.0,576496.0
+Rangamati,Chittagong,2014,Boro Rice,18786.0,29896.0
+Noakhali,Chittagong,2014,Boro Rice,147811.0,262472.0
+Khagrachhari,Chittagong,2014,Boro Rice,25537.0,35101.0
+Dinajpur,North region,2014,Boro Rice,442342.0,735364.0
+Rangpur,North region,2014,Boro Rice,333970.0,605244.0
+Rajshahi,North region,2014,Boro Rice,179050.0,298819.0
+Bogura,North region,2014,Boro Rice,469850.0,688437.0
+Khulna,Khulna,2005,Aus Rice,32223.0,24482.0
+Jessor,Khulna,2005,Aus Rice,142599.0,116121.0
+Kushtia,Khulna,2005,Aus Rice,98548.0,75932.0
+Chittagong,Chittagong,2005,Aus Rice,86645.0,82878.0
+Comilla,Chittagong,2005,Aus Rice,209025.0,154405.0
+Rangamati,Chittagong,2005,Aus Rice,13668.0,9894.0
+Noakhali,Chittagong,2005,Aus Rice,210436.0,128835.0
+Dinajpur,North region,2005,Aus Rice,20866.0,17752.0
+Rangpur,North region,2005,Aus Rice,6975.0,3612.0
+Rajshahi,North region,2005,Aus Rice,214255.0,175489.0
+Bogra,North region,2005,Aus Rice,19867.0,14846.0
+Khulna,Khulna,2005,Aman Rice,800537.0,666957.0
+Jessor,Khulna,2005,Aman Rice,762871.0,757824.0
+Kushtia,Khulna,2005,Aman Rice,294426.0,243711.0
+Chittagong,Chittagong,2005,Aman Rice,632647.0,643804.0
+Comilla,Chittagong,2005,Aman Rice,548692.0,410652.0
+Rangamati,Chittagong,2005,Aman Rice,25377.0,24791.0
+Noakhali,Chittagong,2005,Aman Rice,650719.0,493400.0
+Dinajpur,North region,2005,Aman Rice,1008173.0,823558.0
+Rangpur,North region,2005,Aman Rice,1344335.0,1115308.0
+Rajshahi,North region,2005,Aman Rice,959866.0,892830.0
+Bogra,North region,2005,Aman Rice,540972.0,458407.0
+Khulna,Khulna,2005,Boro Rice,270302.0,334953.0
+Jessor,Khulna,2005,Boro Rice,667629.0,1008922.0
+Kushtia,Khulna,2005,Boro Rice,202920.0,301038.0
+Chittagong,Chittagong,2005,Boro Rice,273854.0,313277.0
+Comilla,Chittagong,2005,Boro Rice,832248.0,1157012.0
+Rangamati,Chittagong,2005,Boro Rice,17120.0,21817.0
+Noakhali,Chittagong,2005,Boro Rice,249138.0,342958.0
+Dinajpur,North region,2005,Boro Rice,557836.0,764233.0
+Rangpur,North region,2005,Boro Rice,910930.0,1228937.0
+Rajshahi,North region,2005,Boro Rice,886941.0,1274843.0
+Bogra,North region,2005,Boro Rice,661263.0,901785.0

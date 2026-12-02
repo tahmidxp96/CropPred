@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { fetchData } from "../lib/data";
 import { 
   ArrowLeft, Search, Filter, Calendar, Database, 
   Download, ChevronLeft, ChevronRight, RefreshCw, Cpu, Activity
@@ -28,27 +29,16 @@ export default function DataExplorer() {
     setError(null);
     setCurrentPage(1);
     
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-    let url = "";
-    if (activeDataset === "digital_twin") {
-      url = `${basePath}/data/yield_data.json`;
-    } else if (activeDataset === "bbs_raw") {
-      url = `${basePath}/data/bbs_raw.json`;
-    } else if (activeDataset === "nasa_raw") {
-      url = `${basePath}/data/nasa_raw.json`;
-    } else if (activeDataset === "historical_crop") {
-      url = `${basePath}/data/historical_crop_raw.json`;
-    } else if (activeDataset === "division_agroclimatic") {
-      url = `${basePath}/data/division_agroclimatic_raw.json`;
-    } else {
-      url = `${basePath}/data/fao_national.json`;
-    }
+    const files = {
+      digital_twin: "yield_data.json",
+      bbs_raw: "bbs_raw.json",
+      nasa_raw: "nasa_raw.json",
+      historical_crop: "historical_crop_raw.json",
+      division_agroclimatic: "division_agroclimatic_raw.json",
+      fao_national: "fao_national.json",
+    };
 
-    fetch(`${url}?t=${Date.now()}`)
-      .then(res => {
-        if (!res.ok) throw new Error(`Failed to load dataset: ${activeDataset}`);
-        return res.json();
-      })
+    fetchData(files[activeDataset])
       .then(json => {
         setData(json);
         setLoading(false);
@@ -99,8 +89,13 @@ export default function DataExplorer() {
         { key: "year", label: "Year", align: "center" },
         { key: "season", label: "Season", align: "center" },
         { key: "area_ha", label: "Area (ha)", align: "right", num: true },
-        { key: "yield_mtha", label: "BBS Yield (MT/ha)", align: "right", num: true, emptyVal: 0.0 },
-        { key: "pred_yield_mtha", label: "ML Pred (MT/ha)", align: "right", num: true },
+        { key: "yield_mtha", label: "Observed (t/ha)", align: "right", num: true },
+        { key: "pred_yield_mtha", label: "Predicted (t/ha)", align: "right", num: true },
+        { key: "pred_low", label: "Low 10% (t/ha)", align: "right", num: true },
+        { key: "pred_high", label: "High 90% (t/ha)", align: "right", num: true },
+        { key: "pred_kind", label: "Prediction type", align: "left" },
+        { key: "trend_yield_mtha", label: "Trend (t/ha)", align: "right", num: true },
+        { key: "weather_effect", label: "Weather effect", align: "right", num: true },
         { key: "temp_c", label: "Temp (°C)", align: "right", num: true },
         { key: "rain_mm", label: "Rain (mm)", align: "right", num: true },
         { key: "rh_pct", label: "RH (%)", align: "right", num: true },
@@ -108,9 +103,7 @@ export default function DataExplorer() {
         { key: "flood", label: "Flood Idx", align: "right", num: true },
         { key: "drought", label: "Drought Idx", align: "right", num: true },
         { key: "wind_speed", label: "Wind (m/s)", align: "right", num: true },
-        { key: "earth_skin_temp", label: "Skin Temp (°C)", align: "right", num: true },
-        { key: "division_prior", label: "Div Prior", align: "right", num: true },
-        { key: "historical_baseline", label: "Hist Baseline", align: "right", num: true }
+        { key: "earth_skin_temp", label: "Skin Temp (°C)", align: "right", num: true }
       ];
     } else if (activeDataset === "bbs_raw") {
       return [
@@ -118,8 +111,9 @@ export default function DataExplorer() {
         { key: "year", label: "Year", align: "center" },
         { key: "season", label: "Season", align: "center" },
         { key: "area_ha", label: "Area (ha)", align: "right", num: true },
-        { key: "production_mt", label: "Production (MT)", align: "right", num: true },
-        { key: "yield_mtha", label: "Obs. Yield (MT/ha)", align: "right", num: true }
+        { key: "production_mt", label: "Production (t)", align: "right", num: true },
+        { key: "yield_mtha", label: "Yield (t/ha)", align: "right", num: true },
+        { key: "source", label: "Source", align: "left" }
       ];
     } else if (activeDataset === "nasa_raw") {
       return [
@@ -141,7 +135,8 @@ export default function DataExplorer() {
         { key: "season", label: "Crop/Season", align: "center" },
         { key: "area_acres", label: "Area (Acres)", align: "right", num: true },
         { key: "production_tons", label: "Prod (Tons)", align: "right", num: true },
-        { key: "yield_mtha", label: "Calc Yield (MT/ha)", align: "right", num: true }
+        { key: "yield_mtha", label: "Calc Yield (t/ha)", align: "right", num: true },
+        { key: "quality_flag", label: "Quality flag", align: "left" }
       ];
     } else if (activeDataset === "division_agroclimatic") {
       return [
@@ -206,15 +201,15 @@ export default function DataExplorer() {
     switch(activeDataset) {
       case "digital_twin":
         return {
-          title: "Engineered Feature & Prediction Matrix",
-          source: "BBS (labels) + NASA POWER Satellite Telemetry (features)",
-          desc: "This dataset represents the final synchronized matrix used to train and evaluate the crop models. It aligns district-level seasonal yields with computed planting-to-harvest climatic aggregates, stress metrics, and Random Forest predictions (2015-2024)."
+          title: "Yields, predictions and seasonal weather",
+          source: "Yield labels + NASA POWER weather, processed by the pipeline",
+          desc: "One row per district, season and harvest year: the observed yield where there is one, the model's prediction with its 80% range, how it splits into trend and weather effect, and the season's weather. Years without an observed yield are nowcasts or scenario forecasts."
         };
       case "bbs_raw":
         return {
-          title: "Raw BBS Yield Records",
-          source: "Bangladesh Bureau of Statistics Official Yearbooks (Digitized)",
-          desc: "District-level crop census results containing raw historical values of cultivated land area (hectares), production volume (metric tonnes), and calculated crop yields for Aus, Aman, and Boro seasons (2015-2023)."
+          title: "Yield labels",
+          source: "Check the source column: \"simulated\" rows come from src/fetch/simulate_bbs.py and are not BBS data",
+          desc: "District area (ha), production (t) and yield (t/ha) for Aus, Aman and Boro. Until real BBS yearbook figures are imported with src/fetch/import_bbs.py, these are generated by a formula."
         };
       case "nasa_raw":
         return {
@@ -224,21 +219,21 @@ export default function DataExplorer() {
         };
       case "historical_crop":
         return {
-          title: "BBS Historical Crop Registries (1995-2014)",
-          source: "Bangladesh Bureau of Statistics Official Records (Excel format)",
-          desc: "Raw historical district-level crop statistics parsed from official records spanning 1995 to 2014. Used for long-term historical yield baseline calibration."
+          title: "Historical district crop records (1995-2014)",
+          source: "Origin not documented in the repository",
+          desc: "District crop statistics for 1995 to 2014 as committed earlier. They are no longer used by the model, and their source should be confirmed before relying on them."
         };
       case "division_agroclimatic":
         return {
-          title: "Raw Division-Level Agroclimatic Dataset (2000-2024)",
-          source: "BBS Crop Data + NASA POWER Climatology Integration",
-          desc: "Comprehensive 25-year division-level dataset containing annual average yields aligned with solar PAR, wind speed extremes, surface soil moisture, and land temperatures."
+          title: "Division-level agroclimatic table (2000-2024)",
+          source: "Origin not documented in the repository",
+          desc: "Annual division-level yields with weather summaries, as committed earlier. No longer used by the model; confirm its source before relying on it."
         };
       default:
         return {
-          title: "National FAOSTAT Reference Metrics",
-          source: "United Nations FAOSTAT Country Yield Registry",
-          desc: "Macro country-level paddy rice statistics for Bangladesh used to cross-reference and validate localized model behavior and trend aggregates."
+          title: "National rice statistics (reference)",
+          source: "Approximate hand-entered values; run src/fetch/fetch_fao.py to replace them with FAOSTAT data",
+          desc: "National paddy rice area, production and yield for Bangladesh, shown for context only."
         };
     }
   };
@@ -251,18 +246,18 @@ export default function DataExplorer() {
       <header className="border-b border-[rgba(38,55,83,0.4)] bg-[rgba(13,20,32,0.9)] sticky top-0 z-50 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Link href="/" className="bg-slate-800/60 border border-slate-700/50 hover:bg-slate-700/80 p-2 rounded-lg text-slate-300 transition-colors">
+            <Link href="/" aria-label="Back to the dashboard" className="bg-slate-800/60 border border-slate-700/50 hover:bg-slate-700/80 p-2 rounded-lg text-slate-300 transition-colors">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div>
               <div className="flex items-center gap-2">
                 <Database className="text-emerald-500 w-5 h-5" />
                 <h1 className="text-lg font-bold tracking-tight text-white glow-text">
-                  Spatial Data Registry Explorer
+                  Data explorer
                 </h1>
               </div>
-              <p className="text-[10px] sm:text-xs text-slate-400">
-                Bangladesh Crop Yield Digital Twin Data Warehouse
+              <p className="text-xs text-slate-300">
+                Every table the site is built from
               </p>
             </div>
           </div>
@@ -274,9 +269,6 @@ export default function DataExplorer() {
             <Link href="/methodology" className="bg-[#0f1b2b] border border-slate-800 hover:border-slate-700 text-slate-200 font-bold text-xs px-3 py-1.5 rounded-lg transition-all flex items-center gap-1 hover:-translate-y-0.5 shadow-md">
               <Cpu className="w-3.5 h-3.5 text-emerald-400" /> Methodology
             </Link>
-            <span className="bg-emerald-500/10 text-emerald-400 text-xs px-2.5 py-1.5 rounded border border-emerald-500/20 font-mono hidden sm:inline-block">
-              Decoupled Warehouse
-            </span>
           </div>
         </div>
       </header>
@@ -287,12 +279,12 @@ export default function DataExplorer() {
         {/* Dataset Switch Panel */}
         <section className="glass-panel p-4 flex flex-wrap gap-2">
           {[
-            { id: "digital_twin", label: "Merged Twin Matrix (Processed)" },
-            { id: "bbs_raw", label: "Raw BBS Yields (Census)" },
-            { id: "nasa_raw", label: "Raw NASA Climate (Observations)" },
-            { id: "historical_crop", label: "Raw Historical Excel Crops (1995-2014)" },
-            { id: "division_agroclimatic", label: "Raw Division Agroclimatic (2000-2024)" },
-            { id: "fao_national", label: "Raw FAOSTAT National (Reference)" }
+            { id: "digital_twin", label: "Yields and predictions" },
+            { id: "bbs_raw", label: "Yield labels" },
+            { id: "nasa_raw", label: "NASA POWER weather (2.6 MB)" },
+            { id: "historical_crop", label: "Historical crops 1995-2014" },
+            { id: "division_agroclimatic", label: "Division agroclimatic 2000-2024" },
+            { id: "fao_national", label: "National reference" }
           ].map(btn => (
             <button
               key={btn.id}
@@ -448,9 +440,8 @@ export default function DataExplorer() {
                             }
                           }
                           
-                          // Empty observations (e.g. 2024 BBS yield)
-                          if (val === 0.0 && col.emptyVal !== undefined && row.year === 2024) {
-                            val = <span className="text-amber-500/80 italic font-sans text-[10px]">Unobserved</span>;
+                          if (val === null || val === undefined) {
+                            val = <span className="text-slate-500 italic font-sans text-xs">—</span>;
                           }
                           
                           return (

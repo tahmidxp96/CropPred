@@ -11,6 +11,8 @@ import {
   ResponsiveContainer, ScatterChart, Scatter, ReferenceLine, 
   LineChart, Line, Cell
 } from "recharts";
+import { fetchData } from "../lib/data";
+import HistoricalEvaluation from "../components/HistoricalEvaluation";
 
 export default function PerformanceHub() {
   const [data, setData] = useState(null);
@@ -19,20 +21,10 @@ export default function PerformanceHub() {
   const [districtView, setDistrictView] = useState("best"); // "best" or "worst"
 
   useEffect(() => {
-    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-    Promise.all([
-      fetch(`${basePath}/data/performance_metrics.json?t=${Date.now()}`).then(res => {
-        if (!res.ok) throw new Error("Failed to load performance metrics");
-        return res.json();
-      }),
-      fetch(`${basePath}/data/summary.json?t=${Date.now()}`).then(res => {
-        if (!res.ok) throw new Error("Failed to load model summary");
-        return res.json();
-      })
-    ])
+    Promise.all([fetchData("performance_metrics.json"), fetchData("summary.json")])
       .then(([perf, summary]) => {
         if (!summary.model_metrics) throw new Error("Model metrics missing from summary.json");
-        setData({ ...perf, model_metrics: summary.model_metrics });
+        setData({ ...perf, model_metrics: summary.model_metrics, data_sources: summary.data_sources });
         setLoading(false);
       })
       .catch(err => {
@@ -62,7 +54,11 @@ export default function PerformanceHub() {
     );
   }
 
-  const { scatter_points, residual_distribution, district_mae, global_metrics, model_metrics } = data;
+  const { scatter_points, residual_distribution, district_mae, global_metrics, model_metrics, data_sources } = data;
+  const baselines = model_metrics.baselines || [];
+  const bestBaseline = baselines.filter(b => b.name !== "CropPred model").sort((a, b) => a.rmse - b.rmse)[0];
+  const [testStart, testEnd] = model_metrics.test_years;
+  const simulated = data_sources?.yields === "simulated";
   // R², RMSE, MAE and CV come from summary.json (written by train_model.py); MAPE from the performance export
   const test_metrics = model_metrics.test;
   const cv_folds = model_metrics.cv.folds;
@@ -78,12 +74,12 @@ export default function PerformanceHub() {
       <header className="border-b border-[rgba(38,55,83,0.4)] bg-[rgba(13,20,32,0.9)] sticky top-0 z-50 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <Link href="/" className="text-slate-400 hover:text-white transition-all mr-2 flex items-center">
+            <Link href="/" aria-label="Back to the dashboard" className="text-slate-300 hover:text-white transition-all mr-2 flex items-center">
               <ArrowLeft className="w-5 h-5" />
             </Link>
-            <Activity className="text-emerald-500 w-6 h-6 animate-pulse" />
+            <Activity className="text-emerald-500 w-6 h-6" aria-hidden="true" />
             <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white glow-text">
-              Model Performance Dashboard
+              Model performance
             </h1>
           </div>
           <div className="flex gap-3">
@@ -107,20 +103,25 @@ export default function PerformanceHub() {
               <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest font-mono">Evaluation Study</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Academic Model Performance
+              How well does the model do?
             </h2>
             <p className="text-slate-300 text-sm mt-2 leading-relaxed">
-              This page evaluates the predictive precision of our Ensemble Voting model on the historical test set (years 2022–2023). Under strict chronological rolling origin validation, our pipeline generalizes across districts with no data leakage.
+              The model was trained on {model_metrics.train_years.join("–")} and scored on {testStart}–{testEnd}, which it never saw. Because Boro yields are about twice Aus yields, any model that knows the season scores a high R², so the table below compares it with simple predictors that use no weather at all.
             </p>
+            {simulated && (
+              <p className="text-amber-200 text-sm mt-2 leading-relaxed">
+                The yields are currently simulated and do not depend on weather, so these numbers test the pipeline, not real-world skill.
+              </p>
+            )}
           </div>
           <div className="bg-[#0d1522] border border-slate-800 p-4 rounded-xl flex items-center gap-4 w-full md:w-auto">
             <div className="bg-emerald-500/10 border border-emerald-500/20 p-2.5 rounded-lg text-emerald-400">
               <Cpu className="w-6 h-6" />
             </div>
             <div>
-              <span className="text-[10px] text-slate-500 block uppercase tracking-wider font-mono">Ensemble R² Score</span>
+              <span className="text-xs text-slate-400 block uppercase tracking-wider font-mono">Test R²</span>
               <span className="text-xl font-bold text-white font-mono block">{test_metrics.r2}%</span>
-              <span className="text-xs text-slate-400">RMSE {test_metrics.rmse} MT/ha</span>
+              <span className="text-xs text-slate-300">RMSE {test_metrics.rmse} t/ha</span>
             </div>
           </div>
         </section>
@@ -129,40 +130,99 @@ export default function PerformanceHub() {
         <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: "Coefficient of Determination (R²)", val: `${test_metrics.r2}%`, sub: "Variance explained", color: "text-emerald-400" },
-            { label: "Root Mean Squared Error (RMSE)", val: `${test_metrics.rmse} MT`, sub: "Heavy error penalty", color: "text-cyan-400" },
-            { label: "Mean Absolute Error (MAE)", val: `${test_metrics.mae} MT`, sub: "Average yield deviation", color: "text-amber-400" },
+            { label: "Root Mean Squared Error (RMSE)", val: `${test_metrics.rmse} t/ha`, sub: "Heavy error penalty", color: "text-cyan-400" },
+            { label: "Mean Absolute Error (MAE)", val: `${test_metrics.mae} t/ha`, sub: "Average yield deviation", color: "text-amber-400" },
             { label: "Mean Absolute Pct Error (MAPE)", val: `${global_metrics.mape}%`, sub: "Average error bounds", color: "text-teal-400" }
           ].map((card, idx) => (
             <div key={idx} className="glass-panel p-4 flex flex-col justify-between">
-              <span className="text-[10px] text-slate-500 block uppercase tracking-wider font-semibold">{card.label}</span>
+              <span className="text-xs text-slate-400 block uppercase tracking-wider font-semibold">{card.label}</span>
               <span className={`text-xl sm:text-2xl font-bold font-mono ${card.color} block mt-2`}>{card.val}</span>
-              <span className="text-[10px] text-slate-400 mt-1 font-semibold">{card.sub}</span>
+              <span className="text-xs text-slate-300 mt-1 font-semibold">{card.sub}</span>
             </div>
           ))}
         </section>
+
+        {/* Baseline comparison */}
+        <section className="glass-panel p-6">
+          <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
+            <CheckCircle className="text-emerald-500 w-4 h-4" aria-hidden="true" /> Compared with predictors that use no weather ({testStart}–{testEnd})
+          </h3>
+          <p className="text-xs text-slate-300 leading-relaxed mb-4">
+            The model only adds value where it beats these. {bestBaseline && (test_metrics.rmse < bestBaseline.rmse - 0.001
+              ? `It beats the best baseline (${bestBaseline.name.toLowerCase()}) by ${(bestBaseline.rmse - test_metrics.rmse).toFixed(3)} t/ha RMSE.`
+              : `It does not beat the best baseline (${bestBaseline.name.toLowerCase()}).`)}
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-slate-700 text-slate-300 text-xs uppercase tracking-wider">
+                  <th scope="col" className="py-2 px-3">Predictor</th>
+                  <th scope="col" className="py-2 px-3 text-right">R² (%)</th>
+                  <th scope="col" className="py-2 px-3 text-right">RMSE (t/ha)</th>
+                  <th scope="col" className="py-2 px-3 text-right">MAE (t/ha)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800 font-mono">
+                {[...baselines].sort((a, b) => a.rmse - b.rmse).map(b => (
+                  <tr key={b.name} className={b.name === "CropPred model" ? "text-emerald-300 font-bold" : "text-slate-200"}>
+                    <th scope="row" className="py-2 px-3 font-sans font-semibold">{b.name}</th>
+                    <td className="py-2 px-3 text-right">{b.r2.toFixed(2)}</td>
+                    <td className="py-2 px-3 text-right">{b.rmse.toFixed(4)}</td>
+                    <td className="py-2 px-3 text-right">{b.mae.toFixed(4)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <dl className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-5 text-xs">
+            {Object.entries(model_metrics.test_r2_by_season || {}).map(([season, r2]) => (
+              <div key={season} className="bg-[#0b0e14] border border-slate-800 p-3 rounded">
+                <dt className="text-slate-400 uppercase tracking-wider">R² within {season}</dt>
+                <dd className="text-white font-mono text-base mt-1">{r2}%</dd>
+              </div>
+            ))}
+            <div className="bg-[#0b0e14] border border-slate-800 p-3 rounded">
+              <dt className="text-slate-400 uppercase tracking-wider">Anomaly R²</dt>
+              <dd className="text-white font-mono text-base mt-1">{model_metrics.test_anomaly_r2}%</dd>
+              <dd className="text-slate-400 mt-1">skill on good and bad years (0 = none)</dd>
+            </div>
+            <div className="bg-[#0b0e14] border border-slate-800 p-3 rounded">
+              <dt className="text-slate-400 uppercase tracking-wider">Weather weight</dt>
+              <dd className="text-white font-mono text-base mt-1">{model_metrics.weather_weight}</dd>
+              <dd className="text-slate-400 mt-1">chosen by cross-validation</dd>
+            </div>
+          </dl>
+          {model_metrics.kalman && (
+            <p className="text-xs text-slate-300 mt-4">
+              Error-feedback correction (gain {model_metrics.kalman.gain}): CV RMSE {model_metrics.kalman.cv_rmse_with} with it vs {model_metrics.kalman.cv_rmse_without} without, so it is {model_metrics.kalman.applied ? "applied" : "not applied"}.
+            </p>
+          )}
+        </section>
+
+        <HistoricalEvaluation />
 
         {/* Main Charts Row */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Chart 1: Actual vs Predicted */}
           <div className="glass-panel p-6">
             <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
-              <TrendingUp className="text-emerald-500 w-4 h-4" /> 1. Actual vs. Predicted Yield (Test set)
+              <TrendingUp className="text-emerald-500 w-4 h-4" aria-hidden="true" /> 1. Actual vs. predicted yield (test years)
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
-              Plots historical BBS census observations against the ensemble predictions. Points clustering tightly around the diagonal line represent high precision.
+              Observed yields against held-out predictions. The three clusters are the three seasons, which is why pooled R² is high.
             </p>
             <div style={{ width: "100%", height: "300px" }}>
               <ResponsiveContainer>
                 <ScatterChart margin={{ top: 10, right: 10, bottom: 10, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(38, 55, 83, 0.15)" />
-                  <XAxis type="number" dataKey="actual" name="Actual Yield" unit=" MT/ha" domain={[1.0, 5.0]} stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <YAxis type="number" dataKey="predicted" name="Predicted Yield" unit=" MT/ha" domain={[1.0, 5.0]} stroke="#64748b" tick={{ fontSize: 10 }} />
+                  <XAxis type="number" dataKey="actual" name="Actual Yield" unit=" t/ha" domain={[1.0, 5.5]} stroke="#94a3b8" tick={{ fontSize: 10 }} />
+                  <YAxis type="number" dataKey="predicted" name="Predicted Yield" unit=" t/ha" domain={[1.0, 5.5]} stroke="#94a3b8" tick={{ fontSize: 10 }} />
                   <Tooltip 
                     cursor={{ strokeDasharray: '3 3' }} 
                     contentStyle={{ backgroundColor: "#090d16", borderColor: "rgba(38, 55, 83, 0.5)", color: "#f1f5f9", fontSize: "11px" }}
                   />
                   <Scatter name="Test Records" data={scatter_points} fill="#10b981" opacity={0.7} />
-                  <ReferenceLine segment={[{ x: 1.0, y: 1.0 }, { x: 5.0, y: 5.0 }]} stroke="rgba(255, 255, 255, 0.3)" strokeWidth={1.5} strokeDasharray="3 3" label={{ value: "Y=X (Ideal)", fill: "rgba(255,255,255,0.4)", position: "top", fontSize: 9 }} />
+                  <ReferenceLine segment={[{ x: 1.0, y: 1.0 }, { x: 5.5, y: 5.5 }]} stroke="rgba(255, 255, 255, 0.3)" strokeWidth={1.5} strokeDasharray="3 3" label={{ value: "Y=X (Ideal)", fill: "rgba(255,255,255,0.4)", position: "top", fontSize: 9 }} />
                 </ScatterChart>
               </ResponsiveContainer>
             </div>
@@ -174,14 +234,14 @@ export default function PerformanceHub() {
               <BarChart2 className="text-cyan-500 w-4 h-4" /> 2. Error Residuals Distribution
             </h3>
             <p className="text-xs text-slate-400 leading-relaxed mb-4">
-              Histogram of error differences (y - ŷ). A symmetric Gaussian bell shape centered near 0 indicates stable homoscedasticity and absence of model bias.
+              Histogram of errors (observed minus predicted). A peak away from 0 means the model is biased in the test years.
             </p>
             <div style={{ width: "100%", height: "300px" }}>
               <ResponsiveContainer>
                 <BarChart data={residual_distribution} margin={{ top: 10, right: 10, bottom: 10, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(38, 55, 83, 0.15)" />
-                  <XAxis dataKey="bin" name="Error bin" unit=" MT" stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <YAxis stroke="#64748b" tick={{ fontSize: 10 }} label={{ value: 'Frequency Count', angle: -90, position: 'insideLeft', style: { fill: '#64748b', fontSize: 10 } }} />
+                  <XAxis dataKey="bin" name="Error bin" unit=" t/ha" stroke="#94a3b8" tick={{ fontSize: 10 }} />
+                  <YAxis stroke="#94a3b8" tick={{ fontSize: 10 }} label={{ value: 'Frequency Count', angle: -90, position: 'insideLeft', style: { fill: '#64748b', fontSize: 10 } }} />
                   <Tooltip contentStyle={{ backgroundColor: "#090d16", borderColor: "rgba(38, 55, 83, 0.5)", color: "#f1f5f9", fontSize: "11px" }} />
                   <Bar dataKey="count" name="Frequency" fill="#06b6d4" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -218,7 +278,7 @@ export default function PerformanceHub() {
                 </div>
               </div>
               <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                Average absolute test error per district. Shows where predictions are most reliable vs where climate variance creates prediction offsets.
+                Average absolute test error per district.
               </p>
             </div>
 
@@ -226,10 +286,10 @@ export default function PerformanceHub() {
               <ResponsiveContainer>
                 <BarChart data={rankedDistricts} layout="vertical" margin={{ top: 5, right: 10, left: 10, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(38, 55, 83, 0.15)" />
-                  <XAxis type="number" stroke="#64748b" tick={{ fontSize: 10 }} />
-                  <YAxis dataKey="district" type="category" stroke="#64748b" tick={{ fontSize: 10 }} width={80} />
+                  <XAxis type="number" stroke="#94a3b8" tick={{ fontSize: 10 }} />
+                  <YAxis dataKey="district" type="category" stroke="#94a3b8" tick={{ fontSize: 10 }} width={80} />
                   <Tooltip contentStyle={{ backgroundColor: "#090d16", borderColor: "rgba(38, 55, 83, 0.5)", color: "#f1f5f9", fontSize: "11px" }} />
-                  <Bar dataKey="mae" name="MAE (MT/ha)" fill="#f59e0b" radius={[0, 4, 4, 0]}>
+                  <Bar dataKey="mae" name="MAE (t/ha)" fill="#f59e0b" radius={[0, 4, 4, 0]}>
                     {rankedDistricts.map((entry, index) => (
                       <Cell key={`cell-${index}`} fill={districtView === "best" ? "#047857" : "#b91c1c"} />
                     ))}
@@ -246,7 +306,7 @@ export default function PerformanceHub() {
                 <Layers className="text-teal-500 w-4 h-4" /> 4. Validation History
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                Results across chronological cross-validation folds. Ensures model generalization on future years.
+                Rolling cross-validation: each fold trains on all earlier years and predicts the next one.
               </p>
             </div>
 
@@ -257,9 +317,9 @@ export default function PerformanceHub() {
                     <span>{fold.fold}</span>
                     <span className="text-emerald-400 font-mono">R²: {fold.r2}%</span>
                   </div>
-                  <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
-                    <span>RMSE: {fold.rmse} MT/ha</span>
-                    <span>MAE: {fold.mae} MT/ha</span>
+                  <div className="flex justify-between text-xs text-slate-400 font-mono mt-1">
+                    <span>RMSE: {fold.rmse} t/ha</span>
+                    <span>MAE: {fold.mae} t/ha</span>
                   </div>
                 </div>
               ))}
@@ -281,7 +341,7 @@ export default function PerformanceHub() {
             <div className="bg-[#090d16]/80 p-4 rounded-xl border border-slate-900 leading-relaxed">
               <span className="text-sm font-bold text-white block mb-1">1. Coefficient of Determination (R²)</span>
               <p className="text-slate-400">
-                Measures the percentage of target yield variance explained by climate variables vs. simply predicting the historical average. Value of 1.0 represents a perfect model fit.
+                Share of the variance in yield explained, compared with always predicting the overall mean. Pooled across seasons it is dominated by the gap between Boro and Aus, so read it next to the baselines above.
               </p>
               <div className="bg-[#05080f] text-emerald-400 font-mono p-2.5 rounded text-center my-3 border border-slate-900">
                 {"R² = 1 - ( Sum( (y_i - y_pred_i)² ) / Sum( (y_i - y_mean)² ) )"}
@@ -322,7 +382,7 @@ export default function PerformanceHub() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 bg-[#070a0f] py-6 text-center text-[10px] text-slate-500">
+      <footer className="border-t border-slate-900 bg-[#070a0f] py-6 text-center text-xs text-slate-400">
         © {new Date().getFullYear()} CropPred. Developed by tahmidxp96 | Made with Antigravity.
       </footer>
     </div>

@@ -1,6 +1,5 @@
 {
-  "model_type": "Ensemble Voting Regressor Pipeline",
-  "n_estimators": 3,
+  "model_type": "Linear trend per district and season + XGBoost on weather anomalies",
   "train_years": [
     2015,
     2021
@@ -9,154 +8,182 @@
     2022,
     2023
   ],
-  "metrics": {
-    "overall_rmse": 0.09,
-    "overall_mae": 0.061
+  "last_observed_year": 2023,
+  "forecast_years": [
+    2024,
+    2029
+  ],
+  "interval": {
+    "low_percentile": 10,
+    "high_percentile": 90
   },
+  "weather_weight": 0.0,
   "feature_importances": {
-    "area_ha": 0.05338828805955672,
-    "season_temp_c": 0.0005235527226986548,
-    "season_rain_mm": 0.00043734761612459805,
-    "season_rh_pct": 0.0003578104785982706,
-    "season_solar_mj_m2": 0.0005398161436381859,
-    "season_gdd": 0.0006821714572694393,
-    "season_dtr": 0.00045192299075220353,
-    "season_soil_wetness": 0.0009518569047164428,
-    "season_soil_wetness_root": 0.001000080463453987,
-    "season_swdi": 0.00042307038606872674,
-    "flood_index": 0.000230928440847469,
-    "drought_index": 6.616977852969312e-05,
-    "season_wind_speed": 0.006719306989121876,
-    "season_earth_skin_temp": 0.00036337368545504137,
-    "season_dew_point": 0.00845680099113975,
-    "season_specific_humidity": 0.14188772629925514,
-    "season_solar_irradiance": 0.0011489989946716816,
-    "season_wind_speed_50m": 0.0012640560651279874,
-    "division_yield_prior": 0.0006634444625358538,
-    "historical_baseline_yield": 0.3086622149872486,
-    "division_Barishal": 4.797422287441375e-05,
-    "division_Chattogram": 0.00022998959015095075,
-    "division_Dhaka": 0.00015930989222178994,
-    "division_Khulna": 5.4515638987396194e-05,
-    "division_Mymensingh": 4.1882195853609294e-05,
-    "division_Rajshahi": 4.7339973949947515e-05,
-    "division_Rangpur": 7.676813117448533e-05,
-    "division_Sylhet": 6.6069513608286e-05,
-    "division_Unknown": 2.5436443485596597e-07,
-    "district_Bagerhat": 5.8817755692389215e-05,
-    "district_Bandarban": 0.002764903631220783,
-    "district_Barguna": 4.5695731888119346e-05,
-    "district_Barishal": 1.5502933387361425e-05,
-    "district_Bhola": 2.1182965217818745e-05,
-    "district_Bogura": 0.00027458424993985524,
-    "district_Brahmanbaria": 1.0699563711271197e-06,
-    "district_Chandpur": 2.4763561308182748e-05,
-    "district_Chapainawabganj": 0.00010793047019952717,
-    "district_Chattogram": 1.8867866688173635e-05,
-    "district_Chuadanga": 4.5256247800523734e-05,
-    "district_Cox'S Bazar": 2.479422978341871e-07,
-    "district_Cumilla": 2.669802575945052e-05,
-    "district_Dhaka": 0.00011500675016748187,
-    "district_Dinajpur": 0.0007950619500931865,
-    "district_Faridpur": 3.571098193408384e-05,
-    "district_Feni": 7.937491167963177e-07,
-    "district_Gaibandha": 1.977960096861441e-05,
-    "district_Gazipur": 1.5061469776135219e-05,
-    "district_Gopalganj": 2.2197264895941006e-05,
-    "district_Habiganj": 9.036337488115524e-06,
-    "district_Jamalpur": 9.972535166521755e-07,
-    "district_Jashore": 2.6466164465597567e-05,
-    "district_Jhalokati": 2.792642174208092e-05,
-    "district_Jhenaidah": 4.455193700957751e-05,
-    "district_Joypurhat": 4.194666396295863e-05,
-    "district_Khagrachhari": 0.0017012953403911877,
-    "district_Khulna": 3.082199607539637e-05,
-    "district_Kishoreganj": 2.7123957373642556e-05,
-    "district_Kurigram": 4.690076180077415e-06,
-    "district_Kushtia": 5.226229916723425e-05,
-    "district_Lakshmipur": 1.4903360688477242e-05,
-    "district_Lalmonirhat": 9.207940819268171e-06,
-    "district_Madaripur": 2.4338126104626736e-06,
-    "district_Magura": 2.1813914726692164e-05,
-    "district_Manikganj": 1.2174189500384004e-06,
-    "district_Meherpur": 1.9780376092568677e-06,
-    "district_Moulvibazar": 1.5261163232523395e-06,
-    "district_Munshiganj": 5.3286128150687617e-05,
-    "district_Mymensingh": 2.44742487624684e-05,
-    "district_Naogaon": 3.606483963866149e-05,
-    "district_Narail": 2.2638007790152565e-05,
-    "district_Narayanganj": 0.00011015708408095269,
-    "district_Narsingdi": 4.441391100991519e-05,
-    "district_Natore": 3.392380262511734e-05,
-    "district_Netrokona": 2.82291210228838e-05,
-    "district_Nilphamari": 4.1510193754167665e-05,
-    "district_Noakhali": 1.1462003505505381e-05,
-    "district_Pabna": 2.8057588620276536e-05,
-    "district_Panchagarh": 4.2683801067113757e-05,
-    "district_Patuakhali": 6.34841800545228e-06,
-    "district_Pirojpur": 1.1978819819351185e-05,
-    "district_Rajbari": 1.5276023890119236e-06,
-    "district_Rajshahi": 1.8566542327137085e-05,
-    "district_Rangamati": 0.0024116077949215965,
-    "district_Rangpur": 9.607430665582397e-07,
-    "district_Satkhira": 0.00011872255746315926,
-    "district_Shariatpur": 7.389493901078512e-06,
-    "district_Sherpur": 6.0669305486786615e-05,
-    "district_Sirajganj": 3.7778159973553674e-05,
-    "district_Sunamganj": 5.122236804373886e-05,
-    "district_Sylhet": 3.5185553272616885e-05,
-    "district_Tangail": 0.00020547504365475144,
-    "district_Thakurgaon": 4.04029891423266e-05,
-    "season_Aman": 0.00963307500098116,
-    "season_Aus": 0.009539265353052781,
-    "season_Boro": 0.4419705019829305
+    "season_temp_c_anom": 0.0518,
+    "season_rain_mm_anom": 0.0449,
+    "season_rh_pct_anom": 0.2171,
+    "season_solar_irradiance_anom": 0.0724,
+    "season_gdd_anom": 0.0274,
+    "season_dtr_anom": 0.0529,
+    "season_soil_wetness_anom": 0.1155,
+    "season_soil_wetness_root_anom": 0.0226,
+    "season_specific_humidity_anom": 0.0377,
+    "season_et_anom": 0.0531,
+    "season_pet_anom": 0.0465,
+    "flood_index": 0.0361,
+    "drought_index": 0.0161,
+    "season_Aus": 0.0412,
+    "season_Aman": 0.0844,
+    "season_Boro": 0.0801
   },
-  "run_date": "2026-06-27",
+  "data_sources": {
+    "yields": "simulated",
+    "weather": "NASA POWER monthly point API",
+    "fao": "approximate reference values (not fetched from FAOSTAT)",
+    "manifest": {
+      "bbs_crop_yield.csv": {
+        "note": "src/fetch/simulate_bbs.py, seed 42. Not BBS data.",
+        "recorded_at": "2026-12-02",
+        "sha256": "75c7e2e14cfd1585fbbb6df0ae9755cdf3f927a804aef455f9e5837394c70f33",
+        "source": "simulated"
+      },
+      "crop_1995_2004.csv": {
+        "note": "Supplied by the project owner from a local folder; original download source not documented. Aus only, 11 districts.",
+        "recorded_at": "2026-12-02",
+        "sha256": "255ca95ef63bdab6b221c8994a15236717eba69284964388dbf570e0985a2a5b",
+        "source": "district rice records (old greater districts), believed BBS"
+      },
+      "crop_2005_2014.csv": {
+        "note": "Supplied by the project owner from a local folder; original download source not documented. Aus/Aman/Boro, 17 districts.",
+        "recorded_at": "2026-12-02",
+        "sha256": "48a683c30f8b89edcf94436b6950246493ad4c995e19ef76cf6e284aecdd75a5",
+        "source": "district rice records (old greater districts), believed BBS"
+      },
+      "division_agroclimatic_2000_2024.csv": {
+        "note": "Supplied by the project owner from a local folder; original download source not documented. 6 of 8 divisions; see docs/DATA_AUDIT.md for quality issues.",
+        "recorded_at": "2026-12-02",
+        "sha256": "9ef750c3b1aed59e3d943f73f0ad53d30d22ccee46f0f29766d3a23cb72b5fa7",
+        "source": "division-level yield + weather table, origin unknown"
+      },
+      "nasa_weather.csv": {
+        "note": "2015-2024, community AG; snapshot of the data published in public/data/nasa_raw.json",
+        "recorded_at": "2026-12-02",
+        "sha256": "cb069a0c1c2f6ae915bdff312c9c2f4db444a3dc4c9657d87f1c334093a1fe3b",
+        "source": "NASA POWER monthly point API"
+      },
+      "nasa_weather_2004_2014.csv": {
+        "note": "2004-2014, community AG; 16 districts of the 2005-2014 table; fetched by the project owner with src.fetch.fetch_nasa --historical",
+        "recorded_at": "2026-12-02",
+        "sha256": "bdfc0239c6a346b8cfad46ce1e80438571b33b84d2342e76024304e0bd2dfe3f",
+        "source": "NASA POWER monthly point API"
+      }
+    }
+  },
+  "run_date": "2026-12-02",
   "model_metrics": {
     "source": "src/model/train_model.py",
     "generated_at": "2026-12-02",
+    "model": "Linear trend per district and season + XGBoost on weather anomalies",
+    "observed_years": [
+      2015,
+      2023
+    ],
+    "train_years": [
+      2015,
+      2021
+    ],
+    "test_years": [
+      2022,
+      2023
+    ],
     "train": {
-      "r2": 99.61,
-      "rmse": 0.0566,
-      "mae": 0.0449
+      "r2": 98.72,
+      "rmse": 0.103,
+      "mae": 0.0814
     },
     "test": {
-      "r2": 97.64,
-      "rmse": 0.1445,
-      "mae": 0.1005
+      "r2": 97.67,
+      "rmse": 0.1437,
+      "mae": 0.0888
     },
     "cv": {
-      "mean_r2": 97.22,
+      "mean_r2": 95.26,
       "folds": [
         {
           "fold": "Fold 1 (2018)",
           "val_year": 2018,
-          "r2": 95.72,
-          "rmse": 0.1887,
-          "mae": 0.1521
+          "r2": 89.72,
+          "rmse": 0.2924,
+          "mae": 0.2662
         },
         {
           "fold": "Fold 2 (2019)",
           "val_year": 2019,
-          "r2": 96.42,
-          "rmse": 0.1757,
-          "mae": 0.1525
+          "r2": 97.03,
+          "rmse": 0.1601,
+          "mae": 0.1309
         },
         {
           "fold": "Fold 3 (2020)",
           "val_year": 2020,
-          "r2": 98.61,
-          "rmse": 0.1043,
-          "mae": 0.0828
+          "r2": 96.8,
+          "rmse": 0.1584,
+          "mae": 0.1311
         },
         {
           "fold": "Fold 4 (2021)",
           "val_year": 2021,
-          "r2": 98.13,
-          "rmse": 0.128,
-          "mae": 0.1081
+          "r2": 97.49,
+          "rmse": 0.1483,
+          "mae": 0.1246
         }
       ]
+    },
+    "baselines": [
+      {
+        "name": "CropPred model",
+        "r2": 97.67,
+        "rmse": 0.1437,
+        "mae": 0.0888
+      },
+      {
+        "name": "District-season average",
+        "r2": 96.99,
+        "rmse": 0.1634,
+        "mae": 0.1216
+      },
+      {
+        "name": "Trend only (no weather)",
+        "r2": 97.67,
+        "rmse": 0.1437,
+        "mae": 0.0888
+      },
+      {
+        "name": "Last year's yield",
+        "r2": 95.24,
+        "rmse": 0.2053,
+        "mae": 0.1282
+      }
+    ],
+    "test_r2_by_season": {
+      "Aus": 67.24,
+      "Aman": 68.58,
+      "Boro": 65.03
+    },
+    "test_anomaly_r2": -3.57,
+    "weather_weight": 0.0,
+    "weather_weight_cv_rmse": {
+      "0.0": 0.1989,
+      "0.25": 0.2005,
+      "0.5": 0.203,
+      "0.75": 0.2062,
+      "1.0": 0.2102
+    },
+    "kalman": {
+      "gain": 0.35,
+      "cv_rmse_without": 0.1557,
+      "cv_rmse_with": 0.1721,
+      "applied": false
     }
   }
 }

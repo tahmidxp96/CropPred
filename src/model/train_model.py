@@ -1,342 +1,224 @@
-import os
-import json
+"""Train and evaluate the trend + weather-anomaly yield model.
+
+Steps
+1. Rolling-origin cross-validation (validate on 2018, 2019, ... up to TRAIN_END_YEAR,
+   training only on earlier years) picks how much weight the weather effect gets and
+   checks whether the optional error-feedback (Kalman-style) correction helps.
+2. A model trained on years <= TRAIN_END_YEAR is scored on the held-out later years and
+   compared with simple baselines that use no weather.
+3. The final model is refit on every observed year and saved for export.
+
+Reads  data/processed/features.csv
+Writes model/yield_model.joblib and the `model_metrics` block of public/data/summary.json
+
+Usage: python -m src.model.train_model
+"""
 import datetime
-import pandas as pd
-import numpy as np
+import json
+import os
+
 import joblib
-from xgboost import XGBRegressor
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import Pipeline
-from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+import numpy as np
+import pandas as pd
 
-# Ensure model directory exists
-os.makedirs("model", exist_ok=True)
+from src.features import SEASONS
+from src.model.yield_model import TrendAnomalyModel
 
-def build_model_pipeline():
-    # Define features
-    categorical_features = ["division", "district", "season"]
-    numeric_features = [
-        "area_ha", 
-        "season_temp_c", 
-        "season_rain_mm", 
-        "season_rh_pct", 
-        "season_solar_mj_m2",
-        "season_gdd",
-        "season_dtr",
-        "season_soil_wetness",
-        "season_soil_wetness_root",
-        "season_swdi",
-        "flood_index", 
-        "drought_index",
-        "season_wind_speed",
-        "season_earth_skin_temp",
-        "season_dew_point",
-        "season_specific_humidity",
-        "season_solar_irradiance",
-        "season_wind_speed_50m",
-        "division_yield_prior",
-        "historical_baseline_yield"
-    ]
-    
-    # Preprocessing pipeline
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ("num", StandardScaler(), numeric_features),
-            ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), categorical_features)
-        ]
-    )
-    
-    # Model pipeline using VotingRegressor
-    from sklearn.ensemble import VotingRegressor, RandomForestRegressor, GradientBoostingRegressor
-    
-    xgb = XGBRegressor(
-        n_estimators=120, 
-        learning_rate=0.07, 
-        max_depth=5, 
-        subsample=0.8,
-        colsample_bytree=0.8,
-        random_state=42, 
-        n_jobs=-1
-    )
-    
-    rf = RandomForestRegressor(
-        n_estimators=150,
-        max_depth=10,
-        random_state=42,
-        n_jobs=-1
-    )
-    
-    gbr = GradientBoostingRegressor(
-        n_estimators=100,
-        learning_rate=0.08,
-        max_depth=4,
-        random_state=42
-    )
-    
-    pipeline = Pipeline(
-        steps=[
-            ("preprocessor", preprocessor),
-            ("regressor", VotingRegressor(
-                estimators=[
-                    ('xgb', xgb),
-                    ('rf', rf),
-                    ('gbr', gbr)
-                ],
-                n_jobs=-1
-            ))
-        ]
-    )
-    
-    return pipeline, numeric_features, categorical_features
-
+FEATURES = "data/processed/features.csv"
+MODEL_PATH = "model/yield_model.joblib"
 SUMMARY_PATH = "public/data/summary.json"
 
-# Last year used for training; later years (2022-2023) are the held-out test set
-TRAIN_END_YEAR = 2021
+TRAIN_END_YEAR = 2021   # later observed years are the held-out test set
+FIRST_CV_YEAR = 2018    # CV folds validate on FIRST_CV_YEAR .. TRAIN_END_YEAR
+WEIGHT_GRID = (0.0, 0.25, 0.5, 0.75, 1.0)
+KALMAN_GAIN = 0.35
+KALMAN_CLIP = 0.6
 
 
-def fit_division_prior(div_df, div_features, div_target, max_year):
-    """Fit the division-level yield model on rows with year <= max_year."""
-    from sklearn.ensemble import GradientBoostingRegressor
-    subset = div_df[div_df["year"] <= max_year]
-    model = GradientBoostingRegressor(n_estimators=100, random_state=42)
-    model.fit(subset[div_features], subset[div_target])
-    return model
+# ---------------------------------------------------------------- scoring helpers
 
-
-def predict_division_prior(div_model, df):
-    """Map district seasonal features onto the division model's inputs and predict."""
-    X = np.column_stack([
-        df["year"],
-        df["season_temp_c"] + (df["season_dtr"] / 2.0),  # Max temp
-        df["season_temp_c"] - (df["season_dtr"] / 2.0),  # Min temp
-        df["season_wind_speed"] * 1.2,  # Max wind proxy
-        df["season_wind_speed"] * 0.1,  # Min wind proxy
-        df["season_rain_mm"],  # Precipitation
-        df["season_solar_mj_m2"],  # PAR
-        df["season_soil_wetness_root"],  # Root Soil Wetness
-        df["season_soil_wetness"],  # Surface Soil Wetness
-        df["season_rh_pct"],  # Humidity
-        df["season_earth_skin_temp"]  # Skin Temp
-    ])
-    return div_model.predict(X)
-
-
-def _fmt_scores(r2, rmse, mae):
-    # R² is stored as a percentage (2 dp); errors in MT/ha (4 dp)
+def scores(y, p):
+    y, p = np.asarray(y, float), np.asarray(p, float)
+    err = y - p
+    ss_tot = ((y - y.mean()) ** 2).sum()
     return {
-        "r2": float(np.round(r2 * 100.0, 2)),
-        "rmse": float(np.round(rmse, 4)),
-        "mae": float(np.round(mae, 4))
+        "r2": float(1 - (err ** 2).sum() / ss_tot) if ss_tot > 0 else float("nan"),
+        "rmse": float(np.sqrt((err ** 2).mean())),
+        "mae": float(np.abs(err).mean()),
     }
 
 
-def write_model_metrics(train, test, cv_folds, summary_path=SUMMARY_PATH):
-    """Merge train/test/CV scores into summary.json under `model_metrics`.
+def fmt(s):
+    """R² as a percentage (2 dp), errors in t/ha (4 dp)."""
+    return {"r2": round(s["r2"] * 100, 2), "rmse": round(s["rmse"], 4), "mae": round(s["mae"], 4)}
 
-    Other keys in summary.json (written by export_frontend_data.py) are preserved.
+
+def baseline_predictions(history, target):
+    """Predictions that use no weather, for rows in `target`, from rows in `history`."""
+    keys = ["district", "season"]
+    out = pd.DataFrame(index=target.index)
+    ds_mean = history.groupby(keys)["yield_mtha"].mean()
+    out["District-season average"] = ds_mean.reindex(pd.MultiIndex.from_frame(target[keys])).to_numpy()
+    out["Trend only (no weather)"] = TrendAnomalyModel(weather_weight=0.0).fit_trend(history).predict_trend(target)
+    # Last year's yield, from whatever was observed before each target year
+    full = pd.concat([history, target])
+    lag = full.set_index(["district", "season", "year"])["yield_mtha"]
+    prev = [lag.get((d, s, y - 1), np.nan) for d, s, y in zip(target["district"], target["season"], target["year"])]
+    out["Last year's yield"] = prev
+    return out
+
+
+# ---------------------------------------------------------------- cross-validation
+
+def cross_validate(df, last_year=TRAIN_END_YEAR, first_year=FIRST_CV_YEAR):
+    """Out-of-fold trend and weather-effect predictions for each validation year."""
+    parts = []
+    for val_year in range(first_year, last_year + 1):
+        train, val = df[df["year"] < val_year], df[df["year"] == val_year]
+        model = TrendAnomalyModel().fit(train)
+        part = val[["district", "season", "year", "yield_mtha"]].copy()
+        part["trend"] = model.predict_trend(val)
+        part["weather"] = model.predict_weather_effect(val)
+        parts.append(part)
+    return pd.concat(parts)
+
+
+def choose_weight(oof):
+    rmse = {w: scores(oof["yield_mtha"], oof["trend"] + w * oof["weather"])["rmse"] for w in WEIGHT_GRID}
+    best = min(rmse, key=lambda w: (round(rmse[w], 6), w))
+    return best, rmse
+
+
+def kalman_correct(pred, prev_error, gain=KALMAN_GAIN):
+    return pred + gain * np.clip(prev_error, -KALMAN_CLIP, KALMAN_CLIP)
+
+
+def evaluate_kalman(oof):
+    """Compare out-of-fold RMSE with and without the error-feedback correction.
+
+    The correction for year t uses the out-of-fold error of year t-1, i.e. the error the
+    model really made when that year was unseen.
     """
-    summary = {}
-    if os.path.exists(summary_path):
-        with open(summary_path, "r") as f:
-            summary = json.load(f)
+    oof = oof.sort_values(["district", "season", "year"]).copy()
+    oof["error"] = oof["yield_mtha"] - oof["pred"]
+    oof["prev_error"] = oof.groupby(["district", "season"])["error"].shift(1)
+    scored = oof.dropna(subset=["prev_error"])
+    without = scores(scored["yield_mtha"], scored["pred"])["rmse"]
+    with_k = scores(scored["yield_mtha"], kalman_correct(scored["pred"], scored["prev_error"]))["rmse"]
+    return {
+        "gain": KALMAN_GAIN,
+        "cv_rmse_without": round(without, 4),
+        "cv_rmse_with": round(with_k, 4),
+        "applied": bool(with_k < without),
+    }
 
+
+def anomaly_r2(y, p, normal):
+    """R² of the deviation from each district-season's training average."""
+    a, pa = np.asarray(y) - normal, np.asarray(p) - normal
+    return float(1 - ((a - pa) ** 2).sum() / ((a - a.mean()) ** 2).sum())
+
+
+# ---------------------------------------------------------------- main
+
+def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV_YEAR):
+    observed_years = sorted(df["year"].unique())
+    train = df[df["year"] <= train_end_year]
+    test = df[df["year"] > train_end_year]
+
+    # 1. Cross-validation on training years only
+    oof = cross_validate(train, train_end_year, first_cv_year)
+    weight, weight_rmse = choose_weight(oof)
+    oof["pred"] = oof["trend"] + weight * oof["weather"]
+    kalman = evaluate_kalman(oof)
     folds = []
-    for fold in cv_folds:
-        entry = {"fold": fold["fold"], "val_year": fold["val_year"]}
-        entry.update(_fmt_scores(fold["r2"], fold["rmse"], fold["mae"]))
-        folds.append(entry)
+    for i, (year, g) in enumerate(oof.groupby("year"), 1):
+        folds.append({"fold": f"Fold {i} ({year})", "val_year": int(year), **fmt(scores(g["yield_mtha"], g["pred"]))})
 
-    summary["model_metrics"] = {
+    # 2. Held-out test years
+    model = TrendAnomalyModel(weather_weight=weight).fit(train)
+    test_pred = model.predict(test)
+    base = baseline_predictions(train, test)
+    normal = base["District-season average"].to_numpy()
+    comparison = [{"name": "CropPred model", **fmt(scores(test["yield_mtha"], test_pred))}]
+    for name in base.columns:
+        ok = base[name].notna().to_numpy()
+        comparison.append({"name": name, **fmt(scores(test["yield_mtha"][ok], base[name][ok]))})
+    per_season = {
+        s: round(scores(test["yield_mtha"][m], test_pred[m])["r2"] * 100, 2)
+        for s in SEASONS for m in [(test["season"] == s).to_numpy()]
+    }
+
+    # 3. Out-of-fold residuals (CV years + test years) give the forecast intervals
+    test_oof = test[["district", "season", "year", "yield_mtha"]].copy()
+    test_oof["pred"] = test_pred
+    heldout = pd.concat([oof, test_oof])[["district", "season", "year", "yield_mtha", "pred"]]
+    residuals = (heldout["yield_mtha"] - heldout["pred"]).groupby(heldout["season"]).apply(list).to_dict()
+
+    final = TrendAnomalyModel(weather_weight=weight).fit(df)
+
+    metrics = {
         "source": "src/model/train_model.py",
         "generated_at": datetime.date.today().isoformat(),
-        "train": _fmt_scores(**train),
-        "test": _fmt_scores(**test),
+        "model": "Linear trend per district and season + XGBoost on weather anomalies",
+        "observed_years": [int(observed_years[0]), int(observed_years[-1])],
+        "train_years": [int(observed_years[0]), train_end_year],
+        "test_years": [train_end_year + 1, int(observed_years[-1])],
+        "train": fmt(scores(train["yield_mtha"], model.predict(train))),
+        "test": comparison[0] | {},
         "cv": {
-            "mean_r2": float(np.round(np.mean([f["r2"] for f in cv_folds]) * 100.0, 2)),
-            "folds": folds
-        }
+            "mean_r2": round(float(np.mean([f["r2"] for f in folds])), 2),
+            "folds": folds,
+        },
+        "baselines": comparison,
+        "test_r2_by_season": per_season,
+        "test_anomaly_r2": round(anomaly_r2(test["yield_mtha"], test_pred, normal) * 100, 2),
+        "weather_weight": weight,
+        "weather_weight_cv_rmse": {str(k): round(v, 4) for k, v in weight_rmse.items()},
+        "kalman": kalman,
     }
+    metrics["test"].pop("name")
+    return final, metrics, residuals, heldout.reset_index(drop=True)
 
-    os.makedirs(os.path.dirname(summary_path), exist_ok=True)
-    with open(summary_path, "w") as f:
+
+def write_metrics(metrics, path=SUMMARY_PATH):
+    summary = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            summary = json.load(f)
+    summary["model_metrics"] = metrics
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
         json.dump(summary, f, indent=2)
-    print(f"Model metrics written to {summary_path}")
+        f.write("\n")
 
 
 def main():
-    print("Training Ensemble Crop Yield Prediction Model...")
-    
-    # 1. Train Division-Level Prior Model
-    division_path = "data/raw/Bangladesh Agroclimatic Crop Yield (2000-2024).csv"
-    if not os.path.exists(division_path):
-        raise FileNotFoundError(f"{division_path} not found.")
-    
-    div_df = pd.read_csv(division_path)
-    div_features = [
-        "year", "Max temp", "Min temp", "Max Wind Speed", "Min wind speed",
-        "Precipitation Corrected Sum", "All Sky Surface Total PAR",
-        "Root Zone Soil Wetness", "Surface Soil Wetness", "Humidity", "Earth Skin Temp"
-    ]
-    div_target = "Crop yield"
-    
-    # Fit the prior only on years the district model is allowed to see.
-    # Division yields for the test years (2022-2023) must not reach the test rows.
-    div_model = fit_division_prior(div_df, div_features, div_target, max_year=TRAIN_END_YEAR)
-    
-    joblib.dump(div_model, "model/division_yield_model.joblib")
-    print(f"Division prior model trained on years <= {TRAIN_END_YEAR} and saved to model/division_yield_model.joblib")
-    
-    # 2. Load District-Level Engineered Features
-    input_path = "data/processed/features_engineered.csv"
-    if not os.path.exists(input_path):
-        raise FileNotFoundError(f"{input_path} not found. Run feature_engineer.py first.")
-        
-    df = pd.read_csv(input_path)
-    
-    # 3. Inject Stacked Division Prior Feature
-    df["division_yield_prior"] = predict_division_prior(div_model, df)
-    
-    # 4. Inject Historical Baseline Yield Profile
-    baseline_path = "data/processed/historical_baseline_yields.json"
-    historical_lookup = {}
-    if os.path.exists(baseline_path):
-        with open(baseline_path, "r") as f:
-            historical_lookup = json.load(f)
-            
-    baseline_vals = []
-    for _, row in df.iterrows():
-        key = f"{row['district']}_{row['season']}"
-        if key in historical_lookup:
-            baseline_vals.append(historical_lookup[key])
-        else:
-            # Fallback: division average baseline for that season
-            div_keys = [k for k in historical_lookup.keys() if k.endswith(f"_{row['season']}")]
-            div_vals = [historical_lookup[k] for k in div_keys]
-            if div_vals:
-                baseline_vals.append(np.mean(div_vals))
-            else:
-                season_fallback = {"Aus": 2.05, "Aman": 2.55, "Boro": 4.10}
-                baseline_vals.append(season_fallback.get(row["season"], 2.5))
-    df["historical_baseline_yield"] = baseline_vals
-    
-    # Split chronologically to prevent temporal leakage (standard in research)
-    # Train: 2015 - 2021, Test: 2022 - 2023
-    train_df = df[df["year"] <= TRAIN_END_YEAR]
-    test_df = df[df["year"] > TRAIN_END_YEAR]
-    
-    print(f"Train set years: 2015-2021 ({len(train_df)} rows)")
-    print(f"Test set years:  2022-2023 ({len(test_df)} rows)")
-    
-    # Extract features and targets
-    features = [
-        "division", "district", "season", "area_ha", 
-        "season_temp_c", "season_rain_mm", "season_rh_pct", "season_solar_mj_m2",
-        "season_gdd", "season_dtr", "season_soil_wetness", "season_soil_wetness_root", "season_swdi",
-        "flood_index", "drought_index",
-        "season_wind_speed", "season_earth_skin_temp",
-        "season_dew_point", "season_specific_humidity", "season_solar_irradiance", "season_wind_speed_50m",
-        "division_yield_prior", "historical_baseline_yield"
-    ]
-    target = "yield_mtha"
-    
-    X_train, y_train = train_df[features], train_df[target]
-    X_test, y_test = test_df[features], test_df[target]
-    
-    # Run Chronological Rolling-Origin Cross-Validation on the training set
-    print("\nRunning Chronological Cross-Validation (on training years 2015-2021)...")
-    cv_scores = []
-    cv_folds = []
-    for val_year in range(2018, 2022):
-        cv_train = train_df[train_df["year"] < val_year].copy()
-        cv_val = train_df[train_df["year"] == val_year].copy()
-        
-        # Refit the division prior on years before the validation year only
-        fold_div_model = fit_division_prior(div_df, div_features, div_target, max_year=val_year - 1)
-        cv_train["division_yield_prior"] = predict_division_prior(fold_div_model, cv_train)
-        cv_val["division_yield_prior"] = predict_division_prior(fold_div_model, cv_val)
-        
-        cv_pipeline, _, _ = build_model_pipeline()
-        cv_pipeline.fit(cv_train[features], cv_train[target])
-        preds = cv_pipeline.predict(cv_val[features])
-        r2 = r2_score(cv_val[target], preds)
-        rmse = np.sqrt(mean_squared_error(cv_val[target], preds))
-        mae = mean_absolute_error(cv_val[target], preds)
-        print(f"  -> Fold (Train < {val_year} | Val {val_year}): R² = {r2:.4f}, RMSE = {rmse:.4f} MT/ha")
-        cv_scores.append(r2)
-        cv_folds.append({
-            "fold": f"Fold {len(cv_folds) + 1} ({val_year})",
-            "val_year": val_year,
-            "r2": r2,
-            "rmse": rmse,
-            "mae": mae
-        })
-    print(f"Mean Chronological CV R²: {np.mean(cv_scores):.4f}\n")
-    
-    # Instantiate pipeline for final training
-    pipeline, num_cols, cat_cols = build_model_pipeline()
-    
-    # Train final model
-    pipeline.fit(X_train, y_train)
-    print("Final model pipeline training complete.")
-    
-    # Evaluate
-    y_pred_train = pipeline.predict(X_train)
-    y_pred_test = pipeline.predict(X_test)
-    
-    # Metrics
-    train_rmse = np.sqrt(mean_squared_error(y_train, y_pred_train))
-    test_rmse = np.sqrt(mean_squared_error(y_test, y_pred_test))
-    
-    train_mae = mean_absolute_error(y_train, y_pred_train)
-    test_mae = mean_absolute_error(y_test, y_pred_test)
-    
-    train_r2 = r2_score(y_train, y_pred_train)
-    test_r2 = r2_score(y_test, y_pred_test)
-    
-    print("\n--- Model Evaluation ---")
-    print(f"Train RMSE: {train_rmse:.4f} MT/ha | Test RMSE: {test_rmse:.4f} MT/ha")
-    print(f"Train MAE:  {train_mae:.4f} MT/ha | Test MAE:  {test_mae:.4f} MT/ha")
-    print(f"Train R²:   {train_r2:.4f}         | Test R²:   {test_r2:.4f}")
-    print("------------------------\n")
-    
-    # Feature Importances from Ensemble Voting
-    regressor = pipeline.named_steps["regressor"]
-    preprocessor = pipeline.named_steps["preprocessor"]
-    
-    # Get one-hot encoded categories
-    cat_encoder = preprocessor.named_transformers_["cat"]
-    encoded_cat_features = list(cat_encoder.get_feature_names_out(cat_cols))
-    
-    all_features = num_cols + encoded_cat_features
-    
-    # Average the feature importances of the fitted sub-estimators
-    importances_list = []
-    for est in regressor.estimators_:
-        if hasattr(est, "feature_importances_"):
-            importances_list.append(est.feature_importances_)
-    importances = np.mean(importances_list, axis=0)
-    
-    importance_df = pd.DataFrame({
-        "Feature": all_features,
-        "Importance": importances
-    }).sort_values(by="Importance", ascending=False)
-    
-    print("Feature Importances:")
-    print(importance_df.to_string(index=False))
-    
-    # Publish evaluation metrics so the site and README share one source of truth
-    write_model_metrics(
-        train={"r2": train_r2, "rmse": train_rmse, "mae": train_mae},
-        test={"r2": test_r2, "rmse": test_rmse, "mae": test_mae},
-        cv_folds=cv_folds
-    )
+    if not os.path.exists(FEATURES):
+        raise FileNotFoundError(f"{FEATURES} not found. Run python -m src.process.build_features first.")
+    df = pd.read_csv(FEATURES)
+    final, metrics, residuals, heldout = train_and_evaluate(df)
 
-    # Save the pipeline
-    model_output_path = "model/crop_yield_model.joblib"
-    joblib.dump(pipeline, model_output_path)
-    print(f"\nModel pipeline successfully saved to {model_output_path}")
+    print(f"Weather weight chosen by CV: {metrics['weather_weight']}  (CV RMSE by weight: {metrics['weather_weight_cv_rmse']})")
+    print(f"Mean CV R²: {metrics['cv']['mean_r2']}%")
+    print("Held-out test years", metrics["test_years"])
+    for row in metrics["baselines"]:
+        print(f"  {row['name']:<28} R² {row['r2']:6.2f}%  RMSE {row['rmse']:.4f}  MAE {row['mae']:.4f}")
+    print(f"  R² by season: {metrics['test_r2_by_season']}  anomaly R²: {metrics['test_anomaly_r2']}%")
+    print(f"Kalman correction: {metrics['kalman']}")
+
+    os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
+    joblib.dump({
+        "model": final,
+        "residuals_by_season": residuals,
+        "heldout_predictions": heldout,
+        "train_end_year": TRAIN_END_YEAR,
+        "kalman": metrics["kalman"],
+        "last_observed_year": int(df["year"].max()),
+    }, MODEL_PATH)
+    write_metrics(metrics)
+    print(f"Saved {MODEL_PATH} and updated {SUMMARY_PATH}")
+
 
 if __name__ == "__main__":
     main()

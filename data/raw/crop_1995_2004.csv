@@ -1,0 +1,111 @@
+District,Division,Year,Crop Type,Area(acres),Production(tons)
+Khulna,Khulna,1995,Aus,27580,22200
+Jessor,Khulna,1995,Aus,50610,45130
+Kushtia,Khulna,1995,Aus,19110,18100
+Chittagong,Chittagong,1995,Aus,44780,38580
+Comilla,Chittagong,1995,Aus,127280,94540
+Rangamati,Chittagong,1995,Aus,3970,3580
+Noakhali,Chittagong,1995,Aus,108820,72950
+Dinajpur,North region,1995,Aus,53900,31270
+Rangpur,North region,1995,Aus,60480,32010
+Rajshahi,North region,1995,Aus,89660,72560
+Bogra,North region,1995,Aus,29800,20700
+Khulna,Khulna,1996,Aus,57310,36250
+Jessor,Khulna,1996,Aus,200840,110800
+Kushtia,Khulna,1996,Aus,182680,98690
+Chittagong,Chittagong,1996,Aus,88910,58230
+Comilla,Chittagong,1996,Aus,30821,162080
+Rangamati,Chittagong,1996,Aus,11210,7290
+Noakhali,Chittagong,1996,Aus,241090,117480
+Dinajpur,North region,1996,Aus,95090,43290
+Rangpur,North region,1996,Aus,165250,65250
+Rajshahi,North region,1996,Aus,227220,129970
+Bogra,North region,1996,Aus,33970,22110
+Khulna,Khulna,1997,Aus,29550,21210
+Jessor,Khulna,1997,Aus,165240,114240
+Kushtia,Khulna,1997,Aus,178890,97250
+Chittagong,Chittagong,1997,Aus,126820,108360
+Comilla,Chittagong,1997,Aus,229040,165300
+Rangamati,Chittagong,1997,Aus,20450,12040
+Noakhali,Chittagong,1997,Aus,213550,123190
+Dinajpur,North region,1997,Aus,27130,23780
+Rangpur,North region,1997,Aus,20450,12040
+Rajshahi,North region,1997,Aus,185920,125120
+Bogra,North region,1997,Aus,17890,12060
+Khulna,Khulna,1998,Aus,46960,32120
+Jessor,Khulna,1998,Aus,247250,143410
+Kushtia,Khulna,1998,Aus,183420,105650
+Chittagong,Chittagong,1998,Aus,112700,77210
+Comilla,Chittagong,1998,Aus,241660,119600
+Rangamati,Chittagong,1998,Aus,10740,6650
+Noakhali,Chittagong,1998,Aus,195890,82860
+Dinajpur,North region,1998,Aus,83890,39620
+Rangpur,North region,1998,Aus,127930,55250
+Rajshahi,North region,1998,Aus,177290,97920
+Bogra,North region,1998,Aus,26640,16870
+Khulna,Khulna,1999,Aus,52020,32700
+Jessor,Khulna,1999,Aus,247890,134770
+Kushtia,Khulna,1999,Aus,177530,110540
+Chittagong,Chittagong,1999,Aus,106060,80160
+Comilla,Chittagong,1999,Aus,218400,117650
+Rangamati,Chittagong,1999,Aus,11370,7320
+Noakhali,Chittagong,1999,Aus,221980,125550
+Dinajpur,North region,1999,Aus,72270,34120
+Rangpur,North region,1999,Aus,46500,21440
+Rajshahi,North region,1999,Aus,174110,104380
+Bogra,North region,1999,Aus,26370,17560
+Khulna,Khulna,2000,Aus,31390,20670
+Jessor,Khulna,2000,Aus,220870,152920
+Kushtia,Khulna,2000,Aus,173320,106020
+Chittagong,Chittagong,2000,Aus,106640,86960
+Comilla,Chittagong,2000,Aus,266460,197330
+Rangamati,Chittagong,2000,Aus,11430,7360
+Noakhali,Chittagong,2000,Aus,219240,122050
+Dinajpur,North region,2000,Aus,42040,30840
+Rangpur,North region,2000,Aus,31700,13690
+Rajshahi,North region,2000,Aus,161010,99141
+Bogra,North region,2000,Aus,19730,13450
+Khulna,Khulna,2001,Aus,32080,22490
+Jessor,Khulna,2001,Aus,170780,115200
+Kushtia,Khulna,2001,Aus,152690,95370
+Chittagong,Chittagong,2001,Aus,113580,90730
+Comilla,Chittagong,2001,Aus,271060,199690
+Rangamati,Chittagong,2001,Aus,11110,6680
+Noakhali,Chittagong,2001,Aus,218990,129980
+Dinajpur,North region,2001,Aus,28770,15510
+Rangpur,North region,2001,Aus,24790,9980
+Rajshahi,North region,2001,Aus,144650,91240
+Bogra,North region,2001,Aus,18060,12120
+Khulna,Khulna,2002,Aus,29720,20940
+Jessor,Khulna,2002,Aus,173240,127630
+Kushtia,Khulna,2002,Aus,142430,86110
+Chittagong,Chittagong,2002,Aus,118190,99430
+Comilla,Chittagong,2002,Aus,248920,182030
+Rangamati,Chittagong,2002,Aus,12680,7190
+Noakhali,Chittagong,2002,Aus,224800,133980
+Dinajpur,North region,2002,Aus,31960,26680
+Rangpur,North region,2002,Aus,27330,17780
+Rajshahi,North region,2002,Aus,184020,118070
+Bogra,North region,2002,Aus,17940,12740
+Khulna,Khulna,2003,Aus,29550,21210
+Jessor,Khulna,2003,Aus,165240,114240
+Kushtia,Khulna,2003,Aus,130630,74560
+Chittagong,Chittagong,2003,Aus,126820,108360
+Comilla,Chittagong,2003,Aus,229040,165300
+Rangamati,Chittagong,2003,Aus,11850,7860
+Noakhali,Chittagong,2003,Aus,213550,123190
+Dinajpur,North region,2003,Aus,27130,23780
+Rangpur,North region,2003,Aus,20450,12040
+Rajshahi,North region,2003,Aus,185920,125120
+Bogra,North region,2003,Aus,17890,12060
+Khulna,Khulna,2004,Aus,32830,23280
+Jessor,Khulna,2004,Aus,140540,113280
+Kushtia,Khulna,2004,Aus,90310,63580
+Chittagong,Chittagong,2004,Aus,112250,100830
+Comilla,Chittagong,2004,Aus,207260,140460
+Rangamati,Chittagong,2004,Aus,14260,7810
+Noakhali,Chittagong,2004,Aus,208050,119320
+Dinajpur,North region,2004,Aus,24980,19480
+Rangpur,North region,2004,Aus,8560,4080
+Rajshahi,North region,2004,Aus,172210,127490
+Bogra,North region,2004,Aus,17120,11850
