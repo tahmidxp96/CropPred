@@ -175,8 +175,33 @@ def export_raw_tables():
     if os.path.exists(f"{raw}/fao_national_rice.csv"):
         fao = pd.read_csv(f"{raw}/fao_national_rice.csv")
         write_json("fao_national.json", fao[["year", "element", "value", "unit"]].to_dict(orient="records"))
-    # historical_crop_raw.json and division_agroclimatic_raw.json are kept as committed:
-    # their source files are not part of the pipeline any more.
+    # Older district records (not model inputs), with suspect rows flagged rather than hidden.
+    hist = [f"{raw}/crop_1995_2004.csv", f"{raw}/crop_2005_2014.csv"]
+    if all(os.path.exists(p) for p in hist):
+        write_json("historical_crop_raw.json", historical_records(pd.concat([pd.read_csv(p) for p in hist])))
+    # division_agroclimatic_raw.json is kept as committed (see docs/DATA_AUDIT.md).
+
+
+def historical_records(df):
+    """1995-2014 district rows (acres, long tons) with yield in t/ha and a quality flag."""
+    out = []
+    for row in df.itertuples(index=False):
+        area, prod = row[4], row[5]
+        area = None if pd.isna(area) else float(area)
+        prod = None if pd.isna(prod) else float(prod)
+        y = None
+        flag = ""
+        if not area or not prod:
+            flag = "missing or zero area/production"
+        else:
+            y = round(prod * 1.01605 / (area * 0.404686), 2)
+            if not 0.8 <= y <= 7.0:
+                flag = "implausible yield; likely a typo in area or production"
+        out.append({
+            "district": str(row[0]), "division": str(row[1]), "year": int(row[2]), "season": str(row[3]),
+            "area_acres": area, "production_tons": prod, "yield_mtha": y, "quality_flag": flag,
+        })
+    return out
 
 
 def data_sources():

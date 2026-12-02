@@ -135,7 +135,8 @@ export default function DataExplorer() {
         { key: "season", label: "Crop/Season", align: "center" },
         { key: "area_acres", label: "Area (Acres)", align: "right", num: true },
         { key: "production_tons", label: "Prod (Tons)", align: "right", num: true },
-        { key: "yield_mtha", label: "Calc Yield (MT/ha)", align: "right", num: true }
+        { key: "yield_mtha", label: "Calc Yield (t/ha)", align: "right", num: true },
+        { key: "quality_flag", label: "Quality flag", align: "left" }
       ];
     } else if (activeDataset === "division_agroclimatic") {
       return [
