@@ -1,6 +1,7 @@
-pandas>=1.5.0
-numpy>=1.20.0
-scikit-learn>=1.0.0
-requests>=2.28.0
-joblib>=1.1.0
-xgboost>=1.6.0
+# Pinned so a rerun reproduces the published numbers. Python 3.12 (see .python-version).
+joblib==1.6.0
+numpy==2.5.3
+pandas==3.0.5
+requests==2.34.2
+scikit-learn==1.9.1  # required by xgboost.XGBRegressor
+xgboost==3.4.1

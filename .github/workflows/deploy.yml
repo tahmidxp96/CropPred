@@ -5,25 +5,20 @@ on:
     branches: ["main"]
   pull_request:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to gh-pages branch
+# Least privilege by default; the deploy job asks for what it needs.
 permissions:
-  contents: write
+  contents: read
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
 concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   checks:
-    name: Lint and tests
+    name: Lint, tests and reproducibility
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,7 +38,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
@@ -53,12 +48,17 @@ jobs:
       - name: Run pytest
         run: pytest
 
+      # Rebuild public/data from the committed raw snapshot and fail if anything the
+      # site shows would change. Dates are ignored.
+      - name: Check the pipeline reproduces the published data
+        run: make check-reproducible
+
   build-and-deploy:
     needs: checks
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -79,39 +79,17 @@ jobs:
       - name: Restore Next.js build cache
         uses: actions/cache@v4
         with:
-          path: |
-            .next/cache
+          path: .next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.js', '**/*.mjs') }}
           restore-keys: |
             ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
 
-      - name: Cache node modules
-        uses: actions/cache@v4
-        id: npm-cache
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
-
       - name: Install dependencies
-        if: steps.npm-cache.outputs.cache-hit != 'true'
         run: npm ci
 
       - name: Build with Next.js
         run: npm run build
-        env:
-          GITHUB_ACTIONS: true
 
-      - name: Deploy to gh-pages branch
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./out
-
-      # The repository's Pages source is "GitHub Actions", so the gh-pages
-      # branch above is not what gets served. Publish the same build as a
-      # Pages artifact so the live site actually updates.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

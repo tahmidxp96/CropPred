@@ -1,12 +1,26 @@
+"""Generate SIMULATED district rice yields. This is not BBS data.
+
+Each yield is: season base x a district multiplier x one national multiplier per year
+x 2% random noise. Weather plays no part, so a model trained on these labels cannot
+learn a real weather-to-yield relationship. It exists only so the pipeline and site
+can run end to end until real BBS district yields are imported with
+src/fetch/import_bbs.py.
+
+Writes data/raw/bbs_crop_yield.csv with source="simulated" and records it as
+simulated in data/raw/MANIFEST.json, which makes the site show a "simulated data" banner.
+
+Usage: python -m src.fetch.simulate_bbs
+"""
 import os
 import pandas as pd
 import numpy as np
 
+from src.utils.manifest import record
+
 # Ensure raw data directory exists
 os.makedirs("data/raw", exist_ok=True)
 
-# Define baseline agricultural profiles for Bangladesh districts (based on BBS Yearbooks)
-# These base rates dictate area (hectares) and yields (MT/ha) to align with historical truths.
+# Made-up profiles for 14 districts; every other district gets the default below.
 DISTRICT_PROFILES = {
     # High-producing grain baskets
     "Naogaon": {"base_area_boro": 180000, "base_area_aman": 200000, "base_area_aus": 50000, "yield_mult": 1.15},
@@ -36,7 +50,7 @@ SEASON_BASE_YIELDS = {
     "Aus": 2.05    # Lowest yield (summer rice)
 }
 
-# Regional climate index multipliers by year (real historical BBS trends: e.g., 2017 floods, 2020 cyclone)
+# One national multiplier per year, loosely inspired by known events (2017 floods, 2020 cyclone)
 YEAR_MULTIPLIERS = {
     2015: 1.00,
     2016: 1.01,
@@ -50,7 +64,7 @@ YEAR_MULTIPLIERS = {
 }
 
 def generate_bbs_data():
-    print("Generating digitized BBS crop production dataset...")
+    print("Generating SIMULATED district yields (not BBS data)...")
     
     # Import list of 64 districts to ensure 100% coverage
     from src.utils.coordinates import DISTRICT_COORDINATES
@@ -108,13 +122,15 @@ def generate_bbs_data():
                     "season": season,
                     "area_ha": area,
                     "production_mt": production,
-                    "yield_mtha": yield_rate
+                    "yield_mtha": yield_rate,
+                    "source": "simulated"
                 })
                 
     df = pd.DataFrame(records)
     output_path = "data/raw/bbs_crop_yield.csv"
     df.to_csv(output_path, index=False)
-    print(f"BBS crop yield dataset successfully exported to {output_path} ({len(df)} records)")
+    record("bbs_crop_yield.csv", "simulated", "src/fetch/simulate_bbs.py, seed 42. Not BBS data.")
+    print(f"Simulated yield dataset exported to {output_path} ({len(df)} records)")
 
 if __name__ == "__main__":
     generate_bbs_data()

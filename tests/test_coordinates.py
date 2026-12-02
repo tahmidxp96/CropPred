@@ -1,4 +1,4 @@
-from src.process.merge_process import normalize_district_name
+from src.features import normalize_district_name
 from src.utils.coordinates import DISTRICT_COORDINATES
 
 DIVISIONS = {"Barishal", "Chattogram", "Dhaka", "Khulna", "Mymensingh", "Rajshahi", "Rangpur", "Sylhet"}
