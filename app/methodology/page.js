@@ -356,7 +356,7 @@ export default function MethodologyPage() {
                 5. Stacked Division-Level Spatial Prior
               </h3>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Since weather patterns are highly regional, we train a **Macro-Level Division Regressor** on 25 years of division-level weather statistics (2000–2024).
+                Since weather patterns are highly regional, we train a **Macro-Level Division Regressor** on division-level weather statistics. To keep the evaluation honest, it only sees years up to the end of the training period (2000–2021), and inside cross-validation it is refit on the years before each validation year, so no test-year yields leak into the prior.
               </p>
               <p className="text-xs text-slate-400 leading-relaxed">
                 The predicted yield from this division-level model is passed as a stacked prior feature `division_yield_prior` to the district-level model. This anchors local predictions to regional weather constraints, preventing overfitting to micro-anomalies.
