@@ -55,6 +55,8 @@ python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical   # writes d
 make historical
 ```
 
+The fetch needs only `pandas`, `numpy` and `requests` and runs on Python 3.9 or newer (e.g. macOS's built-in `python3`): `python3 -m pip install pandas numpy requests`. The full pipeline needs Python 3.11+ for the pinned versions in `requirements.txt` (3.12 recommended).
+
 ## Running the pipeline
 
 Python 3.12 (`.python-version`), pinned dependencies:
