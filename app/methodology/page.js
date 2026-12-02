@@ -15,18 +15,24 @@ import {
 export default function MethodologyPage() {
   const [activeTab, setActiveTab] = useState("acquisition");
   const [isMounted, setIsMounted] = useState(false);
+  const [modelMetrics, setModelMetrics] = useState(null);
 
   useEffect(() => {
     setIsMounted(true);
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    fetch(`${basePath}/data/summary.json`)
+      .then(r => {
+        if (!r.ok) throw new Error("Model summary metadata missing.");
+        return r.json();
+      })
+      .then(sum => setModelMetrics(sum.model_metrics || null))
+      .catch(err => console.error(err));
   }, []);
 
-  // Chronological CV Folds (Evaluated during pipeline execution)
-  const cvFoldsData = [
-    { year: "Fold 1 (2018)", r2: 95.20, rmse: 0.1998, mae: 0.1664 },
-    { year: "Fold 2 (2019)", r2: 96.47, rmse: 0.1744, mae: 0.1494 },
-    { year: "Fold 3 (2020)", r2: 98.77, rmse: 0.0983, mae: 0.0751 },
-    { year: "Fold 4 (2021)", r2: 97.83, rmse: 0.1378, mae: 0.1170 },
-  ];
+  // Train/test/CV scores written by train_model.py into summary.json
+  const testMetrics = modelMetrics?.test;
+  const cvFoldsData = modelMetrics?.cv?.folds || [];
+  const fmt = (v, suffix = "") => (v != null ? `${v}${suffix}` : "—");
 
   // XGBoost Training Loss Convergence Curve (RMSE)
   const trainingConvergenceData = [
@@ -109,8 +115,8 @@ export default function MethodologyPage() {
             </div>
             <div>
               <span className="text-[10px] text-slate-500 block uppercase tracking-wider font-mono">Target Performance</span>
-              <span className="text-lg font-bold text-white font-mono block">97.96% Test R²</span>
-              <span className="text-xs text-slate-400">RMSE 0.134 MT/ha</span>
+              <span className="text-lg font-bold text-white font-mono block">{fmt(testMetrics?.r2, "%")} Test R²</span>
+              <span className="text-xs text-slate-400">RMSE {fmt(testMetrics?.rmse)} MT/ha</span>
             </div>
           </div>
         </section>
@@ -261,10 +267,7 @@ export default function MethodologyPage() {
   "season_soil_wetness_root": 0.59,
   "season_swdi": 115.4,
   "flood_index": 0.0,
-  "drought_index": 0.0,
-  "season_et": 630.8,
-  "season_pet": 810.4,
-  "season_oni": -0.35
+  "drought_index": 0.0
 }`}
                     </pre>
                   </div>
@@ -466,7 +469,7 @@ export default function MethodologyPage() {
                   {cvFoldsData.map((fold, idx) => (
                     <div key={idx} className="bg-[#0b0e14] border border-slate-900 p-3 rounded">
                       <div className="flex justify-between items-center text-xs font-semibold text-white">
-                        <span>{fold.year}</span>
+                        <span>{fold.fold}</span>
                         <span className="text-emerald-400 font-mono">R²: {fold.r2}%</span>
                       </div>
                       <div className="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
@@ -477,7 +480,7 @@ export default function MethodologyPage() {
                   ))}
                   <div className="bg-[#0f1b2b] border border-slate-800 p-3 rounded text-center mt-2">
                     <span className="text-slate-400 text-xs block font-bold">Mean Chronological CV R²</span>
-                    <span className="text-emerald-400 font-mono font-bold text-base block mt-0.5">97.75%</span>
+                    <span className="text-emerald-400 font-mono font-bold text-base block mt-0.5">{fmt(modelMetrics?.cv?.mean_r2, "%")}</span>
                   </div>
                 </div>
               </div>
@@ -542,7 +545,7 @@ export default function MethodologyPage() {
                 <div className="bg-[#0b0e14] p-4 rounded border border-slate-900 flex justify-between items-center">
                   <div>
                     <span className="text-[10px] text-slate-500 block uppercase font-mono">Test R² Score</span>
-                    <span className="text-xl font-bold text-emerald-400 font-mono mt-0.5 block">97.96%</span>
+                    <span className="text-xl font-bold text-emerald-400 font-mono mt-0.5 block">{fmt(testMetrics?.r2, "%")}</span>
                   </div>
                   <CheckCircle className="text-emerald-500 w-8 h-8 opacity-85" />
                 </div>
@@ -552,12 +555,12 @@ export default function MethodologyPage() {
                   <div className="grid grid-cols-2 gap-4 mt-2 text-center">
                     <div className="border-r border-slate-900 pr-2">
                       <span className="text-xs text-slate-400 block">RMSE</span>
-                      <span className="text-white font-bold font-mono text-sm block mt-0.5">0.1343</span>
+                      <span className="text-white font-bold font-mono text-sm block mt-0.5">{fmt(testMetrics?.rmse)}</span>
                       <span className="text-[9px] text-slate-500 block">MT/ha</span>
                     </div>
                     <div>
                       <span className="text-xs text-slate-400 block">MAE</span>
-                      <span className="text-white font-bold font-mono text-sm block mt-0.5">0.0847</span>
+                      <span className="text-white font-bold font-mono text-sm block mt-0.5">{fmt(testMetrics?.mae)}</span>
                       <span className="text-[9px] text-slate-500 block">MT/ha</span>
                     </div>
                   </div>
@@ -565,7 +568,7 @@ export default function MethodologyPage() {
 
                 <div className="text-xs text-slate-400 leading-relaxed">
                   <span className="font-semibold text-slate-300 block mb-1">Interpretation:</span>
-                  An RMSE of 0.134 MT/ha on test years (2022-2023) demonstrates that predictions deviate by less than 134 kg per hectare from actual yields, demonstrating robust precision across all regions.
+                  An RMSE of {fmt(testMetrics?.rmse)} MT/ha on test years (2022-2023) means predictions deviate by roughly {testMetrics?.rmse != null ? Math.round(testMetrics.rmse * 1000) : "—"} kg per hectare from actual yields, demonstrating robust precision across all regions.
                 </div>
               </div>
             </div>
