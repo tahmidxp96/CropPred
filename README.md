@@ -32,10 +32,10 @@ To prevent tree-split biases and reduce prediction variances, the model is train
 *   **Gradient Boosting Regressor**: Regularizes predictions using shallow additive estimators.
 
 Including `district` directly as a categorical feature allows the model to capture local soil profiles, baseline irrigation grids, and regional variety changes.
-*   **Mean Chronological Cross-Validation $R^2$ (2018–2021 folds)**: **$97.07\%$**
-*   **Final Test set $R^2$ (Years 2022–2023)**: **$97.96\%$**
-*   **Test RMSE**: **$0.1345$ MT/ha** (predictions deviate by roughly $\pm 135$ kg per hectare on average).
-*   **Test MAE**: **$0.0847$ MT/ha**
+*   **Mean Chronological Cross-Validation $R^2$ (2018–2021 folds)**: **$97.22\%$**
+*   **Final Test set $R^2$ (Years 2022–2023)**: **$97.64\%$**
+*   **Test RMSE**: **$0.1445$ MT/ha** (predictions deviate by roughly $\pm 145$ kg per hectare on average).
+*   **Test MAE**: **$0.1005$ MT/ha**
 
 These scores are written by `src/model/train_model.py` into the `model_metrics` block of `public/data/summary.json`, and every page on the site reads them from there. Rerun training to refresh them; update this section to match.
 
