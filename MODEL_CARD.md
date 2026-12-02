@@ -44,7 +44,7 @@ These are the expected results for labels that contain no weather signal. A unit
 
 ### Real labels (2005–2014)
 
-`src/model/evaluate_historical.py` repeats the procedure on the supplied BBS district table: 16 districts × 3 seasons, 450 rows, train 2005–2012, CV on 2009–2012, test 2013–2014. Without weather: trend R² 85.86% / RMSE 0.309, last year's yield 85.36% / 0.313, district-season average 81.45% / 0.354. The weather comparison runs once `data/raw/nasa_weather_2004_2014.csv` is fetched. Caveats: the table does not say whether `Year` is a calendar or fiscal year, and some rows may be greater-district totals while weather is taken at the current district's centroid.
+`src/model/evaluate_historical.py` repeats the procedure on the supplied BBS district table: 16 districts × 3 seasons, 450 rows, train 2005–2012, CV on 2009–2012, test 2013–2014. Without weather: trend R² 85.86% / RMSE 0.309, last year's yield 85.36% / 0.313, district-season average 81.45% / 0.354. With NASA POWER weather for 2004–2014, CV picks weather weight 0 (CV RMSE 0.311 at w = 0 vs 0.322 at w = 1), so the model equals the trend. Forcing w = 1 raises test RMSE to 0.329, and raises it in every season. Anomaly R² is 3.9%. Weather shows no skill on these real yields. Caveats: the table does not say whether `Year` is a calendar or fiscal year, and some rows may be greater-district totals while weather is taken at the current district's centroid.
 
 ## Forecasts and uncertainty
 
