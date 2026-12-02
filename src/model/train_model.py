@@ -92,6 +92,36 @@ def build_model_pipeline():
 
 SUMMARY_PATH = "public/data/summary.json"
 
+# Last year used for training; later years (2022-2023) are the held-out test set
+TRAIN_END_YEAR = 2021
+
+
+def fit_division_prior(div_df, div_features, div_target, max_year):
+    """Fit the division-level yield model on rows with year <= max_year."""
+    from sklearn.ensemble import GradientBoostingRegressor
+    subset = div_df[div_df["year"] <= max_year]
+    model = GradientBoostingRegressor(n_estimators=100, random_state=42)
+    model.fit(subset[div_features], subset[div_target])
+    return model
+
+
+def predict_division_prior(div_model, df):
+    """Map district seasonal features onto the division model's inputs and predict."""
+    X = np.column_stack([
+        df["year"],
+        df["season_temp_c"] + (df["season_dtr"] / 2.0),  # Max temp
+        df["season_temp_c"] - (df["season_dtr"] / 2.0),  # Min temp
+        df["season_wind_speed"] * 1.2,  # Max wind proxy
+        df["season_wind_speed"] * 0.1,  # Min wind proxy
+        df["season_rain_mm"],  # Precipitation
+        df["season_solar_mj_m2"],  # PAR
+        df["season_soil_wetness_root"],  # Root Soil Wetness
+        df["season_soil_wetness"],  # Surface Soil Wetness
+        df["season_rh_pct"],  # Humidity
+        df["season_earth_skin_temp"]  # Skin Temp
+    ])
+    return div_model.predict(X)
+
 
 def _fmt_scores(r2, rmse, mae):
     # R² is stored as a percentage (2 dp); errors in MT/ha (4 dp)
@@ -151,12 +181,12 @@ def main():
     ]
     div_target = "Crop yield"
     
-    from sklearn.ensemble import GradientBoostingRegressor
-    div_model = GradientBoostingRegressor(n_estimators=100, random_state=42)
-    div_model.fit(div_df[div_features], div_df[div_target])
+    # Fit the prior only on years the district model is allowed to see.
+    # Division yields for the test years (2022-2023) must not reach the test rows.
+    div_model = fit_division_prior(div_df, div_features, div_target, max_year=TRAIN_END_YEAR)
     
     joblib.dump(div_model, "model/division_yield_model.joblib")
-    print("Division prior model successfully trained and saved to model/division_yield_model.joblib")
+    print(f"Division prior model trained on years <= {TRAIN_END_YEAR} and saved to model/division_yield_model.joblib")
     
     # 2. Load District-Level Engineered Features
     input_path = "data/processed/features_engineered.csv"
@@ -166,23 +196,7 @@ def main():
     df = pd.read_csv(input_path)
     
     # 3. Inject Stacked Division Prior Feature
-    div_preds = []
-    for _, row in df.iterrows():
-        feats = [
-            row["year"],
-            row["season_temp_c"] + (row["season_dtr"] / 2.0), # Max temp
-            row["season_temp_c"] - (row["season_dtr"] / 2.0), # Min temp
-            row["season_wind_speed"] * 1.2, # Max wind proxy
-            row["season_wind_speed"] * 0.1, # Min wind proxy
-            row["season_rain_mm"], # Precipitation
-            row["season_solar_mj_m2"], # PAR
-            row["season_soil_wetness_root"], # Root Soil Wetness
-            row["season_soil_wetness"], # Surface Soil Wetness
-            row["season_rh_pct"], # Humidity
-            row["season_earth_skin_temp"] # Skin Temp
-        ]
-        div_preds.append(div_model.predict([feats])[0])
-    df["division_yield_prior"] = div_preds
+    df["division_yield_prior"] = predict_division_prior(div_model, df)
     
     # 4. Inject Historical Baseline Yield Profile
     baseline_path = "data/processed/historical_baseline_yields.json"
@@ -209,8 +223,8 @@ def main():
     
     # Split chronologically to prevent temporal leakage (standard in research)
     # Train: 2015 - 2021, Test: 2022 - 2023
-    train_df = df[df["year"] <= 2021]
-    test_df = df[df["year"] >= 2022]
+    train_df = df[df["year"] <= TRAIN_END_YEAR]
+    test_df = df[df["year"] > TRAIN_END_YEAR]
     
     print(f"Train set years: 2015-2021 ({len(train_df)} rows)")
     print(f"Test set years:  2022-2023 ({len(test_df)} rows)")
@@ -235,8 +249,13 @@ def main():
     cv_scores = []
     cv_folds = []
     for val_year in range(2018, 2022):
-        cv_train = train_df[train_df["year"] < val_year]
-        cv_val = train_df[train_df["year"] == val_year]
+        cv_train = train_df[train_df["year"] < val_year].copy()
+        cv_val = train_df[train_df["year"] == val_year].copy()
+        
+        # Refit the division prior on years before the validation year only
+        fold_div_model = fit_division_prior(div_df, div_features, div_target, max_year=val_year - 1)
+        cv_train["division_yield_prior"] = predict_division_prior(fold_div_model, cv_train)
+        cv_val["division_yield_prior"] = predict_division_prior(fold_div_model, cv_val)
         
         cv_pipeline, _, _ = build_model_pipeline()
         cv_pipeline.fit(cv_train[features], cv_train[target])
