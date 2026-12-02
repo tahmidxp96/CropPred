@@ -7,6 +7,7 @@ import numpy as np
 DISTRICT_NAME_MAP = {
     "chittagong": "Chattogram",
     "coxs bazar": "Cox's Bazar",
+    "cox's bazar": "Cox's Bazar",
     "cox'sbazar": "Cox's Bazar",
     "comilla": "Cumilla",
     "barisal": "Barishal",
