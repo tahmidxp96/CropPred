@@ -37,19 +37,19 @@ export default function DigitalTwinDashboard() {
     
     // Fetch all static JSON files exported by pipeline
     Promise.all([
-      fetch(`${basePath}/data/districts.json`).then(r => {
+      fetch(`${basePath}/data/districts.json`, { cache: "no-cache" }).then(r => {
         if (!r.ok) throw new Error("Districts metadata missing.");
         return r.json();
       }),
-      fetch(`${basePath}/data/yield_data.json`).then(r => {
+      fetch(`${basePath}/data/yield_data.json`, { cache: "no-cache" }).then(r => {
         if (!r.ok) throw new Error("Yield prediction data missing.");
         return r.json();
       }),
-      fetch(`${basePath}/data/fao_national.json`).then(r => {
+      fetch(`${basePath}/data/fao_national.json`, { cache: "no-cache" }).then(r => {
         if (!r.ok) throw new Error("FAO national crosscheck missing.");
         return r.json();
       }),
-      fetch(`${basePath}/data/summary.json`).then(r => {
+      fetch(`${basePath}/data/summary.json`, { cache: "no-cache" }).then(r => {
         if (!r.ok) throw new Error("Model summary metadata missing.");
         return r.json();
       })
