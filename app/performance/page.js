@@ -20,13 +20,19 @@ export default function PerformanceHub() {
 
   useEffect(() => {
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-    fetch(`${basePath}/data/performance_metrics.json?t=${Date.now()}`)
-      .then(res => {
+    Promise.all([
+      fetch(`${basePath}/data/performance_metrics.json?t=${Date.now()}`).then(res => {
         if (!res.ok) throw new Error("Failed to load performance metrics");
         return res.json();
+      }),
+      fetch(`${basePath}/data/summary.json?t=${Date.now()}`).then(res => {
+        if (!res.ok) throw new Error("Failed to load model summary");
+        return res.json();
       })
-      .then(json => {
-        setData(json);
+    ])
+      .then(([perf, summary]) => {
+        if (!summary.model_metrics) throw new Error("Model metrics missing from summary.json");
+        setData({ ...perf, model_metrics: summary.model_metrics });
         setLoading(false);
       })
       .catch(err => {
@@ -56,7 +62,10 @@ export default function PerformanceHub() {
     );
   }
 
-  const { scatter_points, residual_distribution, district_mae, cv_folds, global_metrics } = data;
+  const { scatter_points, residual_distribution, district_mae, global_metrics, model_metrics } = data;
+  // R², RMSE, MAE and CV come from summary.json (written by train_model.py); MAPE from the performance export
+  const test_metrics = model_metrics.test;
+  const cv_folds = model_metrics.cv.folds;
 
   // Filter district error rankings
   const rankedDistricts = districtView === "best" 
@@ -110,8 +119,8 @@ export default function PerformanceHub() {
             </div>
             <div>
               <span className="text-[10px] text-slate-500 block uppercase tracking-wider font-mono">Ensemble R² Score</span>
-              <span className="text-xl font-bold text-white font-mono block">{global_metrics.r2}%</span>
-              <span className="text-xs text-slate-400">RMSE {global_metrics.rmse} MT/ha</span>
+              <span className="text-xl font-bold text-white font-mono block">{test_metrics.r2}%</span>
+              <span className="text-xs text-slate-400">RMSE {test_metrics.rmse} MT/ha</span>
             </div>
           </div>
         </section>
@@ -119,9 +128,9 @@ export default function PerformanceHub() {
         {/* Global Evaluation Cards */}
         <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Coefficient of Determination (R²)", val: `${global_metrics.r2}%`, sub: "Variance explained", color: "text-emerald-400" },
-            { label: "Root Mean Squared Error (RMSE)", val: `${global_metrics.rmse} MT`, sub: "Heavy error penalty", color: "text-cyan-400" },
-            { label: "Mean Absolute Error (MAE)", val: `${global_metrics.mae} MT`, sub: "Average yield deviation", color: "text-amber-400" },
+            { label: "Coefficient of Determination (R²)", val: `${test_metrics.r2}%`, sub: "Variance explained", color: "text-emerald-400" },
+            { label: "Root Mean Squared Error (RMSE)", val: `${test_metrics.rmse} MT`, sub: "Heavy error penalty", color: "text-cyan-400" },
+            { label: "Mean Absolute Error (MAE)", val: `${test_metrics.mae} MT`, sub: "Average yield deviation", color: "text-amber-400" },
             { label: "Mean Absolute Pct Error (MAPE)", val: `${global_metrics.mape}%`, sub: "Average error bounds", color: "text-teal-400" }
           ].map((card, idx) => (
             <div key={idx} className="glass-panel p-4 flex flex-col justify-between">
@@ -256,7 +265,7 @@ export default function PerformanceHub() {
               ))}
               <div className="bg-[#0f1b2b] border border-slate-800 p-3 rounded text-center mt-2">
                 <span className="text-slate-400 text-xs block font-bold">Mean Validation R²</span>
-                <span className="text-emerald-400 font-mono font-bold text-base block mt-0.5">97.75%</span>
+                <span className="text-emerald-400 font-mono font-bold text-base block mt-0.5">{model_metrics.cv.mean_r2}%</span>
               </div>
             </div>
           </div>
