@@ -2,6 +2,8 @@ import os
 import urllib.request
 import pandas as pd
 
+from src.utils.manifest import record
+
 def fetch_noaa_oni():
     print("Downloading Oceanic Niño Index (ONI) from NOAA CPC...")
     url = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
@@ -14,8 +16,7 @@ def fetch_noaa_oni():
         urllib.request.urlretrieve(url, raw_path)
         print("Successfully downloaded raw ONI ascii file.")
     except Exception as e:
-        print(f"Error downloading ONI data: {e}")
-        return
+        raise RuntimeError(f"Could not download ONI data from {url}: {e}") from e
         
     season_month_map = {
         "DJF": 1,
@@ -57,6 +58,7 @@ def fetch_noaa_oni():
                     
     df = pd.DataFrame(records)
     df.to_csv(output_path, index=False)
+    record(os.path.basename(output_path), "NOAA CPC Oceanic Nino Index", url)
     print(f"Successfully processed {len(df)} ONI records. Saved to {output_path}")
 
 if __name__ == "__main__":
