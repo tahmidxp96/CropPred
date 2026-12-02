@@ -587,7 +587,16 @@ def main():
         "feature_importances": importance_dict,
         "run_date": "2026-06-27"
     }
-    with open("public/data/summary.json", "w") as f:
+    # Keep the train/test/CV scores written by train_model.py
+    summary_path = "public/data/summary.json"
+    if os.path.exists(summary_path):
+        with open(summary_path, "r") as f:
+            previous = json.load(f)
+        if "model_metrics" in previous:
+            summary["model_metrics"] = previous["model_metrics"]
+        else:
+            print("Warning: summary.json has no model_metrics. Run train_model.py to generate them.")
+    with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2)
     print("Exported summary.json")
     print("Frontend data export complete!")

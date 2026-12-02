@@ -32,9 +32,12 @@ To prevent tree-split biases and reduce prediction variances, the model is train
 *   **Gradient Boosting Regressor**: Regularizes predictions using shallow additive estimators.
 
 Including `district` directly as a categorical feature allows the model to capture local soil profiles, baseline irrigation grids, and regional variety changes.
-*   **Mean Chronological Cross-Validation $R^2$**: **$97.07\%$**
+*   **Mean Chronological Cross-Validation $R^2$ (2018–2021 folds)**: **$97.07\%$**
 *   **Final Test set $R^2$ (Years 2022–2023)**: **$97.96\%$**
-*   **Test RMSE**: **$0.1343$ MT/ha** (predictions deviate by less than $\pm 134$ kg per hectare on average).
+*   **Test RMSE**: **$0.1345$ MT/ha** (predictions deviate by roughly $\pm 135$ kg per hectare on average).
+*   **Test MAE**: **$0.0847$ MT/ha**
+
+These scores are written by `src/model/train_model.py` into the `model_metrics` block of `public/data/summary.json`, and every page on the site reads them from there. Rerun training to refresh them; update this section to match.
 
 ### 2. Custom Agronomic Features
 The model incorporates physical, satellite-derived indicators rather than simple monthly averages:
@@ -49,15 +52,13 @@ The model incorporates physical, satellite-derived indicators rather than simple
     $$\text{Flood} = \max\left(0,\; (\text{GWETTOP} - 0.82) \times 50\right)$$
 *   **Dry-Season Drought Index**: Captures root-zone water stress during Boro dry season.
     $$\text{Drought} = \max\left(0,\; (0.50 - \text{GWETROOT}) \times 50\right)$$
-*   **Actual Evapotranspiration (ET)**: Accumulated seasonal land surface evaporation (`EVLAND`) from NASA MERRA-2 reanalysis, measuring actual water loss (mm/season).
-*   **Potential Evapotranspiration (PET)**: Estimated via the Hargreaves–Samani equation using temperature extremes and downward solar irradiance:
-    $$\text{PET} = 0.0023 \times (T_{\text{mean}} + 17.8) \times \sqrt{T_{\max} - T_{\min}} \times R_a$$
-*   **Oceanic Niño Index (ONI)**: Seasonal mean ENSO anomaly (°C) from NOAA CPC's Niño 3.4 SST time series, capturing teleconnection impacts on Bangladesh's monsoon variability.
 *   **Atmospheric Vapor Pressure Indicators**:
     *   **Specific Humidity (`QV2M`)**: Ingested directly from NASA POWER satellite observations, measuring absolute water vapor mass in air (g/kg). This represents the primary physical driver of plant transpiration, showing a high feature importance ranking of **14.5%**.
     *   **Dew Point Temperature (`T2MDEW`)**: Absolute moisture thresholds, capturing atmospheric mugginess.
     *   **Shortwave Solar Irradiance (`ALLSKY_SFC_SW_DWN`)**: The total solar energy reaching the plant canopy driving photosynthesis.
     *   **Wind Speed at 50m (`WS50M`)**: Wind turbulence and lodging risk at higher elevations.
+
+Evapotranspiration (ET, PET) and the Oceanic Niño Index (ONI) are still collected by the pipeline and shown in the Data Explorer, but they are not model inputs: they were removed in commit `94eb8f4` because they caused overfitting.
 
 ### 3. Kalman-Style Recursive Feedback Loop
 To correct for systematic drift (such as localized soil degradation or salinity updates), predictions are recursively calibrated using historical prediction errors:
@@ -96,7 +97,7 @@ CropPred/
 │       ├── bbs_raw.json              # Digitized raw BBS yield census
 │       ├── nasa_raw.json             # NASA monthly telemetry records
 │       ├── yield_data.json           # 2015-2029 predictions and weather registry
-│       └── summary.json              # Feature importances & CV stats
+│       └── summary.json              # Feature importances & train/test/CV scores
 ├── src/                              # Python data pipeline
 │   ├── fetch/
 │   │   ├── fetch_bbs.py              # Download historical BBS crop sheets

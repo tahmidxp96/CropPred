@@ -111,5 +111,52 @@
     "season_Aus": 0.01575605502294182,
     "season_Boro": 0.3752140271006727
   },
-  "run_date": "2026-06-27"
+  "run_date": "2026-06-27",
+  "model_metrics": {
+    "source": "Seeded from committed yield_data.json and performance_metrics.json. Rerun src/model/train_model.py to regenerate.",
+    "generated_at": "2026-12-02",
+    "train": {
+      "r2": 99.61,
+      "rmse": 0.0566,
+      "mae": 0.0446
+    },
+    "test": {
+      "r2": 97.96,
+      "rmse": 0.1345,
+      "mae": 0.0847
+    },
+    "cv": {
+      "mean_r2": 97.07,
+      "folds": [
+        {
+          "fold": "Fold 1 (2018)",
+          "val_year": 2018,
+          "r2": 95.2,
+          "rmse": 0.1998,
+          "mae": 0.1664
+        },
+        {
+          "fold": "Fold 2 (2019)",
+          "val_year": 2019,
+          "r2": 96.47,
+          "rmse": 0.1744,
+          "mae": 0.1494
+        },
+        {
+          "fold": "Fold 3 (2020)",
+          "val_year": 2020,
+          "r2": 98.77,
+          "rmse": 0.0983,
+          "mae": 0.0751
+        },
+        {
+          "fold": "Fold 4 (2021)",
+          "val_year": 2021,
+          "r2": 97.83,
+          "rmse": 0.1378,
+          "mae": 0.117
+        }
+      ]
+    }
+  }
 }

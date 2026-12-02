@@ -1,5 +1,6 @@
 import os
 import json
+import datetime
 import pandas as pd
 import numpy as np
 import joblib
@@ -88,6 +89,51 @@ def build_model_pipeline():
     )
     
     return pipeline, numeric_features, categorical_features
+
+SUMMARY_PATH = "public/data/summary.json"
+
+
+def _fmt_scores(r2, rmse, mae):
+    # R² is stored as a percentage (2 dp); errors in MT/ha (4 dp)
+    return {
+        "r2": float(np.round(r2 * 100.0, 2)),
+        "rmse": float(np.round(rmse, 4)),
+        "mae": float(np.round(mae, 4))
+    }
+
+
+def write_model_metrics(train, test, cv_folds, summary_path=SUMMARY_PATH):
+    """Merge train/test/CV scores into summary.json under `model_metrics`.
+
+    Other keys in summary.json (written by export_frontend_data.py) are preserved.
+    """
+    summary = {}
+    if os.path.exists(summary_path):
+        with open(summary_path, "r") as f:
+            summary = json.load(f)
+
+    folds = []
+    for fold in cv_folds:
+        entry = {"fold": fold["fold"], "val_year": fold["val_year"]}
+        entry.update(_fmt_scores(fold["r2"], fold["rmse"], fold["mae"]))
+        folds.append(entry)
+
+    summary["model_metrics"] = {
+        "source": "src/model/train_model.py",
+        "generated_at": datetime.date.today().isoformat(),
+        "train": _fmt_scores(**train),
+        "test": _fmt_scores(**test),
+        "cv": {
+            "mean_r2": float(np.round(np.mean([f["r2"] for f in cv_folds]) * 100.0, 2)),
+            "folds": folds
+        }
+    }
+
+    os.makedirs(os.path.dirname(summary_path), exist_ok=True)
+    with open(summary_path, "w") as f:
+        json.dump(summary, f, indent=2)
+    print(f"Model metrics written to {summary_path}")
+
 
 def main():
     print("Training Ensemble Crop Yield Prediction Model...")
@@ -187,6 +233,7 @@ def main():
     # Run Chronological Rolling-Origin Cross-Validation on the training set
     print("\nRunning Chronological Cross-Validation (on training years 2015-2021)...")
     cv_scores = []
+    cv_folds = []
     for val_year in range(2018, 2022):
         cv_train = train_df[train_df["year"] < val_year]
         cv_val = train_df[train_df["year"] == val_year]
@@ -196,8 +243,16 @@ def main():
         preds = cv_pipeline.predict(cv_val[features])
         r2 = r2_score(cv_val[target], preds)
         rmse = np.sqrt(mean_squared_error(cv_val[target], preds))
+        mae = mean_absolute_error(cv_val[target], preds)
         print(f"  -> Fold (Train < {val_year} | Val {val_year}): R² = {r2:.4f}, RMSE = {rmse:.4f} MT/ha")
         cv_scores.append(r2)
+        cv_folds.append({
+            "fold": f"Fold {len(cv_folds) + 1} ({val_year})",
+            "val_year": val_year,
+            "r2": r2,
+            "rmse": rmse,
+            "mae": mae
+        })
     print(f"Mean Chronological CV R²: {np.mean(cv_scores):.4f}\n")
     
     # Instantiate pipeline for final training
@@ -252,6 +307,13 @@ def main():
     print("Feature Importances:")
     print(importance_df.to_string(index=False))
     
+    # Publish evaluation metrics so the site and README share one source of truth
+    write_model_metrics(
+        train={"r2": train_r2, "rmse": train_rmse, "mae": train_mae},
+        test={"r2": test_r2, "rmse": test_rmse, "mae": test_mae},
+        cv_folds=cv_folds
+    )
+
     # Save the pipeline
     model_output_path = "model/crop_yield_model.joblib"
     joblib.dump(pipeline, model_output_path)
