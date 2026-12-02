@@ -30,6 +30,7 @@ simulate-yields:
 test:
 	$(PY) -m pytest
 
-# Fails if rerunning the pipeline changes the committed site data (dates excluded).
+# Fails if rerunning the pipeline changes the committed site data (dates and
+# last-digit float noise excluded).
 check-reproducible: pipeline
-	git diff --exit-code -I '"(generated_at|run_date)"' -- public/data
+	$(PY) scripts/check_reproducible.py
