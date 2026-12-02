@@ -21,7 +21,7 @@ export default function MethodologyPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- intentional: mount guard / reset before fetch
     setIsMounted(true);
     const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-    fetch(`${basePath}/data/summary.json`)
+    fetch(`${basePath}/data/summary.json`, { cache: "no-cache" })
       .then(r => {
         if (!r.ok) throw new Error("Model summary metadata missing.");
         return r.json();
