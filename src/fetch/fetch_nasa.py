@@ -5,6 +5,9 @@ There is no offline fallback: if the API cannot be reached, or returns missing v
 the script stops with an error instead of writing made-up weather.
 
 Usage: python -m src.fetch.fetch_nasa [--start 2014] [--end 2024]
+
+Weather for the 2005-2014 district records (only the districts in that table):
+    python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical
 """
 import argparse
 import os
@@ -18,6 +21,7 @@ from src.utils.manifest import record
 
 URL = "https://power.larc.nasa.gov/api/temporal/monthly/point"
 OUTPUT = "data/raw/nasa_weather.csv"
+HISTORICAL_OUTPUT = "data/raw/nasa_weather_2004_2014.csv"
 
 # POWER parameter -> column name. The API accepts at most 10 parameters per request.
 PARAMS = {
@@ -86,18 +90,28 @@ def main():
     # Start one year early so Boro has the December before its first harvest year.
     parser.add_argument("--start", type=int, default=2014)
     parser.add_argument("--end", type=int, default=2024)
+    parser.add_argument("--historical", action="store_true",
+                        help=f"only the districts in the 2005-2014 records, written to {HISTORICAL_OUTPUT}")
     args = parser.parse_args()
+
+    districts = DISTRICT_COORDINATES
+    output = OUTPUT
+    if args.historical:
+        from src.process.historical_labels import load_historical_labels
+        names = set(load_historical_labels()["district"])
+        districts = {d: info for d, info in DISTRICT_COORDINATES.items() if d in names}
+        output = HISTORICAL_OUTPUT
 
     os.makedirs("data/raw", exist_ok=True)
     rows = []
-    for i, (district, info) in enumerate(DISTRICT_COORDINATES.items(), 1):
-        print(f"[{i}/{len(DISTRICT_COORDINATES)}] {district}")
+    for i, (district, info) in enumerate(districts.items(), 1):
+        print(f"[{i}/{len(districts)}] {district}")
         rows.extend(fetch_district(district, info, args.start, args.end))
         time.sleep(1.0)
     df = pd.DataFrame(rows)
-    df.to_csv(OUTPUT, index=False)
-    record(os.path.basename(OUTPUT), "NASA POWER monthly point API", f"{args.start}-{args.end}, community AG")
-    print(f"Wrote {OUTPUT} ({len(df)} rows)")
+    df.to_csv(output, index=False)
+    record(os.path.basename(output), "NASA POWER monthly point API", f"{args.start}-{args.end}, community AG")
+    print(f"Wrote {output} ({len(df)} rows)")
 
 
 if __name__ == "__main__":

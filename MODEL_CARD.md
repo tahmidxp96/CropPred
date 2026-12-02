@@ -42,6 +42,10 @@ R² within season: Aus 67.2%, Aman 68.6%, Boro 65.0%. Anomaly R²: −3.6%. Weat
 
 These are the expected results for labels that contain no weather signal. A unit test (`tests/test_model_pipeline.py::test_weather_signal_is_picked_up`) checks that the same procedure does pick up a weather effect when one exists.
 
+### Real labels (2005–2014)
+
+`src/model/evaluate_historical.py` repeats the procedure on the supplied BBS district table: 16 districts × 3 seasons, 450 rows, train 2005–2012, CV on 2009–2012, test 2013–2014. Without weather: trend R² 85.86% / RMSE 0.309, last year's yield 85.36% / 0.313, district-season average 81.45% / 0.354. The weather comparison runs once `data/raw/nasa_weather_2004_2014.csv` is fetched. Caveats: the table does not say whether `Year` is a calendar or fiscal year, and some rows may be greater-district totals while weather is taken at the current district's centroid.
+
 ## Forecasts and uncertainty
 
 - **Nowcast** (2024): real 2024 weather; band = 10th–90th percentile of held-out errors for the season.

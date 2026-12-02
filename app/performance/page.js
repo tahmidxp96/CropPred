@@ -12,6 +12,7 @@ import {
   LineChart, Line, Cell
 } from "recharts";
 import { fetchData } from "../lib/data";
+import HistoricalEvaluation from "../components/HistoricalEvaluation";
 
 export default function PerformanceHub() {
   const [data, setData] = useState(null);
@@ -197,6 +198,8 @@ export default function PerformanceHub() {
             </p>
           )}
         </section>
+
+        <HistoricalEvaluation />
 
         {/* Main Charts Row */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -59,7 +59,7 @@ def baseline_predictions(history, target):
     out = pd.DataFrame(index=target.index)
     ds_mean = history.groupby(keys)["yield_mtha"].mean()
     out["District-season average"] = ds_mean.reindex(pd.MultiIndex.from_frame(target[keys])).to_numpy()
-    out["Trend only (no weather)"] = TrendAnomalyModel(weather_weight=0.0).fit(history).predict_trend(target)
+    out["Trend only (no weather)"] = TrendAnomalyModel(weather_weight=0.0).fit_trend(history).predict_trend(target)
     # Last year's yield, from whatever was observed before each target year
     full = pd.concat([history, target])
     lag = full.set_index(["district", "season", "year"])["yield_mtha"]
@@ -70,10 +70,10 @@ def baseline_predictions(history, target):
 
 # ---------------------------------------------------------------- cross-validation
 
-def cross_validate(df, last_year=TRAIN_END_YEAR):
+def cross_validate(df, last_year=TRAIN_END_YEAR, first_year=FIRST_CV_YEAR):
     """Out-of-fold trend and weather-effect predictions for each validation year."""
     parts = []
-    for val_year in range(FIRST_CV_YEAR, last_year + 1):
+    for val_year in range(first_year, last_year + 1):
         train, val = df[df["year"] < val_year], df[df["year"] == val_year]
         model = TrendAnomalyModel().fit(train)
         part = val[["district", "season", "year", "yield_mtha"]].copy()
@@ -121,13 +121,13 @@ def anomaly_r2(y, p, normal):
 
 # ---------------------------------------------------------------- main
 
-def train_and_evaluate(df):
+def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV_YEAR):
     observed_years = sorted(df["year"].unique())
-    train = df[df["year"] <= TRAIN_END_YEAR]
-    test = df[df["year"] > TRAIN_END_YEAR]
+    train = df[df["year"] <= train_end_year]
+    test = df[df["year"] > train_end_year]
 
     # 1. Cross-validation on training years only
-    oof = cross_validate(train)
+    oof = cross_validate(train, train_end_year, first_cv_year)
     weight, weight_rmse = choose_weight(oof)
     oof["pred"] = oof["trend"] + weight * oof["weather"]
     kalman = evaluate_kalman(oof)
@@ -162,8 +162,8 @@ def train_and_evaluate(df):
         "generated_at": datetime.date.today().isoformat(),
         "model": "Linear trend per district and season + XGBoost on weather anomalies",
         "observed_years": [int(observed_years[0]), int(observed_years[-1])],
-        "train_years": [int(observed_years[0]), TRAIN_END_YEAR],
-        "test_years": [TRAIN_END_YEAR + 1, int(observed_years[-1])],
+        "train_years": [int(observed_years[0]), train_end_year],
+        "test_years": [train_end_year + 1, int(observed_years[-1])],
         "train": fmt(scores(train["yield_mtha"], model.predict(train))),
         "test": comparison[0] | {},
         "cv": {

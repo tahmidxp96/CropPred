@@ -1,9 +1,9 @@
 # CropPred pipeline. `make pipeline` rebuilds public/data/ from the committed raw snapshot.
 PY ?= python3
 
-.PHONY: pipeline features train export fetch simulate-yields test check-reproducible
+.PHONY: pipeline features train export historical fetch simulate-yields test check-reproducible
 
-pipeline: features train export
+pipeline: features train export historical
 
 features:
 	$(PY) -m src.process.build_features
@@ -34,3 +34,8 @@ test:
 # last-digit float noise excluded).
 check-reproducible: pipeline
 	$(PY) scripts/check_reproducible.py
+
+# Test on the real 2005-2014 district yields. Baselines only until
+# data/raw/nasa_weather_2004_2014.csv exists (python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical).
+historical:
+	$(PY) -m src.model.evaluate_historical
