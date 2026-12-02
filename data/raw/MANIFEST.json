@@ -28,5 +28,11 @@
     "recorded_at": "2026-12-02",
     "sha256": "cb069a0c1c2f6ae915bdff312c9c2f4db444a3dc4c9657d87f1c334093a1fe3b",
     "source": "NASA POWER monthly point API"
+  },
+  "nasa_weather_2004_2014.csv": {
+    "note": "2004-2014, community AG; 16 districts of the 2005-2014 table; fetched by the project owner with src.fetch.fetch_nasa --historical",
+    "recorded_at": "2026-12-02",
+    "sha256": "bdfc0239c6a346b8cfad46ce1e80438571b33b84d2342e76024304e0bd2dfe3f",
+    "source": "NASA POWER monthly point API"
   }
 }

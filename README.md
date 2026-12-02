@@ -42,16 +42,19 @@ Pooled R² is high because Boro yields are about twice Aus yields. Within a sing
 
 The only real labels so far are the supplied 2005–2014 district table (`data/raw/crop_2005_2014.csv`): 16 districts, three seasons, 450 usable rows after dropping blank and implausible entries (`src/process/historical_labels.py`). `make historical` trains on 2005–2012 and scores 2013–2014, writing `public/data/historical_evaluation.json`, which the Performance page shows.
 
-| Predictor (no weather), test 2013–2014 | R² (%) | RMSE (t/ha) | MAE (t/ha) |
+| Predictor, test 2013–2014 | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
+| CropPred model (CV picked w = 0) | 85.86 | 0.309 | 0.245 |
 | Trend only | 85.86 | 0.309 | 0.245 |
 | Last year's yield | 85.36 | 0.313 | 0.212 |
 | District-season average | 81.45 | 0.354 | 0.301 |
 
-Whether weather adds skill can only be tested once the 2004–2014 weather for those districts is downloaded (the NASA POWER API must be reachable):
+**Weather does not add skill on these real yields.** Cross-validation on 2009–2012 picks weather weight 0 (CV RMSE 0.311 at w = 0, rising steadily to 0.322 at w = 1). Forcing w = 1 makes the 2013–2014 test worse (RMSE 0.329), and worse in every season. Caveats: only 16 districts and 8 training years, centroid weather, some rows may be greater-district totals, and the table does not say whether `Year` is calendar or fiscal.
+
+The 2004–2014 weather (`data/raw/nasa_weather_2004_2014.csv`) was fetched with:
 
 ```bash
-python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical   # writes data/raw/nasa_weather_2004_2014.csv
+python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical
 make historical
 ```
 
