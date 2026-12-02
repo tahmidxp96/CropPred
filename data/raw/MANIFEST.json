@@ -1,0 +1,14 @@
+{
+  "bbs_crop_yield.csv": {
+    "note": "src/fetch/simulate_bbs.py, seed 42. Not BBS data.",
+    "recorded_at": "2026-12-02",
+    "sha256": "75c7e2e14cfd1585fbbb6df0ae9755cdf3f927a804aef455f9e5837394c70f33",
+    "source": "simulated"
+  },
+  "nasa_weather.csv": {
+    "note": "2015-2024, community AG; snapshot of the data published in public/data/nasa_raw.json",
+    "recorded_at": "2026-12-02",
+    "sha256": "cb069a0c1c2f6ae915bdff312c9c2f4db444a3dc4c9657d87f1c334093a1fe3b",
+    "source": "NASA POWER monthly point API"
+  }
+}
