@@ -1,4 +1,4 @@
-"""Sanity checks on the committed JSON that the static site ships."""
+"""Checks on the committed raw snapshot and the JSON the static site ships."""
 import json
 from pathlib import Path
 
@@ -6,7 +6,8 @@ import pytest
 
 from src.utils.coordinates import DISTRICT_COORDINATES
 
-DATA = Path(__file__).resolve().parent.parent / "public" / "data"
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "public" / "data"
 
 
 def load(name):
@@ -14,38 +15,49 @@ def load(name):
         return json.load(f)
 
 
+def test_raw_snapshot_matches_manifest():
+    from src.utils.manifest import verify
+
+    assert verify(str(ROOT / "data" / "raw" / "MANIFEST.json")) == []
+
+
 def test_summary_schema():
     summary = load("summary.json")
-    assert {"model_type", "metrics", "train_years", "test_years"} <= set(summary)
-    assert 0 < summary["metrics"]["overall_rmse"] < 2
-    assert 0 < summary["metrics"]["overall_mae"] <= summary["metrics"]["overall_rmse"]
+    assert {"model_type", "train_years", "test_years", "data_sources", "model_metrics", "feature_importances"} <= set(summary)
+    m = summary["model_metrics"]
+    assert {"train", "test", "cv", "baselines", "test_r2_by_season", "test_anomaly_r2", "kalman"} <= set(m)
+    names = {b["name"] for b in m["baselines"]}
+    assert {"CropPred model", "Trend only (no weather)", "District-season average", "Last year's yield"} <= names
+    assert summary["data_sources"]["yields"] in {"simulated", "BBS"}
 
 
 def test_districts_match_coordinates():
-    districts = load("districts.json")
-    assert {d["name"] for d in districts} == set(DISTRICT_COORDINATES)
+    assert {d["name"] for d in load("districts.json")} == set(DISTRICT_COORDINATES)
 
 
-def test_yield_data_records_are_complete():
+def test_yield_data_records():
     records = load("yield_data.json")
     assert records
-    required = {"district", "division", "year", "season", "yield_mtha", "pred_yield_mtha"}
     for r in records:
-        assert required <= set(r)
         assert r["season"] in {"Aus", "Aman", "Boro"}
-        assert r["pred_yield_mtha"] is not None and 0 < r["pred_yield_mtha"] < 15
+        assert r["district"] in DISTRICT_COORDINATES
+        assert r["division"] == DISTRICT_COORDINATES[r["district"]]["division"]
+        assert 0 < r["pred_yield_mtha"] < 15
+        if r["observed"]:
+            assert r["yield_mtha"] is not None
+            assert r["pred_kind"] in {"fitted", "out_of_sample"}
+        else:
+            assert r["yield_mtha"] is None
+            assert r["pred_kind"] in {"nowcast", "forecast"}
+            assert r["pred_low"] <= r["pred_yield_mtha"] <= r["pred_high"]
 
 
-@pytest.mark.xfail(
-    reason="yield_data.json was generated before the Cox's Bazar normalization fix; "
-    "re-run the pipeline locally to regenerate it",
-    strict=False,
-)
-def test_yield_data_districts_are_known():
+def test_every_district_season_year_once():
     records = load("yield_data.json")
-    unknown = {r["district"] for r in records} - set(DISTRICT_COORDINATES)
-    assert not unknown
-    assert "Unknown" not in {r["division"] for r in records}
+    keys = [(r["district"], r["season"], r["year"]) for r in records]
+    assert len(keys) == len(set(keys))
+    years = {r["year"] for r in records}
+    assert len(records) == 64 * 3 * len(years)
 
 
 @pytest.mark.parametrize("name", sorted(p.name for p in DATA.glob("*.json")))

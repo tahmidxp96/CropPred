@@ -11,7 +11,12 @@ venv/
 env/
 
 # Data and Models
-data/raw/
+# data/raw/ holds the committed input snapshot (see data/raw/MANIFEST.json); anything
+# else dropped there stays local.
+data/raw/*
+!data/raw/MANIFEST.json
+!data/raw/nasa_weather.csv
+!data/raw/bbs_crop_yield.csv
 data/processed/
 model/*.joblib
 model/*.pkl

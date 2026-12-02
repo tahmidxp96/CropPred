@@ -1,0 +1,113 @@
+"""Trend + weather-anomaly yield model.
+
+yield(district, season, year) = trend(district, season, year) + weight * weather_effect
+
+* trend: a straight line per district and season, fitted by least squares. Unlike a tree
+  model it keeps rising (or falling) past the last training year.
+* weather_effect: an XGBoost model of the residual from the trend, using each season's
+  weather as an anomaly from that district's own climatology, so it can only learn
+  "this season was hotter/wetter than usual" and not who the district is.
+* weight: how much of the weather effect to trust, picked by rolling cross-validation
+  (0 means the weather adds nothing over the trend).
+"""
+import numpy as np
+import pandas as pd
+from xgboost import XGBRegressor
+
+from src.features import SEASONS
+
+# Weather features used by the anomaly model. The raw value minus the district-season
+# climatology is what the model sees.
+ANOMALY_FEATURES = [
+    "season_temp_c", "season_rain_mm", "season_rh_pct", "season_solar_irradiance",
+    "season_gdd", "season_dtr", "season_soil_wetness", "season_soil_wetness_root",
+    "season_specific_humidity", "season_et", "season_pet",
+]
+# Threshold indices are already "excess over normal", so they are used as they are.
+RAW_FEATURES = ["flood_index", "drought_index"]
+
+XGB_PARAMS = dict(
+    n_estimators=300,
+    learning_rate=0.03,
+    max_depth=3,
+    min_child_weight=5,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    reg_lambda=5.0,
+    random_state=42,
+    n_jobs=1,
+)
+
+KEYS = ["district", "season"]
+
+
+def model_feature_names():
+    return [f"{c}_anom" for c in ANOMALY_FEATURES] + RAW_FEATURES + [f"season_{s}" for s in SEASONS]
+
+
+class TrendAnomalyModel:
+    def __init__(self, weather_weight=1.0, xgb_params=None):
+        self.weather_weight = weather_weight
+        self.xgb_params = dict(XGB_PARAMS, **(xgb_params or {}))
+
+    # ------------------------------------------------------------ fitting
+    def fit(self, df):
+        """df: one row per (district, season, year) with yield_mtha and seasonal weather."""
+        self.trend_ = self._fit_trend(df)
+        self.climatology_ = df.groupby(KEYS)[ANOMALY_FEATURES].mean()
+        self.season_trend_ = self._fit_season_trend(df)
+        residual = df["yield_mtha"].to_numpy() - self.predict_trend(df)
+        self.regressor_ = XGBRegressor(**self.xgb_params)
+        self.regressor_.fit(self._design(df), residual)
+        self.last_year_ = int(df["year"].max())
+        return self
+
+    @staticmethod
+    def _fit_trend(df):
+        rows = {}
+        for key, g in df.groupby(KEYS):
+            x, y = g["year"].to_numpy(float), g["yield_mtha"].to_numpy(float)
+            if len(g) >= 3 and np.ptp(x) > 0:
+                slope, intercept = np.polyfit(x, y, 1)
+            else:
+                slope, intercept = 0.0, float(y.mean())
+            rows[key] = (slope, intercept)
+        return rows
+
+    @staticmethod
+    def _fit_season_trend(df):
+        # Fallback for a district-season the model never saw: the season-wide line.
+        out = {}
+        for season, g in df.groupby("season"):
+            slope, intercept = np.polyfit(g["year"].to_numpy(float), g["yield_mtha"].to_numpy(float), 1)
+            out[season] = (slope, intercept)
+        return out
+
+    # ------------------------------------------------------------ prediction
+    def predict_trend(self, df):
+        out = np.empty(len(df))
+        for i, (d, s, y) in enumerate(zip(df["district"], df["season"], df["year"])):
+            slope, intercept = self.trend_.get((d, s), self.season_trend_.get(s, (0.0, np.nan)))
+            out[i] = intercept + slope * y
+        return out
+
+    def predict_weather_effect(self, df):
+        return self.regressor_.predict(self._design(df))
+
+    def predict(self, df):
+        return self.predict_trend(df) + self.weather_weight * self.predict_weather_effect(df)
+
+    def _design(self, df):
+        clim = self.climatology_.reindex(pd.MultiIndex.from_frame(df[KEYS]))
+        clim = clim.fillna(self.climatology_.mean())  # unseen district-season
+        X = pd.DataFrame(index=df.index)
+        for c in ANOMALY_FEATURES:
+            X[f"{c}_anom"] = df[c].to_numpy() - clim[c].to_numpy()
+        for c in RAW_FEATURES:
+            X[c] = df[c].to_numpy()
+        for s in SEASONS:
+            X[f"season_{s}"] = (df["season"] == s).astype(float).to_numpy()
+        return X[model_feature_names()]
+
+    def feature_importances(self):
+        return dict(zip(model_feature_names(), map(float, self.regressor_.feature_importances_)))
