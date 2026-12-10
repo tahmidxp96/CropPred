@@ -1,51 +1,63 @@
 {
-  "model_type": "Linear trend per district and season + XGBoost on weather anomalies",
+  "model_type": "Persistence (last observed yield, trend drift beyond one year) + XGBoost on weather anomalies",
   "train_years": [
-    2015,
+    2010,
     2021
   ],
   "test_years": [
     2022,
-    2023
+    2025
   ],
-  "last_observed_year": 2023,
+  "last_observed_year": 2024,
   "forecast_years": [
-    2024,
+    2025,
     2029
   ],
   "interval": {
     "low_percentile": 10,
     "high_percentile": 90
   },
-  "weather_weight": 0.0,
+  "weather_weight": 0.25,
   "feature_importances": {
-    "season_temp_c_anom": 0.0518,
-    "season_rain_mm_anom": 0.0449,
-    "season_rh_pct_anom": 0.2171,
-    "season_solar_irradiance_anom": 0.0724,
-    "season_gdd_anom": 0.0274,
-    "season_dtr_anom": 0.0529,
-    "season_soil_wetness_anom": 0.1155,
-    "season_soil_wetness_root_anom": 0.0226,
-    "season_specific_humidity_anom": 0.0377,
-    "season_et_anom": 0.0531,
-    "season_pet_anom": 0.0465,
-    "flood_index": 0.0361,
-    "drought_index": 0.0161,
-    "season_Aus": 0.0412,
-    "season_Aman": 0.0844,
-    "season_Boro": 0.0801
+    "season_temp_c_anom": 0.0643,
+    "season_rain_mm_anom": 0.0539,
+    "season_rh_pct_anom": 0.0668,
+    "season_solar_irradiance_anom": 0.0624,
+    "season_gdd_anom": 0.0579,
+    "season_dtr_anom": 0.0627,
+    "season_soil_wetness_anom": 0.0594,
+    "season_soil_wetness_root_anom": 0.0624,
+    "season_specific_humidity_anom": 0.0637,
+    "season_et_anom": 0.0678,
+    "season_pet_anom": 0.0578,
+    "flood_index": 0.0641,
+    "drought_index": 0.0483,
+    "season_Aus": 0.0941,
+    "season_Aman": 0.0534,
+    "season_Boro": 0.061
   },
   "data_sources": {
-    "yields": "simulated",
+    "yields": "BBS",
     "weather": "NASA POWER monthly point API",
-    "fao": "approximate reference values (not fetched from FAOSTAT)",
+    "fao": "BBS national totals (sum of the district estimates, Aus + Aman + Boro, by harvest year)",
     "manifest": {
       "bbs_crop_yield.csv": {
-        "note": "src/fetch/simulate_bbs.py, seed 42. Not BBS data.",
-        "recorded_at": "2026-12-02",
-        "sha256": "75c7e2e14cfd1585fbbb6df0ae9755cdf3f927a804aef455f9e5837394c70f33",
-        "source": "simulated"
+        "note": "Extracted by src/fetch/fetch_bbs_yearbooks.py from 13 editions (2012-2025) of the BBS Yearbook of Agricultural Statistics; PDF URLs and SHA-256 in bbs_yearbook_sources.csv; revised figure kept where two editions report a year",
+        "recorded_at": "2026-12-10",
+        "sha256": "921427e76abede5f0a65239ac960571ef14e5ab7edc8c4e8cc5447d07d3fd08e",
+        "source": "BBS"
+      },
+      "bbs_yearbook_district_rice.csv": {
+        "note": "Extracted by src/fetch/fetch_bbs_yearbooks.py from 13 editions (2012-2025) of the BBS Yearbook of Agricultural Statistics; PDF URLs and SHA-256 in bbs_yearbook_sources.csv",
+        "recorded_at": "2026-12-10",
+        "sha256": "8c904c973f07943f748e2e19c426fce2b34c10ca58f3234aadbf68e477bb1397",
+        "source": "BBS Yearbook of Agricultural Statistics"
+      },
+      "bbs_yearbook_sources.csv": {
+        "note": "PDF URLs and checksums",
+        "recorded_at": "2026-12-10",
+        "sha256": "4ab38a99f95436f09f1d9308b11f7d8a413ef3d79bfa02bbd4c752413f228863",
+        "source": "BBS Yearbook of Agricultural Statistics"
       },
       "crop_1995_2004.csv": {
         "note": "Supplied by the project owner from a local folder; original download source not documented. Aus only, 11 districts.",
@@ -66,9 +78,9 @@
         "source": "division-level yield + weather table, origin unknown"
       },
       "nasa_weather.csv": {
-        "note": "2015-2024, community AG; snapshot of the data published in public/data/nasa_raw.json",
-        "recorded_at": "2026-12-02",
-        "sha256": "cb069a0c1c2f6ae915bdff312c9c2f4db444a3dc4c9657d87f1c334093a1fe3b",
+        "note": "2009-2025, community AG, all 64 district centroids",
+        "recorded_at": "2026-12-10",
+        "sha256": "3de6ea189dd7bf87b31691045557c1bc5c99cd6e3f7029a2fc8155aba2e970b4",
         "source": "NASA POWER monthly point API"
       },
       "nasa_weather_2004_2014.csv": {
@@ -79,110 +91,129 @@
       }
     }
   },
-  "run_date": "2026-12-02",
+  "run_date": "2026-12-10",
   "model_metrics": {
     "source": "src/model/train_model.py",
-    "generated_at": "2026-12-02",
-    "model": "Linear trend per district and season + XGBoost on weather anomalies",
+    "generated_at": "2026-12-10",
+    "model": "Persistence (last observed yield, trend drift beyond one year) + XGBoost on weather anomalies",
+    "base": "persistence",
+    "cv_rmse_by_base": {
+      "trend": 0.2486,
+      "persistence": 0.2337
+    },
     "observed_years": [
-      2015,
-      2023
+      2010,
+      2025
     ],
     "train_years": [
-      2015,
+      2010,
       2021
     ],
     "test_years": [
       2022,
-      2023
+      2025
     ],
     "train": {
-      "r2": 98.72,
-      "rmse": 0.103,
-      "mae": 0.0814
+      "r2": 94.94,
+      "rmse": 0.2062,
+      "mae": 0.1444
     },
     "test": {
-      "r2": 97.67,
-      "rmse": 0.1437,
-      "mae": 0.0888
+      "r2": 93.16,
+      "rmse": 0.2246,
+      "mae": 0.1555
     },
     "cv": {
-      "mean_r2": 95.26,
+      "mean_r2": 92.98,
       "folds": [
         {
-          "fold": "Fold 1 (2018)",
+          "fold": "Fold 1 (2016)",
+          "val_year": 2016,
+          "r2": 97.74,
+          "rmse": 0.1341,
+          "mae": 0.0961
+        },
+        {
+          "fold": "Fold 2 (2017)",
+          "val_year": 2017,
+          "r2": 91.92,
+          "rmse": 0.2488,
+          "mae": 0.1914
+        },
+        {
+          "fold": "Fold 3 (2018)",
           "val_year": 2018,
-          "r2": 89.72,
-          "rmse": 0.2924,
-          "mae": 0.2662
+          "r2": 95.67,
+          "rmse": 0.183,
+          "mae": 0.1164
         },
         {
-          "fold": "Fold 2 (2019)",
+          "fold": "Fold 4 (2019)",
           "val_year": 2019,
-          "r2": 97.03,
-          "rmse": 0.1601,
-          "mae": 0.1309
+          "r2": 90.59,
+          "rmse": 0.2681,
+          "mae": 0.2065
         },
         {
-          "fold": "Fold 3 (2020)",
+          "fold": "Fold 5 (2020)",
           "val_year": 2020,
-          "r2": 96.8,
-          "rmse": 0.1584,
-          "mae": 0.1311
+          "r2": 88.72,
+          "rmse": 0.2971,
+          "mae": 0.1972
         },
         {
-          "fold": "Fold 4 (2021)",
+          "fold": "Fold 6 (2021)",
           "val_year": 2021,
-          "r2": 97.49,
-          "rmse": 0.1483,
-          "mae": 0.1246
+          "r2": 93.27,
+          "rmse": 0.2297,
+          "mae": 0.152
         }
       ]
     },
     "baselines": [
       {
         "name": "CropPred model",
-        "r2": 97.67,
-        "rmse": 0.1437,
-        "mae": 0.0888
+        "r2": 93.16,
+        "rmse": 0.2246,
+        "mae": 0.1555
       },
       {
         "name": "District-season average",
-        "r2": 96.99,
-        "rmse": 0.1634,
-        "mae": 0.1216
+        "r2": 67.58,
+        "rmse": 0.4892,
+        "mae": 0.4143
       },
       {
         "name": "Trend only (no weather)",
-        "r2": 97.67,
-        "rmse": 0.1437,
-        "mae": 0.0888
+        "r2": 87.7,
+        "rmse": 0.3013,
+        "mae": 0.2292
       },
       {
         "name": "Last year's yield",
-        "r2": 95.24,
-        "rmse": 0.2053,
-        "mae": 0.1282
+        "r2": 92.94,
+        "rmse": 0.2283,
+        "mae": 0.1599
       }
     ],
     "test_r2_by_season": {
-      "Aus": 67.24,
-      "Aman": 68.58,
-      "Boro": 65.03
+      "Aus": 77.19,
+      "Aman": 85.55,
+      "Boro": 59.32
     },
-    "test_anomaly_r2": -3.57,
-    "weather_weight": 0.0,
+    "test_anomaly_r2": 40.89,
+    "weather_weight": 0.25,
     "weather_weight_cv_rmse": {
-      "0.0": 0.1989,
-      "0.25": 0.2005,
-      "0.5": 0.203,
-      "0.75": 0.2062,
-      "1.0": 0.2102
+      "0.0": 0.2339,
+      "0.25": 0.2337,
+      "0.5": 0.2353,
+      "0.75": 0.2387,
+      "1.0": 0.2439
     },
     "kalman": {
       "gain": 0.35,
-      "cv_rmse_without": 0.1557,
-      "cv_rmse_with": 0.1721,
+      "cv_rmse_without": 0.2445,
+      "cv_rmse_with": 0.2719,
       "applied": false
     }
   }

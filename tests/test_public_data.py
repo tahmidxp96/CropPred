@@ -28,7 +28,14 @@ def test_summary_schema():
     assert {"train", "test", "cv", "baselines", "test_r2_by_season", "test_anomaly_r2", "kalman"} <= set(m)
     names = {b["name"] for b in m["baselines"]}
     assert {"CropPred model", "Trend only (no weather)", "District-season average", "Last year's yield"} <= names
-    assert summary["data_sources"]["yields"] in {"simulated", "BBS"}
+    assert summary["data_sources"]["yields"] == "BBS"
+
+
+def test_no_simulated_inputs():
+    from src.utils.manifest import load_manifest
+
+    manifest = load_manifest(str(ROOT / "data" / "raw" / "MANIFEST.json"))
+    assert all("simulat" not in e["source"].lower() for e in manifest.values())
 
 
 def test_districts_match_coordinates():
@@ -56,8 +63,11 @@ def test_every_district_season_year_once():
     records = load("yield_data.json")
     keys = [(r["district"], r["season"], r["year"]) for r in records]
     assert len(keys) == len(set(keys))
-    years = {r["year"] for r in records}
-    assert len(records) == 64 * 3 * len(years)
+    # Observed years can have gaps (rows BBS did not report, or under 500 ha); every
+    # forecast year covers all 64 districts x 3 seasons.
+    forecast_years = {r["year"] for r in records if r["pred_kind"] == "forecast"}
+    forecast = [r for r in records if r["pred_kind"] == "forecast"]
+    assert len(forecast) == 64 * 3 * len(forecast_years)
 
 
 @pytest.mark.parametrize("name", sorted(p.name for p in DATA.glob("*.json")))
