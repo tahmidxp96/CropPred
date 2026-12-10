@@ -1,9 +1,14 @@
-"""Trend + weather-anomaly yield model.
+"""Baseline + weather-anomaly yield model.
 
-yield(district, season, year) = trend(district, season, year) + weight * weather_effect
+yield(district, season, year) = base(district, season, year) + weight * weather_effect
 
-* trend: a straight line per district and season, fitted by least squares. Unlike a tree
-  model it keeps rising (or falling) past the last training year.
+* base, one of two kinds (picked by rolling cross-validation in train_model.py):
+  - "trend": a straight line per district and season, fitted by least squares. Unlike a
+    tree model it keeps rising (or falling) past the last training year.
+  - "persistence": the district-season's most recent observed yield (at most 3 years
+    back), plus the trend slope for every year beyond the first. One year ahead this is
+    last year's yield; further ahead it drifts with the district's trend. Falls back to
+    the trend line when there is no recent observation.
 * weather_effect: an XGBoost model of the residual from the trend, using each season's
   weather as an anomaly from that district's own climatology, so it can only learn
   "this season was hotter/wetter than usual" and not who the district is.
@@ -45,19 +50,28 @@ def model_feature_names():
     return [f"{c}_anom" for c in ANOMALY_FEATURES] + RAW_FEATURES + [f"season_{s}" for s in SEASONS]
 
 
+BASES = ("trend", "persistence")
+PERSISTENCE_LOOKBACK = 3  # years
+
+
 class TrendAnomalyModel:
-    def __init__(self, weather_weight=1.0, xgb_params=None):
+    def __init__(self, weather_weight=1.0, xgb_params=None, base="trend"):
+        if base not in BASES:
+            raise ValueError(f"base must be one of {BASES}")
         self.weather_weight = weather_weight
         self.xgb_params = dict(XGB_PARAMS, **(xgb_params or {}))
+        self.base = base
 
     # ------------------------------------------------------------ fitting
     def fit(self, df):
         """df: one row per (district, season, year) with yield_mtha and seasonal weather."""
         self.fit_trend(df)
         self.climatology_ = df.groupby(KEYS)[ANOMALY_FEATURES].mean()
-        residual = df["yield_mtha"].to_numpy() - self.predict_trend(df)
+        base = self.predict_base(df)
+        ok = ~np.isnan(base)
+        residual = df["yield_mtha"].to_numpy()[ok] - base[ok]
         self.regressor_ = XGBRegressor(**self.xgb_params)
-        self.regressor_.fit(self._design(df), residual)
+        self.regressor_.fit(self._design(df[ok]), residual)
         return self
 
     def fit_trend(self, df):
@@ -65,6 +79,7 @@ class TrendAnomalyModel:
         self.trend_ = self._fit_trend(df)
         self.season_trend_ = self._fit_season_trend(df)
         self.last_year_ = int(df["year"].max())
+        self.history_ = df.set_index(["district", "season", "year"])["yield_mtha"].to_dict()
         return self
 
     @staticmethod
@@ -96,11 +111,39 @@ class TrendAnomalyModel:
             out[i] = intercept + slope * y
         return out
 
+    def predict_base(self, df, history=None):
+        """Base prediction. `history` (a frame with district, season, year, yield_mtha)
+        adds observed yields not seen in fitting, e.g. earlier held-out years; for a row
+        of year y only observations from years before y are used."""
+        trend = self.predict_trend(df)
+        if self.base == "trend":
+            return trend
+        obs = dict(self.history_)
+        if history is not None:
+            obs.update(history.set_index(["district", "season", "year"])["yield_mtha"].to_dict())
+        out = np.empty(len(df))
+        for i, (d, s, y) in enumerate(zip(df["district"], df["season"], df["year"])):
+            slope = self.trend_.get((d, s), self.season_trend_.get(s, (0.0, np.nan)))[0]
+            prev = next(((y - k, obs[(d, s, y - k)]) for k in range(1, PERSISTENCE_LOOKBACK + 1)
+                         if (d, s, y - k) in obs), None)
+            if prev is None:
+                # nothing recent: the most recent observation drifted, else the trend line
+                older = [yr for (dd, ss, yr) in obs if dd == d and ss == s and yr < y]
+                if older:
+                    last = max(older)
+                    out[i] = obs[(d, s, last)] + slope * (y - last - 1)
+                else:
+                    out[i] = trend[i]
+            else:
+                last, value = prev
+                out[i] = value + slope * (y - last - 1)
+        return out
+
     def predict_weather_effect(self, df):
         return self.regressor_.predict(self._design(df))
 
-    def predict(self, df):
-        return self.predict_trend(df) + self.weather_weight * self.predict_weather_effect(df)
+    def predict(self, df, history=None):
+        return self.predict_base(df, history) + self.weather_weight * self.predict_weather_effect(df)
 
     def _design(self, df):
         clim = self.climatology_.reindex(pd.MultiIndex.from_frame(df[KEYS]))

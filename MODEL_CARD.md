@@ -5,61 +5,62 @@
 | | |
 | --- | --- |
 | Task | Estimate rice yield (t/ha) per district (64), season (Aus, Aman, Boro) and harvest year in Bangladesh |
-| Model | Linear trend per district and season + XGBoost on seasonal weather anomalies, combined with a CV-chosen weight |
-| Inputs | NASA POWER monthly weather at district centroids, aggregated per season |
-| Labels | **Currently simulated** (`src/fetch/simulate_bbs.py`); intended: BBS Yearbook of Agricultural Statistics |
-| Code | `src/model/yield_model.py`, `src/model/train_model.py` |
+| Model | Base (persistence or per-district linear trend, chosen by CV) + XGBoost on seasonal weather anomalies, combined with a CV-chosen weight |
+| Inputs | NASA POWER monthly weather at district centroids, aggregated per season; the district's earlier yields |
+| Labels | BBS *Yearbook of Agricultural Statistics*, editions 2012–2025 (harvest years 2010–2025) |
+| Code | `src/model/yield_model.py`, `src/model/train_model.py`, labels from `src/fetch/fetch_bbs_yearbooks.py` |
 | Outputs | `public/data/yield_data.json`, `summary.json`, `performance_metrics.json` |
 
 ## Intended use
 
-Exploring how weather anomalies relate to district rice yields, and producing end-of-season estimates and multi-year scenarios with uncertainty bands, once real yield labels are in place.
+End-of-season district yield estimates, research on how weather anomalies relate to district rice yields, and multi-year scenarios with uncertainty bands.
 
-**Not intended** for operational food-security decisions, pre-season forecasting, or any use while the labels are simulated.
+**Not intended** for operational food-security decisions or pre-season forecasting.
 
 ## Data
 
-- **Labels.** 1,728 rows (64 districts × 3 seasons × 2015–2023). Simulated: season base yield × one of 14 district factors (others 1.0) × a national year factor × N(1, 0.02). No weather dependence. A Sylhet 2022 shock (−18%) is the only local event.
-- **Weather.** NASA POWER, 2015–2024, 15 monthly variables per district. Boro uses the previous December; the December before the first year is filled with that district's December mean.
-- **Provenance.** `data/raw/MANIFEST.json` records source and SHA-256 for each raw file.
+- **Labels.** 2,861 district-season-years extracted from the Total Aus / Total Aman / Total Boro district tables of 13 BBS yearbook editions. The revised figure is kept where two editions report a year, and records whose area, yield and production disagree are dropped. Aus and Aman cover 2010–2024 and Boro 2011–2025. 99.3% of the figures reported in two editions are identical, and 97.8% match the independent BRRI panel on Mendeley Data exactly. See [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md).
+- **Modelling rows.** 2,776: district-seasons with at least 500 ha.
+- **Weather.** NASA POWER, 2009–2025, 15 monthly variables per district. Boro uses the previous December.
+- **Provenance.** `data/raw/MANIFEST.json` records the source and SHA-256 of each raw file; `data/raw/bbs_yearbook_sources.csv` lists the PDF URLs and checksums.
 
 ## Training and evaluation
 
-- Rolling-origin CV: validate on 2018, 2019, 2020, 2021, each trained on all earlier years. Picks the weather weight and tests the error-feedback correction on out-of-fold errors.
-- Held-out test: train ≤ 2021, score 2022–2023, compared with no-weather baselines.
-- Final model refit on 2015–2023 for forecasting.
+- Rolling-origin CV: validate on 2016–2021, each fold trained on all earlier years. Picks the base (persistence: CV RMSE 0.2337; trend: 0.2486) and the weather weight (0.25), and tests the error-feedback correction (not applied: it raised CV RMSE from 0.2445 to 0.2719).
+- Held-out test: train ≤ 2021, score 2022–2025 (632 rows). Each test year may use the earlier test years' observed yields, as the last-year baseline does.
+- Final model refit on all observed years for forecasting.
 
-### Results on simulated labels (test 2022–2023)
+### Results (test 2022–2025)
 
 | Predictor | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred model (w = 0) | 97.67 | 0.144 | 0.089 |
-| Trend only | 97.67 | 0.144 | 0.089 |
-| District-season average | 96.99 | 0.163 | 0.122 |
-| Last year's yield | 95.24 | 0.205 | 0.128 |
+| CropPred model | 93.16 | 0.225 | 0.156 |
+| Last year's yield | 92.94 | 0.228 | 0.160 |
+| Trend only | 87.70 | 0.301 | 0.229 |
+| District-season average | 67.58 | 0.489 | 0.414 |
 
-R² within season: Aus 67.2%, Aman 68.6%, Boro 65.0%. Anomaly R²: −3.6%. Weather weight: 0 (CV RMSE rises from 0.199 at w = 0 to 0.210 at w = 1). Error-feedback correction: CV RMSE 0.172 with vs 0.156 without, not applied.
+R² within season: Aus 77.2%, Aman 85.6%, Boro 59.3%. Anomaly R²: 40.9%. Against the same base without weather, RMSE falls from 0.2283 to 0.2247 (−1.6%). 84% of districts improve, and a district-bootstrap 95% CI for the MSE gain excludes zero.
 
-These are the expected results for labels that contain no weather signal. A unit test (`tests/test_model_pipeline.py::test_weather_signal_is_picked_up`) checks that the same procedure does pick up a weather effect when one exists.
+A unit test (`tests/test_model_pipeline.py::test_weather_signal_is_picked_up`) checks that the procedure picks up a weather effect when one is planted in synthetic test data.
 
-### Real labels (2005–2014)
+### Older district table (2005–2014)
 
-`src/model/evaluate_historical.py` repeats the procedure on the supplied BBS district table: 16 districts × 3 seasons, 450 rows, train 2005–2012, CV on 2009–2012, test 2013–2014. Without weather: trend R² 85.86% / RMSE 0.309, last year's yield 85.36% / 0.313, district-season average 81.45% / 0.354. With NASA POWER weather for 2004–2014, CV picks weather weight 0 (CV RMSE 0.311 at w = 0 vs 0.322 at w = 1), so the model equals the trend. Forcing w = 1 raises test RMSE to 0.329, and raises it in every season. Anomaly R² is 3.9%. Weather shows no skill on these real yields. Caveats: the table does not say whether `Year` is a calendar or fiscal year, and some rows may be greater-district totals while weather is taken at the current district's centroid.
+`src/model/evaluate_historical.py` repeats the procedure on the supplied 16-district table (450 rows, test 2013–2014). CV picks persistence with w = 0.25 (RMSE 0.320), but the trend line does best on the test years (0.309). Weather shows no skill on that set.
 
 ## Forecasts and uncertainty
 
-- **Nowcast** (2024): real 2024 weather; band = 10th–90th percentile of held-out errors for the season.
-- **Scenarios** (2025–2029): extended trend + weather effect of each past weather year; band combines analog spread with held-out errors scaled by √(years ahead). Area = median of the last three observed years.
-- Bands are empirical and approximate; they assume future errors look like 2018–2023 errors.
+- **Nowcast** (Aus and Aman 2025): real 2025 weather; band = 10th–90th percentile of held-out errors for the season.
+- **Scenarios** (2026–2029): persistence base drifted by the district trend + weather effect of each past weather year; the band combines analog spread with held-out errors scaled by √(years ahead).
+- Bands are empirical and approximate; they assume future errors look like the 2016–2025 held-out errors.
 
 ## Limitations
 
-- Labels are simulated; no result here measures real-world skill.
-- Each prediction uses the whole season's weather, so it is an end-of-season estimate.
+- Most of the skill is persistence; the weather gain is small.
+- Each prediction uses the whole season's weather and last season's official yield, so it is an end-of-season estimate.
 - Centroid weather ignores within-district variation; NASA POWER is a ~0.5° grid.
+- BBS estimation methods may change between editions; the 2022–2024 rise may partly reflect that.
 - Not modelled: soil, salinity, irrigation, varieties, inputs, prices, and single-day shocks (flash floods, cyclones at harvest).
-- A per-district linear trend fitted to 9 years can drift over a 6-year horizon; the widening band reflects this only roughly.
 
-## Changes from the previous model
+## History
 
-The three-model voting ensemble, the division-level prior, `area_ha` and the 1995–2014 baseline features, the injected random weather noise for 2025–2029, and the always-on Kalman correction were removed. The previous headline test R² of 97.64% matched a weather-free trend line (97.67%).
+Until December 2026 the labels were simulated by a formula (`simulate_bbs.py`, now deleted) and the published test R² of 97.67% measured nothing real. Before that, a three-model voting ensemble, a division-level prior, `area_ha` and 1995–2014 baseline features, injected random weather noise and an always-on Kalman correction were removed.

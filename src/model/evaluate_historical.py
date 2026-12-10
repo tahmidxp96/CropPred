@@ -1,8 +1,8 @@
 """Evaluate the model on the real 2005-2014 district yields.
 
-The main pipeline still runs on simulated 2015-2023 labels. This script is the only
-test on real yields: 16 districts x 3 seasons x 2005-2014 from the supplied table
-(see src/process/historical_labels.py).
+A second, older test set: 16 (greater) districts x 3 seasons x 2005-2014 from the
+supplied table (see src/process/historical_labels.py). The main pipeline uses the BBS
+yearbook district yields for 2010-2025 (src/fetch/fetch_bbs_yearbooks.py).
 
 * Always: scores the no-weather baselines (trend, district-season average, last year)
   on held-out 2013-2014, trained on 2005-2012.

@@ -1,6 +1,6 @@
 """Join yields with seasonal weather.
 
-Reads  data/raw/bbs_crop_yield.csv and data/raw/nasa_weather.csv
+Reads  data/raw/bbs_crop_yield.csv (BBS yearbook district yields) and data/raw/nasa_weather.csv
 Writes data/processed/features.csv          (observed years: yields + weather)
        data/processed/weather_seasonal.csv  (every year with weather, for forecasts)
 
@@ -16,6 +16,10 @@ from src.utils.coordinates import DISTRICT_COORDINATES
 YIELDS = "data/raw/bbs_crop_yield.csv"
 WEATHER = "data/raw/nasa_weather.csv"
 FEATURES_OUT = "data/processed/features.csv"
+# District-seasons with less rice than this are left out of the model: a few hundred
+# hectares of Aus in an urban or Boro-dominated district gives a noisy yield that says
+# little about weather. They stay in data/raw/bbs_crop_yield.csv.
+MIN_AREA_HA = 500
 WEATHER_OUT = "data/processed/weather_seasonal.csv"
 
 
@@ -42,6 +46,7 @@ def build(yields, nasa):
     weather.insert(1, "division", weather["district"].map(division_of))
 
     keep = ["district", "year", "season", "area_ha", "production_mt", "yield_mtha"]
+    yields = yields[yields["area_ha"] >= MIN_AREA_HA]
     features = yields[keep].merge(weather, on=["district", "year", "season"], how="inner")
     lost = len(yields) - len(features)
     if lost:

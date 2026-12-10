@@ -2,7 +2,7 @@
 PYTHON ?= python3
 PY ?= $(PYTHON)
 
-.PHONY: pipeline features train export historical fetch simulate-yields test check-reproducible
+.PHONY: pipeline features train export historical fetch fetch-yields test check-reproducible
 
 pipeline: features train export historical
 
@@ -23,10 +23,10 @@ fetch:
 	$(PY) -m src.fetch.fetch_fao
 	$(PY) -m src.fetch.fetch_oni
 
-# Placeholder labels until real BBS yields are imported with
-# `python -m src.fetch.import_bbs <csv>`.
-simulate-yields:
-	$(PY) -m src.fetch.simulate_bbs
+# District Aus/Aman/Boro yields from the BBS Yearbooks of Agricultural Statistics
+# (downloads the PDFs into data/external/, needs poppler's pdftotext).
+fetch-yields:
+	$(PY) -m src.fetch.fetch_bbs_yearbooks
 
 test:
 	$(PY) -m pytest

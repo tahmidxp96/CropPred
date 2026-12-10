@@ -4,7 +4,7 @@ Writes data/raw/nasa_weather.csv and records it in data/raw/MANIFEST.json.
 There is no offline fallback: if the API cannot be reached, or returns missing values,
 the script stops with an error instead of writing made-up weather.
 
-Usage: python -m src.fetch.fetch_nasa [--start 2014] [--end 2024]
+Usage: python -m src.fetch.fetch_nasa [--start 2009] [--end 2025]
 
 Weather for the 2005-2014 district records (only the districts in that table):
     python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical
@@ -88,8 +88,8 @@ def fetch_district(district, info, start, end):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     # Start one year early so Boro has the December before its first harvest year.
-    parser.add_argument("--start", type=int, default=2014)
-    parser.add_argument("--end", type=int, default=2024)
+    parser.add_argument("--start", type=int, default=2009)
+    parser.add_argument("--end", type=int, default=2025)
     parser.add_argument("--historical", action="store_true",
                         help=f"only the districts in the 2005-2014 records, written to {HISTORICAL_OUTPUT}")
     args = parser.parse_args()
