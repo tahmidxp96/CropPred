@@ -1,6 +1,6 @@
 # Pinned so a rerun reproduces the published numbers. Python 3.12 (see .python-version).
 joblib==1.6.0
-numpy==2.5.3
+numpy==2.5.5
 pandas==3.0.5
 requests==2.34.2
 scikit-learn==1.9.1  # required by xgboost.XGBRegressor
