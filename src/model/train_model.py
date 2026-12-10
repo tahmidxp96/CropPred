@@ -1,9 +1,10 @@
 """Train and evaluate the trend + weather-anomaly yield model.
 
 Steps
-1. Rolling-origin cross-validation (validate on 2018, 2019, ... up to TRAIN_END_YEAR,
-   training only on earlier years) picks how much weight the weather effect gets and
-   checks whether the optional error-feedback (Kalman-style) correction helps.
+1. Rolling-origin cross-validation (validate on 2016, 2017, ... up to TRAIN_END_YEAR,
+   training only on earlier years) picks the base (district trend line or persistence,
+   see yield_model.py) and how much weight the weather effect gets, and checks whether
+   the optional error-feedback (Kalman-style) correction helps.
 2. A model trained on years <= TRAIN_END_YEAR is scored on the held-out later years and
    compared with simple baselines that use no weather.
 3. The final model is refit on every observed year and saved for export.
@@ -22,14 +23,14 @@ import numpy as np
 import pandas as pd
 
 from src.features import SEASONS
-from src.model.yield_model import TrendAnomalyModel
+from src.model.yield_model import BASES, TrendAnomalyModel
 
 FEATURES = "data/processed/features.csv"
 MODEL_PATH = "model/yield_model.joblib"
 SUMMARY_PATH = "public/data/summary.json"
 
-TRAIN_END_YEAR = 2021   # later observed years are the held-out test set
-FIRST_CV_YEAR = 2018    # CV folds validate on FIRST_CV_YEAR .. TRAIN_END_YEAR
+TRAIN_END_YEAR = 2021   # later observed years (2022-2025) are the held-out test set
+FIRST_CV_YEAR = 2016    # CV folds validate on FIRST_CV_YEAR .. TRAIN_END_YEAR (>= 6 training years each)
 WEIGHT_GRID = (0.0, 0.25, 0.5, 0.75, 1.0)
 KALMAN_GAIN = 0.35
 KALMAN_CLIP = 0.6
@@ -70,14 +71,14 @@ def baseline_predictions(history, target):
 
 # ---------------------------------------------------------------- cross-validation
 
-def cross_validate(df, last_year=TRAIN_END_YEAR, first_year=FIRST_CV_YEAR):
-    """Out-of-fold trend and weather-effect predictions for each validation year."""
+def cross_validate(df, last_year=TRAIN_END_YEAR, first_year=FIRST_CV_YEAR, base="trend"):
+    """Out-of-fold base ("trend" column) and weather-effect predictions for each validation year."""
     parts = []
     for val_year in range(first_year, last_year + 1):
         train, val = df[df["year"] < val_year], df[df["year"] == val_year]
-        model = TrendAnomalyModel().fit(train)
+        model = TrendAnomalyModel(base=base).fit(train)
         part = val[["district", "season", "year", "yield_mtha"]].copy()
-        part["trend"] = model.predict_trend(val)
+        part["trend"] = model.predict_base(val)
         part["weather"] = model.predict_weather_effect(val)
         parts.append(part)
     return pd.concat(parts)
@@ -126,24 +127,31 @@ def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV
     train = df[df["year"] <= train_end_year]
     test = df[df["year"] > train_end_year]
 
-    # 1. Cross-validation on training years only
-    oof = cross_validate(train, train_end_year, first_cv_year)
-    weight, weight_rmse = choose_weight(oof)
+    # 1. Cross-validation on training years only: base and weather weight
+    cv_by_base = {}
+    for b in BASES:
+        o = cross_validate(train, train_end_year, first_cv_year, base=b)
+        w, r = choose_weight(o)
+        cv_by_base[b] = (r[w], w, r, o)
+    base = min(cv_by_base, key=lambda b: (round(cv_by_base[b][0], 6), BASES.index(b)))
+    _, weight, weight_rmse, oof = cv_by_base[base]
     oof["pred"] = oof["trend"] + weight * oof["weather"]
     kalman = evaluate_kalman(oof)
     folds = []
     for i, (year, g) in enumerate(oof.groupby("year"), 1):
         folds.append({"fold": f"Fold {i} ({year})", "val_year": int(year), **fmt(scores(g["yield_mtha"], g["pred"]))})
 
-    # 2. Held-out test years
-    model = TrendAnomalyModel(weather_weight=weight).fit(train)
-    test_pred = model.predict(test)
-    base = baseline_predictions(train, test)
-    normal = base["District-season average"].to_numpy()
+    # 2. Held-out test years. Each test year may use the observed yields of earlier test
+    # years (one-step-ahead, the same information "last year's yield" uses); a trend
+    # base ignores them.
+    model = TrendAnomalyModel(weather_weight=weight, base=base).fit(train)
+    test_pred = model.predict(test, history=test)
+    base_pred = baseline_predictions(train, test)
+    normal = base_pred["District-season average"].to_numpy()
     comparison = [{"name": "CropPred model", **fmt(scores(test["yield_mtha"], test_pred))}]
-    for name in base.columns:
-        ok = base[name].notna().to_numpy()
-        comparison.append({"name": name, **fmt(scores(test["yield_mtha"][ok], base[name][ok]))})
+    for name in base_pred.columns:
+        ok = base_pred[name].notna().to_numpy()
+        comparison.append({"name": name, **fmt(scores(test["yield_mtha"][ok], base_pred[name][ok]))})
     per_season = {
         s: round(scores(test["yield_mtha"][m], test_pred[m])["r2"] * 100, 2)
         for s in SEASONS for m in [(test["season"] == s).to_numpy()]
@@ -155,16 +163,19 @@ def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV
     heldout = pd.concat([oof, test_oof])[["district", "season", "year", "yield_mtha", "pred"]]
     residuals = (heldout["yield_mtha"] - heldout["pred"]).groupby(heldout["season"]).apply(list).to_dict()
 
-    final = TrendAnomalyModel(weather_weight=weight).fit(df)
+    final = TrendAnomalyModel(weather_weight=weight, base=base).fit(df)
 
     metrics = {
         "source": "src/model/train_model.py",
         "generated_at": datetime.date.today().isoformat(),
-        "model": "Linear trend per district and season + XGBoost on weather anomalies",
+        "model": ("Persistence (last observed yield, trend drift beyond one year)" if base == "persistence"
+                  else "Linear trend per district and season") + " + XGBoost on weather anomalies",
+        "base": base,
+        "cv_rmse_by_base": {b: round(v[0], 4) for b, v in cv_by_base.items()},
         "observed_years": [int(observed_years[0]), int(observed_years[-1])],
         "train_years": [int(observed_years[0]), train_end_year],
         "test_years": [train_end_year + 1, int(observed_years[-1])],
-        "train": fmt(scores(train["yield_mtha"], model.predict(train))),
+        "train": fmt(scores(train["yield_mtha"], model.predict(train))),  # in-sample
         "test": comparison[0] | {},
         "cv": {
             "mean_r2": round(float(np.mean([f["r2"] for f in folds])), 2),
@@ -199,6 +210,7 @@ def main():
     df = pd.read_csv(FEATURES)
     final, metrics, residuals, heldout = train_and_evaluate(df)
 
+    print(f"Base chosen by CV: {metrics['base']} {metrics['cv_rmse_by_base']}")
     print(f"Weather weight chosen by CV: {metrics['weather_weight']}  (CV RMSE by weight: {metrics['weather_weight_cv_rmse']})")
     print(f"Mean CV R²: {metrics['cv']['mean_r2']}%")
     print("Held-out test years", metrics["test_years"])
@@ -214,7 +226,8 @@ def main():
         "heldout_predictions": heldout,
         "train_end_year": TRAIN_END_YEAR,
         "kalman": metrics["kalman"],
-        "last_observed_year": int(df["year"].max()),
+        # last harvest year with all three seasons observed (2025 has Boro only)
+        "last_observed_year": int(df.groupby("year")["season"].nunique().loc[lambda s: s == 3].index.max()),
     }, MODEL_PATH)
     write_metrics(metrics)
     print(f"Saved {MODEL_PATH} and updated {SUMMARY_PATH}")

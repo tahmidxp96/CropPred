@@ -4,7 +4,8 @@
   in cross-validation or testing, that held-out prediction is shown (pred_kind
   "out_of_sample"); the first years, which no fold held out, show the fitted value
   ("fitted").
-* The latest weather year without a yield (2024): a nowcast from that year's real
+* Weather years after the last fully observed year without a yield (Aus and Aman 2025;
+  Boro 2025 is observed): a nowcast from that year's real
   weather ("nowcast").
 * Later years: a scenario forecast. The trend is extended, and the weather effect is
   computed for every past weather year (analog years). The point is the median and the
@@ -65,7 +66,7 @@ def observed_rows(features, bundle):
     model = bundle["model"]
     heldout = bundle["heldout_predictions"].set_index(["district", "season", "year"])["pred"]
     df = features.copy()
-    df["trend"] = model.predict_trend(df)
+    df["trend"] = model.predict_base(df)
     df["weather_effect"] = model.weather_weight * model.predict_weather_effect(df)
     fitted = df["trend"] + df["weather_effect"]
     held = [heldout.get(k, np.nan) for k in zip(df["district"], df["season"], df["year"])]
@@ -94,10 +95,12 @@ def future_rows(features, weather, bundle):
     last_weather = max(weather_years)
 
     # Nowcast years: real weather, no yield yet
+    observed = set(zip(features["district"], features["season"], features["year"]))
     for year in range(last_obs + 1, last_weather + 1):
         w = weather[weather["year"] == year].copy()
+        w = w[[k not in observed for k in zip(w["district"], w["season"], w["year"])]]
         h = year - last_obs
-        w["trend"] = model.predict_trend(w)
+        w["trend"] = model.predict_base(w)
         w["weather_effect"] = model.weather_weight * model.predict_weather_effect(w)
         w["pred"] = w["trend"] + w["weather_effect"]
         lo, hi = [], []
@@ -115,7 +118,7 @@ def future_rows(features, weather, bundle):
         a = analog.copy()
         a["analog_year"] = a["year"]
         a["year"] = year
-        a["trend"] = model.predict_trend(a)
+        a["trend"] = model.predict_base(a)
         a["weather_effect"] = model.weather_weight * model.predict_weather_effect(a)
         a["pred"] = a["trend"] + a["weather_effect"]
         grouped = a.groupby(["district", "season"])
@@ -175,11 +178,28 @@ def export_raw_tables():
     if os.path.exists(f"{raw}/fao_national_rice.csv"):
         fao = pd.read_csv(f"{raw}/fao_national_rice.csv")
         write_json("fao_national.json", fao[["year", "element", "value", "unit"]].to_dict(orient="records"))
+    elif os.path.exists(f"{raw}/bbs_crop_yield.csv"):
+        write_json("fao_national.json", bbs_national(pd.read_csv(f"{raw}/bbs_crop_yield.csv")))
     # Older district records (not model inputs), with suspect rows flagged rather than hidden.
     hist = [f"{raw}/crop_1995_2004.csv", f"{raw}/crop_2005_2014.csv"]
     if all(os.path.exists(p) for p in hist):
         write_json("historical_crop_raw.json", historical_records(pd.concat([pd.read_csv(p) for p in hist])))
     # division_agroclimatic_raw.json is kept as committed (see docs/DATA_AUDIT.md).
+
+
+def bbs_national(bbs):
+    """National rice area, production and yield by harvest year, summed from the BBS
+    district estimates; only years where every district reports all three seasons."""
+    full = bbs.groupby("year").filter(lambda g: len(g) == len(DISTRICT_COORDINATES) * 3)
+    out = []
+    for year, g in full.groupby("year"):
+        area, prod = g["area_ha"].sum(), g["production_mt"].sum()
+        out += [
+            {"year": int(year), "element": "Area harvested", "value": round(float(area)), "unit": "ha"},
+            {"year": int(year), "element": "Yield", "value": round(float(prod / area * 1e4)), "unit": "hg/ha"},
+            {"year": int(year), "element": "Production", "value": round(float(prod)), "unit": "t"},
+        ]
+    return out
 
 
 def historical_records(df):
@@ -215,7 +235,7 @@ def data_sources():
     return {
         "yields": yields,
         "weather": manifest.get("nasa_weather.csv", {}).get("source", "NASA POWER"),
-        "fao": fao_entry["source"] if fao_entry else "approximate reference values (not fetched from FAOSTAT)",
+        "fao": fao_entry["source"] if fao_entry else "BBS national totals (sum of the district estimates, Aus + Aman + Boro, by harvest year)",
         "manifest": manifest,
     }
 

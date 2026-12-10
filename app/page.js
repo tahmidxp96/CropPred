@@ -282,7 +282,7 @@ export default function Dashboard() {
                       )}
                     </div>
                     <div className="mt-3 pt-2 border-t border-slate-800 flex flex-col gap-1.5 text-xs text-slate-300 font-mono">
-                      <div className="flex justify-between"><span>Trend</span><span className="text-slate-100">{record.trend_yield_mtha.toFixed(2)}</span></div>
+                      <div className="flex justify-between"><span>Base</span><span className="text-slate-100">{record.trend_yield_mtha.toFixed(2)}</span></div>
                       <div className="flex justify-between"><span>Weather effect</span><span className="text-slate-100">{record.weather_effect >= 0 ? "+" : ""}{record.weather_effect.toFixed(2)}</span></div>
                       {historicalAvg && (
                         <div className="flex justify-between">

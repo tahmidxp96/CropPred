@@ -71,9 +71,10 @@ export default function MethodologyPage() {
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">From monthly weather to district yield estimates</h2>
           <p className="text-slate-300 text-sm leading-relaxed">
-            Each district&apos;s yield is modelled as its own long-term trend plus a weather effect learned from how unusual
-            each season&apos;s weather was. Cross-validation decides how much weight the weather effect gets, and every
-            accuracy number is reported next to simple baselines.
+            Each district&apos;s yield is modelled as a baseline (its last observed yield or its long-term trend, whichever
+            cross-validates better) plus a weather effect learned from how unusual each season&apos;s weather was.
+            Cross-validation decides how much weight the weather effect gets, and every accuracy number is reported next
+            to simple baselines.
           </p>
           {simulated && (
             <p className="text-amber-200 text-sm leading-relaxed">
@@ -108,10 +109,10 @@ export default function MethodologyPage() {
                   One row per district (64), season (Aus, Aman, Boro) and harvest year, with rice area, production and yield.
                   {simulated
                     ? " Right now these come from src/fetch/simulate_bbs.py, which multiplies a season base yield by a district factor and a national year factor and adds 2% noise. Weather plays no part."
-                    : " They are imported from the BBS Yearbook of Agricultural Statistics with src/fetch/import_bbs.py."}
+                    : " They are the district Total Aus, Total Aman and Total Boro tables of the BBS Yearbook of Agricultural Statistics (editions 2012-2025), extracted from the PDFs by src/fetch/fetch_bbs_yearbooks.py. Where two editions report a year the revised figure is kept, and records whose area, yield and production disagree are dropped. District-seasons under 500 ha are left out of the model."}
                 </p>
-                <p>Real figures replace the simulated ones with:</p>
-                <Formula>{"python -m src.fetch.import_bbs bbs_district_yields.csv\nmake pipeline"}</Formula>
+                <p>To refresh them:</p>
+                <Formula>{"make fetch-yields\nmake pipeline"}</Formula>
               </Panel>
               <Panel title="Weather">
                 <p>
@@ -154,12 +155,13 @@ export default function MethodologyPage() {
 
           {activeTab === "model" && (
             <>
-              <Panel title="Trend + weather anomaly">
-                <Formula>{"yield = trend(district, season, year) + w × weather_effect(anomalies)"}</Formula>
+              <Panel title="Base + weather anomaly">
+                <Formula>{"yield = base(district, season, year) + w × weather_effect(anomalies)"}</Formula>
                 <p>
-                  The trend is a straight line fitted to each district and season. Unlike a tree model, it keeps rising
-                  after the last training year. The weather effect is an XGBoost model (depth 3, 300 trees, learning rate
-                  0.03) fitted to what the trend leaves unexplained.
+                  The base is either a straight trend line per district and season, or persistence: the district&apos;s most
+                  recent observed yield, drifting with its trend beyond one year. Rolling cross-validation picks one
+                  (current: <strong className="text-white">{m?.base ?? "trend"}</strong>). The weather effect is an XGBoost
+                  model (depth 3, 300 trees, learning rate 0.03) fitted to what the base leaves unexplained.
                 </p>
               </Panel>
               <Panel title="How much to trust the weather">
