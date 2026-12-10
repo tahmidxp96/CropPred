@@ -4,7 +4,7 @@ import SimulatedDataBanner from "./components/SimulatedDataBanner";
 export const metadata = {
   title: "CropPred | Bangladesh district rice yield forecasts",
   description:
-    "District-level rice yield estimates and scenario forecasts for Bangladesh from NASA POWER weather and a trend + weather-anomaly model. Demo build: yield labels are currently simulated.",
+    "District-level rice yield estimates and scenario forecasts for Bangladesh from NASA POWER weather and a trend + weather-anomaly model. Yields: BBS Yearbook of Agricultural Statistics, 2010-2025.",
 };
 
 export default function RootLayout({ children }) {

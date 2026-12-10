@@ -5,51 +5,52 @@
 
 CropPred estimates rice yields for Bangladesh's 64 districts and three seasons (Aus, Aman, Boro) from NASA POWER weather, and publishes the results as a static Next.js site on GitHub Pages.
 
-> **Status: demo data.** The yield labels in `data/raw/bbs_crop_yield.csv` are **simulated** by
-> `src/fetch/simulate_bbs.py` (season base × district factor × national year factor × 2% noise). They are not
-> BBS yearbook figures and do not depend on weather, so the accuracy numbers below test the pipeline, not
-> real-world skill. The weather is real. To use real yields, see [Importing real BBS yields](#importing-real-bbs-yields).
-> The site shows a banner while the labels are simulated.
+> **Data.** Yields are the district Aus, Aman and Boro estimates from the BBS *Yearbook of
+> Agricultural Statistics* (editions 2012–2025, harvest years 2010–2025), extracted by
+> `src/fetch/fetch_bbs_yearbooks.py`. Weather is NASA POWER. No simulated or hand-entered
+> data is used. See [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md) for sources,
+> checks and the comparison with the earlier model, which had been trained on simulated
+> labels.
 
 ## How it works
 
 ```
-yield(district, season, year) = trend(district, season, year) + w × weather_effect(season anomalies)
+yield(district, season, year) = base(district, season, year) + w × weather_effect(season anomalies)
 ```
 
 1. **Seasonal weather.** Monthly NASA POWER data at each district centroid is aggregated over each season's months: Aus April–August, Aman July–December, Boro the previous December to May. Derived indicators include growing degree days, day-night temperature range, Hargreaves-Samani potential evapotranspiration, and flood/drought threshold indices.
-2. **Trend.** A straight line per district and season. It extrapolates past the last training year, which a tree model cannot do.
-3. **Weather effect.** XGBoost on each season's weather expressed as an anomaly from that district's own climatology, fitted to what the trend leaves unexplained.
-4. **Weight.** `w` is chosen from {0, 0.25, 0.5, 0.75, 1} by rolling cross-validation. On the simulated labels it is 0, as it should be.
-5. **Forecasts.** The model is refit on all observed years. The first year with weather but no yield is a nowcast from real weather. Later years extend the trend and apply every past weather year in turn (analog years); the median is shown with a 10–90% band built from held-out errors. No random noise is injected.
+2. **Base.** Either a straight trend line per district and season, or persistence: the most recent observed yield, drifting with the district trend beyond one year. Rolling cross-validation on the training years picks one. On the BBS yields it picks persistence, because yields rose faster than the trend in 2022–2024.
+3. **Weather effect.** XGBoost on each season's weather expressed as an anomaly from that district's own climatology, fitted to what the base leaves unexplained.
+4. **Weight.** `w` is chosen from {0, 0.25, 0.5, 0.75, 1} by rolling cross-validation (2016–2021). On the BBS yields it is 0.25.
+5. **Forecasts.** The model is refit on all observed years. Seasons with real weather but no yield yet (Aus and Aman 2025) are nowcasts. Later years extend the base and apply every past weather year in turn (analog years); the median is shown with a 10–90% band built from held-out errors. No random noise is injected.
 
 An error-feedback ("Kalman-style") correction is tested on out-of-fold errors and applied only if it lowers CV error. It currently does not.
 
-## Current results (simulated labels)
+## Current results (BBS yields)
 
-Trained on 2015–2021, scored on held-out 2022–2023. Written by `src/model/train_model.py` to `public/data/summary.json`.
+Trained on harvest years 2010–2021 and scored on held-out 2022–2025 (632 district-season-years). Written by `src/model/train_model.py` to `public/data/summary.json`.
 
 | Predictor | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred model (w = 0) | 97.67 | 0.144 | 0.089 |
-| Trend only, no weather | 97.67 | 0.144 | 0.089 |
-| District-season average | 96.99 | 0.163 | 0.122 |
-| Last year's yield | 95.24 | 0.205 | 0.128 |
+| CropPred model (persistence + 0.25 × weather) | 93.16 | 0.225 | 0.156 |
+| Last year's yield | 92.94 | 0.228 | 0.160 |
+| Trend only, no weather | 87.70 | 0.301 | 0.229 |
+| District-season average | 67.58 | 0.489 | 0.414 |
 
-Pooled R² is high because Boro yields are about twice Aus yields. Within a single season R² is 65–69%, and on year-to-year anomalies it is about 0. See the Performance page and [MODEL_CARD.md](MODEL_CARD.md).
+Within a season, R² is 77% for Aus, 86% for Aman and 59% for Boro, and the anomaly R² is 41%. Most of the skill comes from persistence. Weather lowers RMSE by 1.6% against the same base without weather, and the gain is consistent: 84% of districts improve and the district-bootstrap CI excludes zero. The earlier headline of 97.67% was measured on simulated labels; see [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md).
 
-## Test on real yields (2005–2014)
+## Second test: older district table (2005–2014)
 
-The only real labels so far are the supplied 2005–2014 district table (`data/raw/crop_2005_2014.csv`): 16 districts, three seasons, 450 usable rows after dropping blank and implausible entries (`src/process/historical_labels.py`). `make historical` trains on 2005–2012 and scores 2013–2014, writing `public/data/historical_evaluation.json`, which the Performance page shows.
+A smaller, older real set is the supplied 2005–2014 district table (`data/raw/crop_2005_2014.csv`): 16 districts, three seasons, 450 usable rows after dropping blank and implausible entries (`src/process/historical_labels.py`). `make historical` trains on 2005–2012 and scores 2013–2014, writing `public/data/historical_evaluation.json`, which the Performance page shows.
 
 | Predictor, test 2013–2014 | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred model (CV picked w = 0) | 85.86 | 0.309 | 0.245 |
+| CropPred model (CV picked persistence, w = 0.25) | 84.85 | 0.320 | 0.219 |
 | Trend only | 85.86 | 0.309 | 0.245 |
 | Last year's yield | 85.36 | 0.313 | 0.212 |
 | District-season average | 81.45 | 0.354 | 0.301 |
 
-**Weather does not add skill on these real yields.** Cross-validation on 2009–2012 picks weather weight 0 (CV RMSE 0.311 at w = 0, rising steadily to 0.322 at w = 1). Forcing w = 1 makes the 2013–2014 test worse (RMSE 0.329), and worse in every season. Caveats: only 16 districts and 8 training years, centroid weather, some rows may be greater-district totals, and the table does not say whether `Year` is calendar or fiscal.
+**On this older set weather still does not help.** Cross-validation on 2009–2012 prefers persistence (CV RMSE 0.274 vs 0.311 for the trend) and w = 0.25, but on 2013–2014 the trend line does best. Caveats: only 16 districts and 8 training years, centroid weather, some rows may be greater-district totals, and the table does not say whether `Year` is calendar or fiscal.
 
 The 2004–2014 weather (`data/raw/nasa_weather_2004_2014.csv`) was fetched with:
 
@@ -80,18 +81,16 @@ make fetch      # NASA POWER, FAOSTAT, NOAA ONI. Each fetcher fails instead of w
 make pipeline
 ```
 
-FAOSTAT has not been fetched yet; `public/data/fao_national.json` still holds approximate hand-entered reference values and is labelled as such on the site.
+`public/data/fao_national.json` holds BBS national totals (the sum of the district estimates) unless `data/raw/fao_national_rice.csv` has been fetched from FAOSTAT.
 
-### Importing real BBS yields
-
-Digitize the district tables (Aus, Aman, Boro) from the BBS *Yearbook of Agricultural Statistics* into a CSV with columns `district, year, season, area_ha, production_mt` (optional `yield_mtha`, `source_ref`), one row per district, harvest year and season, then:
+### Refreshing the BBS yields
 
 ```bash
-python -m src.fetch.import_bbs path/to/bbs_district_yields.csv
+make fetch-yields   # downloads the yearbook PDFs to data/external/ (needs poppler's pdftotext)
 make pipeline
 ```
 
-The importer normalizes spellings ("Chittagong" → "Chattogram"), checks that all 64 districts and three seasons are present for every year and that yields are plausible, and marks the data as `BBS` in the manifest. The banner disappears on the next build. Adjust `TRAIN_END_YEAR` in `src/model/train_model.py` if the years change.
+`src/fetch/fetch_bbs_yearbooks.py` reads each edition's Total Aus, Total Aman and Total Boro district tables. It keeps the revised figure when two editions report a year, and drops records whose area, yield and production disagree with each other. It writes `data/raw/bbs_yearbook_district_rice.csv` (every extracted record with its edition), `data/raw/bbs_yearbook_sources.csv` (PDF URLs and SHA-256) and `data/raw/bbs_crop_yield.csv` (the labels). Another digitized table can still be imported with `python -m src.fetch.import_bbs <csv>`.
 
 ### District map
 
@@ -117,9 +116,9 @@ src/
   fetch/fetch_fao.py          FAOSTAT national reference
   fetch/fetch_oni.py          NOAA Oceanic Nino Index (collected, not a model input)
   fetch/import_bbs.py         Import real district yields
-  fetch/simulate_bbs.py       Placeholder simulated yields
+  fetch/fetch_bbs_yearbooks.py  District yields from the BBS yearbook PDFs
   process/build_features.py   Join yields and seasonal weather
-  model/yield_model.py        Trend + weather-anomaly model
+  model/yield_model.py        Base (trend or persistence) + weather-anomaly model
   model/train_model.py        CV, baselines, test scores, final fit
   model/export_frontend_data.py, export_performance_data.py   Site JSON
   utils/manifest.py           Source and checksum of raw files
@@ -135,13 +134,13 @@ tests/                        pytest
 
 ## Data sources
 
-1. **Yields:** simulated for now (`src/fetch/simulate_bbs.py`). Intended source: Bangladesh Bureau of Statistics, *Yearbook of Agricultural Statistics*.
+1. **Yields:** Bangladesh Bureau of Statistics, *Yearbook of Agricultural Statistics*, editions 2012–2025 ([BBS page](https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf)). Cross-checked against the BRRI-compiled panel on Mendeley Data (doi:10.17632/h94z4ftts2.1).
 2. **NASA POWER** monthly point API (community AG): T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, ALLSKY_SFC_PAR_TOT, GWETTOP, GWETROOT, WS2M, TS, EVLAND, T2MDEW, QV2M, ALLSKY_SFC_SW_DWN, WS50M.
-3. **FAOSTAT** QCL, Bangladesh rice paddy (reference only; not yet fetched).
+3. **National reference:** BBS national totals (sum of the district estimates). `src/fetch/fetch_fao.py` can add FAOSTAT where that API is reachable.
 4. **NOAA CPC Oceanic Niño Index** (collected, not used by the model).
 5. **District boundaries:** geoBoundaries gbOpen BGD ADM2 (BBS, OCHA ROAP), CC BY 3.0 IGO.
 
-The explorer also shows two older tables, 1995–2014 greater-district rice records and a 2000–2024 division table, committed in `data/raw/` but not used by the model. [docs/DATA_AUDIT.md](docs/DATA_AUDIT.md) records what each supplied file contains, the typos and inconsistencies found, and what would unblock real labels.
+The explorer also shows two older tables, 1995–2014 greater-district rice records and a 2000–2024 division table, committed in `data/raw/` but not used by the model. [docs/DATA_AUDIT.md](docs/DATA_AUDIT.md) records what each supplied file contains, the typos and inconsistencies found, and the December 2026 checks of the Hugging Face and Mendeley sources.
 
 ---
 

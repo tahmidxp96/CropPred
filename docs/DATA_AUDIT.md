@@ -1,6 +1,6 @@
 # Audit of the supplied raw data files (December 2026)
 
-Nine files from the project owner's local folder were checked to find real district rice yields for 2015–2023. **None of them contains real district yields for 2015–2023**, so the site's labels remain simulated.
+Nine files from the project owner's local folder were checked to find real district rice yields for 2015–2023. **None of them contains real district yields for 2015–2023.** (Superseded: see the update at the end. The model now uses the BBS yearbooks.)
 
 | File | What it is | Real? | Used now |
 | --- | --- | --- | --- |
@@ -47,3 +47,12 @@ Weather improves on the trend by about 2%, but last year's yield beats both, bec
 1. District Aus/Aman/Boro area and production for 2015 onward from the BBS *Yearbook of Agricultural Statistics* (district tables), saved in the format `src/fetch/import_bbs.py` expects.
 2. Or, to use the 2005–2014 greater-district records: fetch NASA POWER for 2004–2014 (`python -m src.fetch.fetch_nasa --start 2004 --end 2014`) and add greater-district centroids, so the pipeline can train on those years.
 3. A real FAOSTAT pull: `python -m src.fetch.fetch_fao`.
+
+## Update (December 2026): real district yields found and imported
+
+The district yields now come from the official BBS *Yearbook of Agricultural Statistics* PDFs (editions 2012–2025), extracted by `src/fetch/fetch_bbs_yearbooks.py`. Two other candidate sources were checked:
+
+- **Hugging Face `Zulqarnain/bangladesh-rice-yield-source-data`** (`bbs_master_1970_2024_district_season.csv`). The "BBS Historical (1969–2014)" rows (1970–2011, up to 58 districts) look plausible and match `crop_2005_2014.csv` for 2009–2011, apart from two single-digit differences (Jessore Aman 2010 area, Bogura Boro 2011 area). The "BBS Modern Excel (2012–2024)" rows are unusable: yields of 0.05–0.16 t/ha (about 30× too low), inflated areas, values only for 2015–2019, and half of 2015 blank. Not used.
+- **Mendeley Data doi:10.17632/h94z4ftts2.1** (BRRI compilation of the BBS yearbooks, 2015-16 to 2023-24, CC BY 4.0). It agrees exactly with the yearbook extraction for 97.8% of matched rows. The rest are pairs of district rows swapped in the compilation (Narsingdi/Narayanganj, Meherpur/Moulvibazar). Used as a cross-check only.
+
+Details and results: [REAL_DATA_RESULTS.md](REAL_DATA_RESULTS.md).
