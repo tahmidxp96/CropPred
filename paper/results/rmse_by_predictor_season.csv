@@ -1,0 +1,17 @@
+,rmse
+district_season_average|All,0.4892
+district_season_average|Aus,0.5977
+district_season_average|Aman,0.4454
+district_season_average|Boro,0.4303
+trend_only|All,0.3013
+trend_only|Aus,0.2562
+trend_only|Aman,0.2845
+trend_only|Boro,0.341
+last_year|All,0.2283
+last_year|Aus,0.2056
+last_year|Aman,0.1966
+last_year|Boro,0.2632
+model|All,0.2246
+model|Aus,0.1973
+model|Aman,0.1928
+model|Boro,0.2621

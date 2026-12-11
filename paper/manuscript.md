@@ -79,7 +79,11 @@ Each crop year appears in two consecutive editions, first as an estimate and the
 
 Seasons were assigned to harvest years following the crop calendar. For crop year *Y*–(*Y*+1), Aus and Aman are harvested in calendar year *Y* and Boro in *Y*+1. Yield was computed as production divided by area, which reproduces the published t/ha figure to within 0.001 t/ha except for small-area rows and an apparent transcription error in one published yield. The result is a panel of 2,861 district-season-years covering harvest years 2010–2025 and all 64 districts; Aus and Aman run to 2024 and Boro to 2025. We excluded from modelling the 85 district-season-years with less than 500 ha of the season's rice, mostly Aus in urban or Boro-dominated districts, whose yields rest on very small samples. The modelling panel has 2,776 rows.
 
-National yields by season are shown in Figure 1 (Section 5.2).
+National yields by season are shown in Figure 2 (Section 5.2). Figure 1 shows the study area: the distribution of rice area across the 64 districts and the share of it under Boro, which is highest in the central and north-eastern floodplains and lowest in the coastal south and the Chittagong Hill Tracts.
+
+![Figure 1](figures/fig1_study_area.png)
+
+**Figure 1.** Study area. (a) Mean annual rice area of all three seasons, 2011–2021, by district, with division names. (b) Boro share of district rice area. District boundaries: geoBoundaries (BBS, OCHA ROAP), CC BY 3.0 IGO.
 
 ### 3.2 Cross-check against an independent compilation
 
@@ -153,11 +157,23 @@ Table 1 compares the selected model with the three no-weather baselines on the 6
 | Last year's yield (persistence) | 92.94 | 0.228 | 0.160 |
 | Persistence + 0.25 × weather (selected model) | 93.16 | 0.225 | 0.156 |
 
-The ordering of the baselines answers RQ1. The district-season average, which ignores time, explains two-thirds of the variance, because most of the pooled variance lies between districts and seasons. A per-district linear trend raises R² to 87.7%. Persistence is clearly better than the trend: its RMSE is 24% lower (0.228 vs 0.301 t/ha). Figure 1 shows why. National yields of Aus and Aman rose faster in 2022–2024 than over the training period, and a trend line fitted to 2010–2021 falls behind such a shift, whereas last year's value follows it.
+The ordering of the baselines answers RQ1. The district-season average, which ignores time, explains two-thirds of the variance, because most of the pooled variance lies between districts and seasons. A per-district linear trend raises R² to 87.7%. Persistence is clearly better than the trend: its RMSE is 24% lower (0.228 vs 0.301 t/ha). Figure 2 shows why. National yields of Aus and Aman rose faster in 2022–2024 than over the training period, and a trend line fitted to 2010–2021 falls behind such a shift, whereas last year's value follows it.
 
-[Figure 1 here. National area-weighted yield by season, 2010–2025, computed from all district records; the shaded band marks the test years. File: `paper/figures/fig1_national_yield.png`.]
+![Figure 2](figures/fig2_national_yield.png)
+
+**Figure 2.** National area-weighted rice yield by season, 2010–2025, computed from all district records. The shaded band marks the held-out test years.
 
 The selected model has the lowest error on all three metrics. Within seasons, its test R² is 77.2% for Aus, 85.6% for Aman and 59.3% for Boro. Its anomaly R², the share of the variance around each district-season's training mean that it explains, is 40.9%. Pooled R² therefore overstates how much of the year-to-year signal is captured: well over half of the variation of yields around their district-season means remains unexplained.
+
+The ranking of predictors is the same in every season (Figure 3). Persistence beats the trend line in all three seasons, by the widest margin in Boro (0.263 vs 0.341 t/ha) and Aman (0.197 vs 0.285 t/ha), and the selected model is marginally better than persistence in each. Boro has the largest errors in absolute terms and the lowest within-season R², with a few large misses in both directions (Figure 4c).
+
+![Figure 3](figures/fig3_skill_by_season.png)
+
+**Figure 3.** Test RMSE (2022–2025) of the four predictors, pooled and by season. Values are printed for the two persistence-based predictors.
+
+![Figure 4](figures/fig4_observed_vs_predicted.png)
+
+**Figure 4.** Observed against predicted yield for the selected model on the test years, by season: (a) Aus, (b) Aman, (c) Boro. The dashed line is the 1:1 line.
 
 ### 5.3 How much weather adds
 
@@ -175,9 +191,11 @@ RQ2 asks whether weather adds skill beyond the best baseline. Because the select
 | Districts whose test MSE falls | 54 of 64 (84%) |
 | District-season-years whose squared error falls | 68% |
 
-The gain is small. Adding weather reduces RMSE by 1.6%, or about 0.004 t/ha, against a mean test yield of 3.34 t/ha. It is, however, consistent. The bootstrap interval for the mean squared-error reduction excludes zero, 54 of the 64 districts improve (Figure 2), and a Diebold–Mariano-type test on district-mean loss differences gives *t* = 7.0. This test treats districts as independent. Weather anomalies are spatially correlated, so the effective number of independent units is smaller than 64 and the test statistic is optimistic; we therefore put more weight on the consistency across years and seasons below.
+The gain is small. Adding weather reduces RMSE by 1.6%, or about 0.004 t/ha, against a mean test yield of 3.34 t/ha. It is, however, consistent. The bootstrap interval for the mean squared-error reduction excludes zero, 54 of the 64 districts improve (Figure 5a), and a Diebold–Mariano-type test on district-mean loss differences gives *t* = 7.0. This test treats districts as independent. Weather anomalies are spatially correlated, so the effective number of independent units is smaller than 64 and the test statistic is optimistic; we therefore put more weight on the consistency across years and seasons below.
 
-[Figure 2 here. Change in test-period MSE from adding the weather term, by district, sorted. Green: weather lowers the error. File: `paper/figures/fig2_district_gain.png`.]
+![Figure 5](figures/fig5_weather_gain.png)
+
+**Figure 5.** Weather gain over the persistence base on the test years. (a) Change in each district's test MSE from adding the weather term; blue districts improve, red districts get worse. (b) Change in test RMSE by season, by test year and overall.
 
 **Table 3.** Weather gain by season and by test year (change in RMSE relative to the persistence base; share of rows improved).
 
@@ -191,7 +209,7 @@ The gain is small. Adding weather reduces RMSE by 1.6%, or about 0.004 t/ha, aga
 | 2024 | 190 | 0.143 | 0.141 | −1.4% | 60% |
 | 2025 (Boro only) | 64 | 0.371 | 0.370 | −0.2% | 52% |
 
-The gain appears in every test year and every season (Table 3), so it does not come from a single unusual season. Its size, though, differs sharply by season. Weather lowers Aus error by 4.0% and Aman error by 1.9%, but Boro error by only 0.4%; the small 2025 gain reflects the fact that 2025 contains only Boro.
+The gain appears in every test year and every season (Table 3, Figure 5b), so it does not come from a single unusual season. Its size, though, differs sharply by season. Weather lowers Aus error by 4.0% and Aman error by 1.9%, but Boro error by only 0.4%; the small 2025 gain reflects the fact that 2025 contains only Boro.
 
 ### 5.4 Sensitivity to the weather weight
 
@@ -203,7 +221,7 @@ The weight was chosen on the training years, where the choice was close (Section
 
 The first finding is that last season's official figure is a strong estimator of district rice yields in Bangladesh: it reaches a test R² of 92.9%, and no model in this study improves on it by much. Persistence beat a district trend line in cross-validation and on the test years, by a wide margin on the latter. This agrees with forecasting practice, where the naive forecast is the reference any method must beat (Hyndman & Koehler, 2006), and with crop-yield benchmarks in which simple baselines are hard to outperform when data are short (Meroni et al., 2021; Fofanah, 2026). It also shows why pooled accuracy needs a baseline before it is reported. A model scoring R² 93% could be presented as highly accurate; here, the same figure is almost entirely what last year's yield already provides. High R² values reported for Bangladeshi rice with random splits (e.g., Islam et al., 2024) cannot be read as weather skill without a comparison of this kind.
 
-Persistence outperforms the trend because yields in this panel do not rise smoothly. They move in steps (Figure 1), such as the Aus jump around 2017 and the faster rise of Aus and Aman in 2022–2024. A straight line fitted to earlier years lags each step, while persistence adopts the new level after one season. Whether these steps reflect varietal change, input prices or changes in BBS estimation methods cannot be determined from the data (Section 6.3), but their existence makes persistence the more demanding baseline for Bangladesh, and studies that compare only with a trend line risk overstating the value of weather.
+Persistence outperforms the trend because yields in this panel do not rise smoothly. They move in steps (Figure 2), such as the Aus jump around 2017 and the faster rise of Aus and Aman in 2022–2024. A straight line fitted to earlier years lags each step, while persistence adopts the new level after one season. Whether these steps reflect varietal change, input prices or changes in BBS estimation methods cannot be determined from the data (Section 6.3), but their existence makes persistence the more demanding baseline for Bangladesh, and studies that compare only with a trend line risk overstating the value of weather.
 
 ### 6.2 Weather adds a small, consistent and season-dependent gain
 
