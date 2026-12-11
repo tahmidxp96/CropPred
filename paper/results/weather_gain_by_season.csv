@@ -1,0 +1,4 @@
+season,n,rmse_base,rmse_model,rmse_change_pct,share_rows_improved
+Aman,192,0.1966,0.1928,-1.94,0.74
+Aus,184,0.2056,0.1973,-4.03,0.75
+Boro,256,0.2632,0.2621,-0.42,0.574

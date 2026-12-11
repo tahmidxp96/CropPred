@@ -1,0 +1,5 @@
+name,r2,rmse,mae
+CropPred model,93.16,0.2246,0.1555
+District-season average,67.58,0.4892,0.4143
+Trend only (no weather),87.7,0.3013,0.2292
+Last year's yield,92.94,0.2283,0.1599
