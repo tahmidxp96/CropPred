@@ -5,8 +5,8 @@ and split as public/data/summary.json. Run from the repository root after `make 
 
     python -m paper.scripts.paper_analysis
 
-Writes paper/results/*.csv and paper/results/paper_numbers.json, and figures to
-paper/figures/ (matplotlib needed only for the figures).
+Writes paper/results/*.csv and paper/results/paper_numbers.json. Figures are drawn
+from these outputs by paper/scripts/make_figures.py.
 
 What it computes
 1. Headline table: the model and the three no-weather baselines on 2022-2025.
@@ -113,6 +113,10 @@ def main():
     assert abs(scores(test["yield_mtha"], full_pred)["rmse"] - metrics["test"]["rmse"]) < 1e-4
 
     t = weather_gain_table(test, base_pred, full_pred)
+    bl = baseline_predictions(train, test)
+    t["district_season_average"] = bl["District-season average"].to_numpy()
+    t["trend_only"] = bl["Trend only (no weather)"].to_numpy()
+    t["last_year"] = bl["Last year's yield"].to_numpy()
     gain_all = summarise_gain(t)
     # the same rows as the "last year's yield" baseline (needs y-1 observed)
     lag = baseline_predictions(train, test)["Last year's yield"].notna().to_numpy()
@@ -156,51 +160,7 @@ def main():
                                               "weather_gain_by_season", "weather_gain_by_year",
                                               "weight_sensitivity")}, indent=1, default=float))
 
-    try:
-        make_figures(df, t, year, seas)
-    except ImportError:
-        print("matplotlib not installed; figures skipped")
-
-
-def make_figures(df, t, year, seas):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    os.makedirs(FIG, exist_ok=True)
-    colors = {"Aus": "#2a78b5", "Aman": "#3a9a5b", "Boro": "#c9772b"}
-
-    # Fig 1: national area-weighted yield by season (modelled panel)
-    raw = pd.read_csv("data/raw/bbs_crop_yield.csv")
-    nat = raw.groupby(["season", "year"]).apply(
-        lambda g: g["production_mt"].sum() / g["area_ha"].sum(), include_groups=False).rename("y").reset_index()
-    fig, ax = plt.subplots(figsize=(6.5, 3.6))
-    for s in ("Aus", "Aman", "Boro"):
-        g = nat[nat["season"] == s]
-        ax.plot(g["year"], g["y"], marker="o", ms=3.5, lw=1.8, color=colors[s], label=s)
-    ax.axvspan(TRAIN_END_YEAR + 0.5, 2025.5, color="0.9", zorder=0)
-    ax.text(2023.5, ax.get_ylim()[0] + 0.05, "test", ha="center", va="bottom", fontsize=9, color="0.35")
-    ax.set_xlabel("Harvest year")
-    ax.set_ylabel("Yield (t/ha)")
-    ax.spines[["top", "right"]].set_visible(False)
-    ax.legend(frameon=False, ncol=3, loc="upper left")
-    fig.tight_layout()
-    fig.savefig(f"{FIG}/fig1_national_yield.png", dpi=300)
-    plt.close(fig)
-
-    # Fig 2: per-district MSE change from adding weather
-    per = t.groupby("district")[["se_base", "se_model"]].mean()
-    per["pct"] = (per["se_model"] / per["se_base"] - 1) * 100
-    per = per.sort_values("pct")
-    fig, ax = plt.subplots(figsize=(6.5, 3.6))
-    ax.bar(range(len(per)), per["pct"], color=np.where(per["pct"] < 0, "#3a9a5b", "#b5483a"), width=0.8)
-    ax.axhline(0, color="0.2", lw=0.8)
-    ax.set_xticks([])
-    ax.set_xlabel("District (sorted)")
-    ax.set_ylabel("Change in test MSE from weather (%)")
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(f"{FIG}/fig2_district_gain.png", dpi=300)
-    plt.close(fig)
+    print("Figures: python -m paper.scripts.make_figures")
 
 
 if __name__ == "__main__":
