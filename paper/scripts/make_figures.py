@@ -155,47 +155,47 @@ def fig2_national_yield():
     save(fig, "fig2_national_yield")
 
 
-def fig3_skill(t):
-    preds = [("district_season_average", "District-season average"), ("trend_only", "Trend only"),
-             ("last_year", "Last year's yield"), ("model", "Persistence + weather")]
+def fig3_skill(r):
+    preds = [("trend", "Trend only"), ("persistence", "Persistence"), ("persistence_drift", "Persistence + drift"),
+             ("blend_0.75", "Blend (selected)"), ("selected_plus_weather_w_chosen", "Blend + weather")]
     groups = ["All"] + SEASONS
-    rmse = {}
+    rm = {}
     for col, _ in preds:
         for g in groups:
-            d = t if g == "All" else t[t["season"] == g]
-            d = d[d["last_year"].notna()] if col == "last_year" else d
-            rmse[(col, g)] = float(np.sqrt(((d["yield_mtha"] - d[col]) ** 2).mean()))
-    fig, ax = plt.subplots(figsize=(6.5, 3.4))
-    w, gap = 0.19, 0.012
+            d = r if g == "All" else r[r["season"] == g]
+            rm[(col, g)] = float(np.sqrt(((d["yield_mtha"] - d[col]) ** 2).mean()))
+    fig, ax = plt.subplots(figsize=(6.8, 3.5))
+    w, gap = 0.155, 0.01
     x = np.arange(len(groups))
+    palette = CAT + ["#ee7fac"]
     for i, (col, label) in enumerate(preds):
-        vals = [rmse[(col, g)] for g in groups]
-        pos = x + (i - 1.5) * (w + gap)
-        ax.bar(pos, vals, width=w, color=CAT[i], label=label, zorder=2)
-        if col in ("last_year", "model"):
-            for p, v in zip(pos, vals):
-                ax.text(p, v + 0.006, f"{v:.3f}", ha="center", va="bottom", fontsize=6.3, color=INK, rotation=90)
+        vals = [rm[(col, g)] for g in groups]
+        pos = x + (i - 2) * (w + gap)
+        ax.bar(pos, vals, width=w, color=palette[i], label=label, zorder=2)
+        if col in ("blend_0.75", "selected_plus_weather_w_chosen"):
+            for p_, v in zip(pos, vals):
+                ax.text(p_, v + 0.006, f"{v:.3f}", ha="center", va="bottom", fontsize=6, color=INK, rotation=90)
     ax.set_xticks(x, ["All seasons", "Aus", "Aman", "Boro"])
     ax.set_ylabel("Test RMSE, 2022–2025 (t/ha)")
     ax.yaxis.grid(True, color=GRID, lw=0.6)
     ax.set_axisbelow(True)
-    ax.set_ylim(0, max(rmse.values()) * 1.12)
-    ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.13), fontsize=7.8, handlelength=1.2,
-              columnspacing=1.0)
+    ax.set_ylim(0, max(rm.values()) * 1.15)
+    ax.legend(ncol=5, loc="upper center", bbox_to_anchor=(0.5, 1.13), fontsize=7.2, handlelength=1.1,
+              columnspacing=0.8)
     save(fig, "fig3_skill_by_season")
-    return rmse
+    return rm
 
 
-def fig4_obs_pred(t):
+def fig4_obs_pred(t, col="blend_0.75"):
     fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.7), sharex=False, sharey=False)
     for ax, s, letter in zip(axes, SEASONS, "abc"):
         d = t[t["season"] == s]
-        lo = min(d["yield_mtha"].min(), d["model"].min()) - 0.1
-        hi = max(d["yield_mtha"].max(), d["model"].max()) + 0.1
+        lo = min(d["yield_mtha"].min(), d[col].min()) - 0.1
+        hi = max(d["yield_mtha"].max(), d[col].max()) + 0.1
         ax.plot([lo, hi], [lo, hi], color=MUTED, lw=0.8, ls="--", zorder=1)
-        ax.scatter(d["model"], d["yield_mtha"], s=12, color=SEASON_COLOR[s], edgecolor="white",
+        ax.scatter(d[col], d["yield_mtha"], s=12, color=SEASON_COLOR[s], edgecolor="white",
                    linewidth=0.4, alpha=0.85, zorder=2)
-        err = d["yield_mtha"] - d["model"]
+        err = d["yield_mtha"] - d[col]
         r2 = 1 - (err ** 2).sum() / ((d["yield_mtha"] - d["yield_mtha"].mean()) ** 2).sum()
         ax.text(0.04, 0.96, f"{s}\nR² = {r2 * 100:.2f}%\nRMSE = {np.sqrt((err ** 2).mean()):.3f}\nn = {len(d)}",
                 transform=ax.transAxes, va="top", fontsize=7.5)
@@ -208,62 +208,66 @@ def fig4_obs_pred(t):
     save(fig, "fig4_observed_vs_predicted")
 
 
-def fig5_weather_gain(t, paths):
-    per = t.groupby("district")[["se_base", "se_model"]].mean()
-    pct = ((per["se_model"] / per["se_base"] - 1) * 100).to_dict()
-    fig = plt.figure(figsize=(7.0, 4.4))
-    ax_map = fig.add_axes([0.0, 0.08, 0.46, 0.88])
-    ax_bar = fig.add_axes([0.58, 0.14, 0.40, 0.78])
-    lim = 16
-    norm = TwoSlopeNorm(vmin=-lim, vcenter=0, vmax=lim)
-    draw_map(ax_map, paths, pct, DIVERGING, norm, edge="#9a9a9a")
-    cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=DIVERGING), ax=ax_map, orientation="horizontal",
-                      fraction=0.045, pad=0.01, aspect=28)
-    cb.set_label("Change in district test MSE from weather (%)\nblue = weather lowers the error")
-    cb.outline.set_visible(False)
-    panel_label(ax_map, "a")
+def fig5_weather_test(t_old, r, drift):
+    """(a) On the original persistence base: test RMSE against the weight for the original
+    weather term, for the season drift alone, and for the part of the weather term that
+    varies within a season-year. (b) Change in RMSE from adding the de-meaned weather term
+    (full weight) to the selected base, per season-year."""
+    t = t_old.copy()
+    eff = (t["model"] - t["base"]) / 0.25
+    within = eff - eff.groupby([t["season"], t["year"]]).transform("mean")
+    dr = t["season"].map(drift)
+    ws = np.linspace(0, 1, 21)
+    rm = lambda p: float(np.sqrt(((t["yield_mtha"] - p) ** 2).mean()))
+    curves = {"Original weather term": [rm(t["base"] + w * eff) for w in ws],
+              "Season drift only (no weather)": [rm(t["base"] + w * dr) for w in ws],
+              "Weather term, within-season-year part": [rm(t["base"] + w * within) for w in ws]}
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(7.0, 3.3), gridspec_kw={"width_ratios": [1.1, 1]})
+    for (name, ys), c in zip(curves.items(), [CAT[0], CAT[1], CAT[2]]):
+        ax.plot(ws, ys, color=c, lw=2)
+        ax.text(1.02, ys[-1], name.replace(", ", ",\n"), color=INK, fontsize=6.8, va="center")
+    ax.set_xlim(0, 1.0)
+    ax.set_xlabel("Weight on the added term")
+    ax.set_ylabel("Test RMSE on persistence base (t/ha)")
+    ax.yaxis.grid(True, color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    panel_label(ax, "a")
 
-    rows = []
-    for s in SEASONS:
-        d = t[t["season"] == s]
-        rows.append((s, d))
-    for y in sorted(t["year"].unique()):
-        d = t[t["year"] == y]
-        rows.append((f"{y}" + (" (Boro)" if y == 2025 else ""), d))
-    rows.append(("All", t))
-    labels = [r[0] for r in rows]
-    vals = [(np.sqrt(d["se_model"].mean()) / np.sqrt(d["se_base"].mean()) - 1) * 100 for _, d in rows]
-    ypos = np.arange(len(rows))[::-1].astype(float)
-    ypos[:3] += 1.0  # gap between season and year blocks
-    ypos[-1] -= 1.0
-    colors = ["#257de0" if v < 0 else "#ec4647" for v in vals]
-    ax_bar.barh(ypos, vals, height=0.7, color=colors, zorder=2)
-    for yp, v in zip(ypos, vals):
-        ax_bar.text(v - 0.12, yp, f"{v:.1f}%", va="center", ha="right", fontsize=7.5, color=INK)
-    ax_bar.set_yticks(ypos, labels)
-    ax_bar.axvline(0, color=INK, lw=0.8)
-    ax_bar.set_xlim(min(vals) * 1.45, 0.4)
-    ax_bar.xaxis.grid(True, color=GRID, lw=0.6)
-    ax_bar.set_axisbelow(True)
-    ax_bar.set_xlabel("Change in test RMSE from weather (%)")
-    ax_bar.tick_params(axis="y", length=0)
-    ax_bar.spines["left"].set_visible(False)
-    ax_bar.text(min(vals) * 1.43, ypos[0] + 0.75, "By season", fontsize=7.5, color=MUTED)
-    ax_bar.text(min(vals) * 1.43, ypos[3] + 0.75, "By test year", fontsize=7.5, color=MUTED)
-    panel_label(ax_bar, "b")
-    save(fig, "fig5_weather_gain")
+    cells = []
+    for (s_, y), d in r.groupby(["season", "year"]):
+        b = np.sqrt(((d["yield_mtha"] - d["blend_0.75"]) ** 2).mean())
+        wv = np.sqrt(((d["yield_mtha"] - d["blend_0.75"] - d["weather_effect"]) ** 2).mean())
+        cells.append((f"{s_} {y}", (wv / b - 1) * 100))
+    labels, vals = zip(*cells)
+    yp = np.arange(len(vals))[::-1]
+    ax2.barh(yp, vals, color=["#257de0" if v < 0 else "#ec4647" for v in vals], height=0.7, zorder=2)
+    ax2.axvline(0, color=INK, lw=0.8)
+    ax2.set_yticks(yp, labels, fontsize=7.5)
+    ax2.tick_params(axis="y", length=0)
+    ax2.spines["left"].set_visible(False)
+    ax2.xaxis.grid(True, color=GRID, lw=0.6)
+    ax2.set_axisbelow(True)
+    ax2.set_xlabel("Change in RMSE from weather (%)\nblue = weather helps")
+    lim = max(abs(v) for v in vals) * 1.25
+    ax2.set_xlim(-lim, lim)
+    panel_label(ax2, "b")
+    fig.tight_layout(w_pad=6)
+    save(fig, "fig5_weather_test")
 
 
 def main():
     t = pd.read_csv(f"{RES}/test_predictions.csv")
+    r = pd.read_csv(f"{RES}/revision/test_predictions_revision.csv")
+    with open(f"{RES}/revision/revision_numbers.json") as f:
+        drift = json.load(f)["drift_by_season"]
     paths, attribution = load_shapes()
     fig1_study_area(paths, attribution)
     fig2_national_yield()
-    rmse = fig3_skill(t)
-    fig4_obs_pred(t)
-    fig5_weather_gain(t, paths)
-    pd.Series({f"{k[0]}|{k[1]}": round(v, 4) for k, v in rmse.items()}).to_csv(f"{RES}/rmse_by_predictor_season.csv",
-                                                                               header=["rmse"])
+    rm = fig3_skill(r)
+    fig4_obs_pred(r)
+    fig5_weather_test(t, r, drift)
+    pd.Series({f"{k[0]}|{k[1]}": round(v, 4) for k, v in rm.items()}).to_csv(
+        f"{RES}/revision/rmse_by_predictor_season.csv", header=["rmse"])
     print("Wrote figures to", FIG)
 
 

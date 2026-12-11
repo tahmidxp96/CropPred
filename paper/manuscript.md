@@ -1,16 +1,16 @@
-# How much does weather add? Persistence, trend and reanalysis-weather baselines for district rice yield estimation in Bangladesh
+# Does gridded weather add skill beyond persistence? An out-of-sample test on official district rice yields in Bangladesh
 
-*Draft v0.3 (after Stage 2.5 integrity check), 2026-12-11. General format: IMRaD, APA 7. Target journal to be chosen.*
+*Draft v0.4 (after Stage 3 review and revision), 2026-12-11. General format: IMRaD, APA 7. Target journal to be chosen.*
 
-*Drafting markers: `[CITE: …]` marks a claim that still needs a verified source. `[CHECK]` marks a detail to confirm at the integrity check. Numbers in Sections 5–6 come from `paper/scripts/paper_analysis.py` (outputs in `paper/results/`) and the committed pipeline metrics in `public/data/summary.json`.*
+*Drafting markers: `[CHECK]` marks a detail to confirm before submission. Numbers in Sections 5–6 come from `paper/scripts/revision_analysis.py` (outputs in `paper/results/revision/`); the original specification is reproduced by `paper/scripts/paper_analysis.py` (outputs in `paper/results/`).*
 
 ---
 
 ## Abstract
 
-Official district rice yields in Bangladesh are often modelled with weather data, but rarely tested against baselines that use no weather at all. We extracted district Aus, Aman and Boro yields for harvest years 2010–2025 from 13 editions of the Bangladesh Bureau of Statistics yearbook (2,861 district-season-years, 64 districts) and checked them against overlapping editions and an independent compilation. We paired them with seasonal weather anomalies from NASA POWER and compared a district-season average, a district trend line, last season's yield (persistence) and persistence plus a gradient-boosted weather term, with model choices made by rolling-origin cross-validation on 2010–2021 and a hold-out of 2022–2025. Persistence explained 92.9% of the variance of held-out yields (RMSE 0.228 t/ha) and clearly beat the trend line (0.301 t/ha). Adding weather lowered RMSE to 0.225 t/ha (R² 93.2%), a 1.6% reduction. The gain was small but consistent: 54 of 64 districts improved, a district-block bootstrap interval excluded zero, and the gain appeared in every test year and season. It was largest for the monsoon-season Aus crop (4.0%) and smallest for Boro (0.4%), which is almost entirely irrigated. Weather-based yield estimates for Bangladesh should therefore be judged against persistence, not a trend line or pooled R².
+Official district rice yields in Bangladesh are often modelled with weather data but rarely tested against baselines that use none. We extracted district Aus, Aman and Boro yields for harvest years 2010–2025 from 13 editions of the Bangladesh Bureau of Statistics yearbook (2,861 district-season-years, 64 districts), checked them against overlapping editions and an independent compilation, and paired them with seasonal weather anomalies from NASA POWER. Model choices were made by rolling-origin cross-validation on 2010–2021 and scored on a hold-out of 2022–2025. Last season's yield (persistence) explained 92.9% of the variance of held-out yields (RMSE 0.228 t/ha) and beat a district trend line (0.301 t/ha). Adding each season's mean annual yield increase (drift) lowered RMSE to 0.215 t/ha, and a 3:1 blend of persistence-with-drift and the trend line, the base chosen by cross-validation, lowered it to 0.211 t/ha (R² 94.0%). Weather anomalies, fitted by gradient boosting or ridge regression to de-meaned yield changes, added no detectable skill. Cross-validation set the weather weight to zero or 0.25, the best weather model changed test RMSE by less than 0.1%, and permutation tests that reassigned weather among districts within each season-year gave p = 0.19–0.68. An apparent 1.6% weather gain in an earlier specification came from the weather model learning the drift. The result held under an alternative crop calendar and in coastal, haor and hill districts. Weather-based estimates of district yields should be benchmarked against persistence with drift.
 
-*(About 230 words. Re-check the word limit once the journal is chosen.)*
+*(About 250 words. Re-check the word limit once the journal is chosen.)*
 
 **Keywords:** rice yield; Bangladesh; persistence baseline; gridded weather; NASA POWER; out-of-sample evaluation
 
@@ -18,20 +18,20 @@ Official district rice yields in Bangladesh are often modelled with weather data
 
 ## 1. Introduction
 
-Rice is the staple crop of Bangladesh and occupies about three-quarters of its gross cropped area: about 11.7 of 16.0 million ha in 2020-21 (Bangladesh Bureau of Statistics, 2024). It is grown in three seasons: Aus (pre-monsoon to monsoon), Aman (monsoon) and Boro (dry season, irrigated). The Bangladesh Bureau of Statistics (BBS) publishes area, production and yield for each season and district in its annual *Yearbook of Agricultural Statistics*. These district figures feed food-security planning, import decisions and research. Estimating them as soon as a season ends, and understanding how much of their year-to-year variation weather explains, are therefore practical questions as well as scientific ones.
+Rice is the staple crop of Bangladesh and occupies about three-quarters of its gross cropped area: about 11.7 of 16.0 million ha in 2020-21 (Bangladesh Bureau of Statistics, 2024). It is grown in three seasons: Aus (pre-monsoon to monsoon), Aman (monsoon) and Boro (dry season, irrigated). The Bangladesh Bureau of Statistics (BBS) publishes area, production and yield for each season and district in its annual *Yearbook of Agricultural Statistics*. These district figures feed food-security planning, import decisions and research. Estimating them soon after a season ends, and knowing how much of their year-to-year variation weather explains, are therefore practical questions as well as scientific ones.
 
-Two lines of work address these questions, and they rarely meet. The first is explanatory. Time-series and panel regressions relate rice yields in Bangladesh to temperature, rainfall and humidity, usually at the national level or at a few dozen weather stations (Al Mamun et al., 2023; Sarker et al., 2012; Shahrier et al., 2025). These studies estimate effects in-sample; they do not ask whether the weather signal improves an estimate of a season that the model has not seen. The second line is predictive. Machine-learning studies report high accuracy for Bangladeshi rice, but often with random train–test splits of trending series (e.g., Islam et al., 2024). A random split lets the model see later years while predicting earlier ones, and a high pooled R² on a trending series can come almost entirely from the trend (Kaufman et al., 2012; Roberts et al., 2017).
+Two lines of work address these questions, and they rarely meet. The first is explanatory. Time-series and panel regressions relate rice yields in Bangladesh to temperature, rainfall and humidity, usually at the national level or at a few dozen weather stations (Al Mamun et al., 2023; Rahman et al., 2017; Sarker et al., 2012; Shahrier et al., 2025). These studies estimate effects in-sample; they do not ask whether the weather signal improves an estimate of a season that the model has not seen. The second line is predictive. Machine-learning studies report high accuracy for Bangladeshi rice, but often with random train–test splits of trending series (e.g., Islam et al., 2024). A random split lets the model see later years while predicting earlier ones, and a high pooled R² on a trending series can come almost entirely from the trend (Kaufman et al., 2012; Roberts et al., 2017).
 
 The international benchmarking literature points to a simple test that both lines leave out: compare the weather-driven model against baselines that use no weather at all. Simple benchmarks beat many machine-learning configurations in small-data yield forecasting (Meroni et al., 2021), and a recent global assessment finds that, although data-driven models usually beat a trend line, their skill on yield anomalies is modest (Kallenberg et al., 2026). For an annual series the most obvious benchmark is persistence, the last observed value, which is the standard naive forecast (Hyndman & Koehler, 2006). A weather model that does not beat persistence adds nothing that last season's official statistic did not already provide.
 
 This paper applies that test to official district-by-season rice yields in Bangladesh. We ask two questions:
 
-- **RQ1.** How well do no-weather baselines (the district-season average, a per-district linear trend, and persistence) estimate district rice yields one season ahead, out of sample?
+- **RQ1.** How well do no-weather baselines (the district-season average, a per-district linear trend, persistence, persistence with drift, and blends of persistence and trend) estimate district rice yields one season ahead, out of sample?
 - **RQ2.** Does seasonal weather from a gridded reanalysis product add measurable skill over the best of those baselines?
 
-To answer them we first had to build the data. Most published district-level rice data for Bangladesh are secondary compilations. We extracted district Aus, Aman and Boro yields for harvest years 2010–2025 directly from 13 editions of the BBS yearbook. We kept only records that are internally consistent, and checked them against overlapping editions and against an independent compilation (Islam, 2026). We paired the yields with seasonal weather from NASA POWER at district centroids. We then compared baselines and a weather-anomaly model under rolling-origin cross-validation and a temporal hold-out of 2022–2025.
+To answer them we first had to build the data. Most published district-level rice data for Bangladesh are secondary compilations. We extracted district Aus, Aman and Boro yields for harvest years 2010–2025 directly from 13 editions of the BBS yearbook. We kept only records that are internally consistent, and checked them against overlapping editions and against an independent compilation (Islam, 2026). We paired the yields with seasonal weather from NASA POWER at district centroids. We then compared baselines and weather-anomaly models under rolling-origin cross-validation and a temporal hold-out of 2022–2025.
 
-The paper makes three contributions. First, it provides a verified, reproducible district-season yield panel for 2010–2025 drawn from the primary BBS publications, with the extraction and checks released as code. Second, it gives the first out-of-sample, baseline-anchored assessment of how much gridded weather adds to official district rice yields in Bangladesh. Third, it reports a result that is less flattering than much of the literature but easier to use: persistence carries almost all of the skill (test R² 92.9%), and weather anomalies reduce error by a further 1.6%, a small gain that is consistent across districts, test years and seasons, is largest for the monsoon-season Aus crop, and is statistically distinguishable from zero.
+The paper makes three contributions. First, it provides a verified, reproducible district-season yield panel for 2010–2025 drawn from the primary BBS publications, with the extraction and checks released as code. Second, it gives the first out-of-sample, baseline-anchored assessment of how much gridded weather adds to official district rice yields in Bangladesh. Third, it shows how easily a weather gain can be manufactured. In our first specification the weather model appeared to reduce error by 1.6%, consistently across districts, years and seasons. Once the base included the mean annual yield increase, the gain disappeared: the weather model had learned the drift, not the weather. With a persistence-with-drift base, monthly reanalysis weather adds no detectable skill, and the inference that made the earlier gain look significant treated 64 districts as independent when the weather signal varies mainly between about ten season-years.
 
 Section 2 reviews related work. Section 3 describes the data and Section 4 the methods. Section 5 reports the results, Section 6 discusses them with their limitations, and Section 7 concludes.
 
@@ -47,21 +47,25 @@ Machine-learning yield studies have multiplied, but their methods and evaluation
 
 Two evaluation problems recur. The first is leakage: information about the target reaching the model through the features or the validation design (Kaufman et al., 2012). The second is random cross-validation on data with temporal or spatial structure, which overstates skill because neighbouring years and places are correlated (Roberts et al., 2017). Both inflate accuracy on trending yield series. Benchmarks expose the problem. Meroni et al. (2021) find that in small-data settings, simple benchmarks outperformed up to 60% of the machine-learning configurations they tested. Kallenberg et al. (2026) benchmark data-driven models across many countries and find that they beat a trend baseline in most countries, yet their correlation with yield anomalies is low (about 0.13–0.16); they warn that pooled accuracy measures hide this. Fofanah (2026) uses persistence as the baseline for rice in Sierra Leone and finds that models built only on crop statistics do not beat it.
 
-The forecasting literature has long treated persistence (the naive or random-walk forecast) as the reference that any method must beat (Hyndman & Koehler, 2006). Crop yield studies use it less often than trend baselines, even though, for annual series with level shifts, persistence can be the harder benchmark.
+The forecasting literature has long treated persistence (the naive or random-walk forecast) as the reference that any method must beat, and the random walk with drift as its natural extension for trending series (Hyndman & Koehler, 2006). Crop yield studies use either less often than trend baselines, even though, for annual series with level shifts, persistence can be the harder benchmark.
 
 ### 2.3 Rice, climate and yield in Bangladesh
 
-Studies of climate and rice yield in Bangladesh are mainly national or station-based. Sarker et al. (2012) analyse national time series of Aus, Aman and Boro yields and find season-specific effects of temperature, rainfall and humidity. Al Mamun et al. (2023) combine 35 Bangladesh Meteorological Department stations for 1970–2020 with quantile regression and report that climate variables explain 20–57% of yield variation, depending on season. Shahrier et al. (2025) fit an autoregressive distributed lag model to national Boro production for 1972–2019. These studies estimate climate effects in-sample; none tests whether weather improves an out-of-sample estimate.
+Studies of climate and rice yield in Bangladesh are mainly national, regional or station-based. Sarker et al. (2012) analyse national time series of Aus, Aman and Boro yields and find season-specific effects of temperature, rainfall and humidity. Rahman et al. (2017) relate rice yields in three major ecosystems to rainfall and temperature indices and find that a drought index and diurnal temperature range explain about 41–49% of Aman yield variability, with weaker relationships for Aus and Boro. Al Mamun et al. (2023) combine 35 Bangladesh Meteorological Department stations for 1970–2020 with quantile regression and report that climate variables explain 20–57% of yield variation, depending on season. Shahrier et al. (2025) fit an autoregressive distributed lag model to national Boro production for 1972–2019. Banerjee (2010) estimates the effect of floods on agricultural output across districts. These studies estimate effects in-sample; none tests whether weather improves an out-of-sample estimate.
+
+Process-based crop models are a second strand. DSSAT simulations for Bangladesh project Boro yield losses under warming and quantify the sensitivity of rice to temperature and carbon dioxide (Basak et al., 2010, 2013). Such models need field-level management and soil inputs and are used mainly for scenarios, not for estimating official district yields.
+
+Remote sensing is a third strand. MODIS and Sentinel-1 imagery have been used to map the extent and phenology of Aus, Aman and Boro rice (Gumma et al., 2014; Singha et al., 2019), to forecast Boro production from vegetation indices (Faisal et al., 2019), and to quantify Boro losses from flash floods in the north-eastern haor basin (Ahmed et al., 2017). These approaches target the same quantity from a different information source and can observe shocks, such as inundation, that monthly weather at a single point cannot.
 
 Predictive studies on Bangladeshi rice exist but use national series and random splits. Islam et al. (2024) compare machine-learning models for national Aman production over 1970–2022 and report R² of 0.964 with a random 80/20 split. On a series with a strong trend, this design cannot separate skill from trend-following (Section 2.2).
 
-The closest related work is the panel compiled by Islam (2026) from BBS yearbooks via the Bangladesh Rice Research Institute (BRRI) and released on Mendeley Data. It covers 64 districts and three seasons for 2015-16 to 2023-24, combines yields with CHIRPS rainfall and ERA5-Land temperature, and uses fixed-effects econometrics to estimate the association between growing-season climate anomalies and yield [CHECK: confirm design details against the associated paper once available]. Our study differs in three ways. Its aim is predictive, not explanatory: we measure out-of-sample skill against trend and persistence. Its panel is longer (2010–2025) and taken directly from the yearbook PDFs, with cross-edition checks. And our cross-check identifies a small number of rows that are swapped between neighbouring districts in that compilation (Section 3.2).
+The closest related work is the panel compiled by Islam (2026) from BBS yearbooks via the Bangladesh Rice Research Institute (BRRI) and released on Mendeley Data. It covers 64 districts and three seasons for 2015-16 to 2023-24 and combines yields with CHIRPS rainfall and ERA5-Land temperature. Its documentation describes fixed-effects econometrics relating growing-season climate anomalies to yield [CHECK: confirm design details against the associated paper once available]. Our study differs in three ways. Its aim is predictive, not explanatory: we measure out-of-sample skill against no-weather baselines. Its panel is longer (2010–2025) and taken directly from the yearbook PDFs, with cross-edition checks. And our cross-check identifies a small number of rows that are swapped between neighbouring districts in that compilation (Section 3.2).
 
-District-level remote-sensing approaches, which estimate rice area or yield from MODIS or Sentinel imagery, are a further strand [CITE: one or two Bangladesh district-level remote-sensing yield studies]. They target the same quantity from a different information source and are complementary to the weather-based approach tested here.
+Finally, the official figures themselves are estimates. BBS and the Department of Agricultural Extension (DAE) publish different rice production figures for the same seasons, partly because their crop-cut protocols differ (Kabir et al., 2016). This bounds how closely any model can track the official series.
 
 ### 2.4 Gridded weather data
 
-Where station networks are sparse, gridded products supply weather for every location. NASA POWER provides daily and monthly surface meteorology globally, drawing on the MERRA-2 reanalysis (Gelaro et al., 2017), and has been evaluated against surface stations (Mikovitz et al., 2023). Gridded weather can stand in for missing station data in crop modelling (Van Wart et al., 2015), but at roughly 0.5° resolution it smooths local rainfall extremes and does not resolve flooding, which matters for Aman and Aus rice in Bangladesh.
+Where station networks are sparse, gridded products supply weather for every location. NASA POWER provides daily and monthly surface meteorology globally, drawing on the MERRA-2 reanalysis (Gelaro et al., 2017), and has been evaluated against surface stations (Mikovitz et al., 2023). Gridded weather can stand in for missing station data in crop modelling (Van Wart et al., 2015), but at roughly 0.5° resolution it smooths local rainfall extremes and does not resolve flooding, which matters for Aman and Aus rice in Bangladesh. In coastal districts, salinity and tidal surges also control yields in ways no weather variable captures (Clarke et al., 2015).
 
 ### 2.5 Gap
 
@@ -75,9 +79,11 @@ Yields come from the *Yearbook of Agricultural Statistics of Bangladesh* publish
 
 We read the text layer of each PDF and parsed one row per district for each season table and crop year. District names vary in spelling across editions; we mapped all variants to the 64 current district names and reviewed fuzzy matches by hand. Each row reports area twice (acres and hectares), yield twice (maunds per acre and t/ha) and production once. This redundancy allows an internal check: we kept a record only if its yield lay between 0.3 and 9 t/ha and either production agreed with area × yield or the two yield figures agreed with each other. Of 4,966 extracted records, 4,933 passed. The 33 failures are blank Aus entries in northern districts and a block of Boro rows in the 2014 edition whose columns are shifted in the PDF.
 
-Each crop year appears in two consecutive editions, first as an estimate and then possibly revised. We kept the later (revised) figure. Crop year 2019-20 has only a first estimate, because the 2021 edition, which would have revised it, could not be obtained. For the 2,087 district-season-years found in both editions, 99.3% are identical; the largest revision is 0.32 t/ha.
+Each crop year appears in two consecutive editions, first as an estimate and then possibly revised. We kept the later (revised) figure, and kept the first estimate for the timeline check in Section 5.5. Crop year 2019-20 has only a first estimate, because the 2021 edition, which would have revised it, could not be obtained. For the 2,087 district-season-years found in both editions, 99.3% are identical; the largest revision is 0.32 t/ha.
 
 Seasons were assigned to harvest years following the crop calendar. For crop year *Y*–(*Y*+1), Aus and Aman are harvested in calendar year *Y* and Boro in *Y*+1. Yield was computed as production divided by area, which reproduces the published t/ha figure to within 0.001 t/ha except for small-area rows and an apparent transcription error in one published yield. The result is a panel of 2,861 district-season-years covering harvest years 2010–2025 and all 64 districts; Aus and Aman run to 2024 and Boro to 2025. We excluded from modelling the 85 district-season-years with less than 500 ha of the season's rice, mostly Aus in urban or Boro-dominated districts, whose yields rest on very small samples. The modelling panel has 2,776 rows.
+
+The repository also contains an older table of yields for 16 districts covering 2005–2014, whose source is not documented. We did not use it in this paper. In an exploratory check made before it was set aside, weather did not improve on the no-weather baselines in that table either.
 
 National yields by season are shown in Figure 2 (Section 5.2). Figure 1 shows the study area: the distribution of rice area across the 64 districts and the share of it under Boro, which is highest in the central and north-eastern floodplains and lowest in the coastal south and the Chittagong Hill Tracts.
 
@@ -93,163 +99,224 @@ We compared the extraction with the BRRI panel released by Islam (2026), which c
 
 Monthly weather for 2009–2025 was taken from NASA POWER (Gelaro et al., 2017; Mikovitz et al., 2023) at the centroid of each district (13,056 district-months). The variables are mean, maximum and minimum 2-m air temperature, precipitation, relative and specific humidity, dew point, all-sky surface solar radiation, surface and root-zone soil wetness, evapotranspiration, skin temperature and wind speed.
 
-Monthly values were aggregated to seasons using a fixed calendar: Aus April–August, Aman July–December, and Boro December of the previous year to May. For each season we computed mean temperature, total rainfall, mean relative humidity, mean solar radiation, growing degree days above 10 °C, mean diurnal temperature range, mean surface and root-zone soil wetness, mean specific humidity, total actual evapotranspiration and Hargreaves–Samani potential evapotranspiration. We added two threshold indices: a flood index for Aus and Aman that is positive when mean surface soil wetness exceeds 0.82, and a drought index for Boro that is positive when mean root-zone wetness falls below 0.50. The 64 district-months needed before January 2009 (the December preceding Boro 2009) were filled with each district's monthly climatology; they affect no modelled season, because modelled Boro seasons start in harvest year 2010.
+Monthly values were aggregated to seasons using a fixed national calendar: Aus April–August, Aman July–December, and Boro December of the previous year to May. These windows span sowing to harvest in the main growing areas, following the seasonal phenology mapped by Gumma et al. (2014), and Section 5.5 tests a narrower alternative. For each season we computed mean temperature, total rainfall, mean relative humidity, mean solar radiation, growing degree days above 10 °C, mean diurnal temperature range, mean surface and root-zone soil wetness, mean specific humidity, total actual evapotranspiration, and a Hargreaves-type potential evapotranspiration index that uses surface solar radiation in place of extraterrestrial radiation. We added a flood index for Aus and Aman that is positive when mean surface soil wetness exceeds 0.82. Like the other variables, it enters the weather models as an anomaly from the district's own climatology (Section 4.2). A drought index for Boro, defined on root-zone wetness, was used in the original specification but is dropped in the revised one, because Boro is almost entirely irrigated. The 64 district-months needed before January 2009 (the December preceding Boro 2009) were filled with each district's monthly climatology; they affect no modelled season, because modelled Boro seasons start in harvest year 2010.
 
 ## 4. Methods
 
-### 4.1 Model
+### 4.1 Model structure
 
-Let *y*<sub>*d,s,t*</sub> be the yield of district *d*, season *s* and harvest year *t*. The estimate is the sum of a base and a weighted weather term:
+Let *y*<sub>*d,s,t*</sub> be the yield of district *d*, season *s* and harvest year *t*. Every estimate is the sum of a base and a weighted weather term:
 
 ŷ<sub>*d,s,t*</sub> = *b*<sub>*d,s,t*</sub> + *w* · *f*(**x**<sub>*d,s,t*</sub>),
 
 where *b* uses no weather, *f* is a model of the weather anomaly and *w* ∈ {0, 0.25, 0.5, 0.75, 1} is a shrinkage weight chosen by cross-validation. Setting *w* = 0 recovers the base alone, so the procedure can conclude that weather adds nothing.
 
-**Bases.** Two bases are candidates:
+**Bases.** Seven candidate bases use no weather. Let *P*<sub>*d,s,t*</sub> be the most recent observed yield of the same district and season within the previous three years, and *g* the number of years since that observation (one year ahead, *g* = 1 and *P* is last year's yield).
 
 - *Trend*: a least-squares line in year, fitted separately for each district and season on the training years.
-- *Persistence*: the most recent observed yield of the same district and season within the previous three years, plus the district-season trend slope for each year beyond the first. One year ahead this is last year's yield. If no observation exists within three years, the most recent older observation is drifted by the slope; if none exists at all, the trend line is used.
+- *Persistence*: *P*. If no observation exists within three years, the most recent older observation is drifted by the district trend slope; if none exists at all, the trend line is used.
+- *Persistence with drift*: *P* + *g* · δ<sub>*s*</sub>, where δ<sub>*s*</sub> is the mean annual change in yield of season *s* across all districts over the training years. This is the random walk with drift applied to each district, with one drift per season.
+- *Persistence with slope*: *P* plus *g* times the district-season trend slope.
+- *Blends*: α · (*P* + *g* · δ<sub>*s*</sub>) + (1 − α) · trend, for α ∈ {0.25, 0.5, 0.75}.
 
-**Weather term.** *f* is a gradient-boosted tree model (XGBoost; Chen & Guestrin, 2016) fitted to the residuals of the chosen base on the training data. Its inputs are the 11 continuous seasonal variables expressed as anomalies from each district-season's mean over the training years, the flood and drought indices, and season indicators. Using anomalies from a district's own climatology means that *f* can learn that a season was hotter or wetter than usual for that district, but cannot learn which district it is. The hyperparameters were fixed in advance and kept small to limit overfitting: 300 trees, learning rate 0.03, maximum depth 3, minimum child weight 5, row and column subsampling of 0.8 and L2 regularisation of 5.
+**Original specification.** Our first specification used only the trend and persistence bases and fitted *f* to the raw residual of the base. Because persistence one year ahead adds no drift, that residual had a positive mean in every season, and a weather model fitted to it could reduce error by learning that mean. We report this specification in Section 5.3 because it shows how a weather gain can be produced without weather.
 
-### 4.2 Baselines
+### 4.2 Weather term
 
-We compare the model with three predictors that use no weather:
+The weather term is fitted to the residuals of the chosen base on the training rows. Before fitting, we subtract each season's mean training residual, so *f* models only the deviation of a district-season-year from the season's average residual and cannot carry a level offset or a drift. Its inputs are the 11 continuous seasonal variables and the flood index, each expressed as an anomaly from the district-season's mean over the training years. Using anomalies from a district's own climatology means that *f* can learn that a season was hotter or wetter than usual for that district, but cannot learn which district it is.
 
-1. the *district-season average* of the training years;
-2. the *trend only* line described above;
-3. *last year's yield* for the same district and season.
+With a persistence-type base the residual is close to the year-on-year change in yield, which depends on this season's weather relative to last season's. We therefore also fit a *lag* version whose inputs add the change in each variable from the same season of the previous year.
 
-### 4.3 Validation design
+We fit two learners, giving four weather specifications:
+
+- *XGBoost* (Chen & Guestrin, 2016) with hyperparameters fixed in advance and kept small to limit overfitting: 300 trees, learning rate 0.03, maximum depth 3, minimum child weight 5, row and column subsampling of 0.8 and L2 regularisation of 5.
+- *Ridge regression* on standardised inputs, without an intercept, with the penalty chosen by internal cross-validation over 30 values from 0.1 to 10<sup>4</sup>.
+
+### 4.3 Validation design and model selection
 
 The data are split by time. Harvest years 2010–2021 form the training period and 2022–2025 the held-out test period (632 district-season-years; 2025 contains Boro only).
 
-Model choices are made on the training years only, by rolling-origin cross-validation (Roberts et al., 2017). For each validation year *v* from 2016 to 2021, the model is fitted on all years before *v* and evaluated on *v*, so every fold has at least six training years and never sees the future. The cross-validation selects, jointly, the base (trend or persistence) and the weather weight *w*, by the lowest out-of-fold root mean squared error (RMSE). We also tested an error-feedback correction that adds a fraction of the previous year's out-of-fold error to the estimate; it raised cross-validation RMSE (from 0.245 to 0.272 t/ha) and was not used.
+All model choices are made on the training years only, by rolling-origin cross-validation (Roberts et al., 2017). For each validation year *v* from 2016 to 2021, the model is fitted on all years before *v* and evaluated on *v*, so every fold has at least six training years and never sees the future. Selection has two steps. First, the base with the lowest out-of-fold root mean squared error (RMSE) is chosen. Second, for each of the four weather specifications, the weight *w* with the lowest out-of-fold RMSE on that base is chosen. The specification and weight with the lowest out-of-fold RMSE overall form the selected weather model.
 
-In the test period, the model is fitted once on 2010–2021. For each test year, the persistence base may use the observed yields of earlier test years. This is the same one-step-ahead information that the last-year baseline uses, and it matches the intended use: estimating a season shortly after harvest, when the previous season's official figure is known. The weather anomalies in the test period are computed against the training-period climatology.
+In the test period, each model is fitted once on 2010–2021. For each test year, the persistence-type bases may use the observed yields of earlier test years. This is the same one-step-ahead information that the persistence baseline uses, and it matches end-of-season estimation, when the previous season's figure is known. The weather anomalies in the test period are computed against the training-period climatology. We also tested an error-feedback correction that adds a fraction of the previous year's out-of-fold error to the estimate; it raised cross-validation RMSE (from 0.245 to 0.272 t/ha) and was not used.
 
 ### 4.4 Metrics and inference
 
-We report the coefficient of determination (R²), RMSE and mean absolute error (MAE) on the test period, pooled and by season. Because pooled R² is dominated by differences between districts and seasons, we also report an *anomaly R²*: the share of the variance of yields around each district-season's training-period mean that the estimate explains.
+We report R², RMSE, mean absolute error (MAE) and mean error on the test period, pooled and by season. Because pooled R² is dominated by differences between districts and seasons, we also report an *anomaly R²*: the share of the variance of yields around each district-season's training-period mean, after removing its test-period average, that the estimate explains. To give errors a practical scale, we multiply each district-season-year error by the season's rice area in that district and year, and report the resulting production error in tonnes, for each district and summed to the national total for each season. This conversion assumes the area is known, so it describes yield error only.
 
-The key comparison is between the full model and its own base without the weather term, evaluated on the same rows. We measure the weather gain as the mean reduction in squared error and assess its uncertainty with a district-block bootstrap: we resample the 64 districts with replacement 10,000 times, keeping all test rows of each sampled district together, and take the 2.5th and 97.5th percentiles of the mean squared-error reduction. Resampling whole districts respects the correlation of errors within a district across seasons and years. We also report the share of districts whose test MSE falls when weather is added. As a second test we compute a Diebold–Mariano-type statistic on the district-mean loss differences, treating districts as independent units. Because weather anomalies are spatially correlated, both the bootstrap and this test may understate uncertainty. We therefore also report the gain separately for each test year and each season, as a check on its consistency. Finally, for transparency, we report test-period RMSE for every weight on the grid; this is not used for model choice.
+The key comparison is between a base and the same base plus the weather term, on identical rows. We assess it in four ways.
 
-### 4.5 Software and reproducibility
+1. *Selected weight.* The test RMSE at the weight chosen by cross-validation.
+2. *Full weight.* The test RMSE at *w* = 1. This gives the weather term every chance to show a signal, and it is not used for model choice.
+3. *Season-year block bootstrap.* Weather anomalies are strongly correlated across districts within a season and year, so the 64 districts are not independent units. The test period has ten season-year cells (three each for Aus and Aman, four for Boro). We resample whole cells with replacement 10,000 times and take the 2.5th and 97.5th percentiles of the mean reduction in squared error at *w* = 1. With ten cells, this interval is wide, and the test has little power against a signal common to a whole season.
+4. *Within-cell permutation test.* Within each season-year cell we shuffle the rows of the weather input matrix across districts, 1,000 times, and score the fitted model on the shuffled inputs at *w* = 1. The cell-average weather is unchanged, so the test asks whether matching each district to its own weather improves the estimate. The p-value is the share of permutations whose RMSE is at or below the observed RMSE.
 
-The pipeline is written in Python (pandas, NumPy, XGBoost 3.4.1) with pinned package versions. All raw inputs, the extraction code, the model and the analysis script for this paper are in the public repository [CHECK: archive a tagged release on Zenodo and cite its DOI]. A continuous-integration check reruns the pipeline and fails if the published metrics change. Rerunning the pipeline from the committed raw data on a separate machine (Python 3.13 with the pinned packages) reproduced every reported metric exactly, and re-downloading the 13 yearbook PDFs and re-running the extraction reproduced the yield panel byte for byte.
+For the original specification, we compare the fitted weather term with two substitutes added to the same base at the same weights: the season drift δ<sub>*s*</sub> alone, which contains no weather, and the part of the weather term that varies within each season-year cell (the term minus its cell mean). This shows where the original gain came from.
+
+### 4.5 Sensitivity analyses
+
+*Crop calendar.* We refit all four weather specifications with narrower windows: Aus March–July, Aman July–November and Boro December–April. This removes December from Aman, which is mostly after harvest, and reduces the months shared by Aus and Aman.
+
+*Information timeline.* The revised yearbook figure for a season appears a year or more after harvest. We re-score persistence with drift using, for the previous season, the first estimate as published in the earlier edition. We also score persistence with drift using the yield from two seasons earlier, as a proxy for settings where the latest figure is not yet available.
+
+*District groups and shock seasons.* We report test errors for three groups of districts defined in advance: 19 coastal districts, 7 haor (wetland basin) districts in the north-east and the 3 Chittagong Hill Tracts districts. We also report errors for each season-year cell and for the worst-predicted decile of rows, with and without the weather term.
+
+### 4.6 Software and reproducibility
+
+The pipeline is written in Python (pandas, NumPy, scikit-learn, XGBoost 3.4.1) with pinned package versions. All raw inputs, the extraction code, the model and the analysis scripts for this paper are in the public repository [CHECK: archive a tagged release on Zenodo and cite its DOI]. A continuous-integration check reruns the pipeline and fails if the published metrics change. Rerunning the pipeline from the committed raw data on a separate machine (Python 3.13 with the pinned packages) reproduced every reported metric exactly, and re-downloading the 13 yearbook PDFs and re-running the extraction reproduced the yield panel byte for byte. Random seeds for the bootstrap and permutation tests are fixed in the scripts.
 
 ## 5. Results
 
 ### 5.1 Model selection on the training years
 
-Rolling-origin cross-validation on 2016–2021 preferred persistence over the trend line as the base (out-of-fold RMSE 0.234 vs 0.249 t/ha). With the persistence base, the out-of-fold RMSE was almost flat across small weather weights: 0.2339 t/ha for *w* = 0, 0.2337 for *w* = 0.25, then rising to 0.2353, 0.2387 and 0.2439 for *w* = 0.5, 0.75 and 1. The procedure therefore selected *w* = 0.25. The margin over *w* = 0 is small, and on the training years alone the evidence for a weather contribution is weak. The mean out-of-fold R² of the selected configuration was 93.0%, ranging from 88.7% (2020) to 97.7% (2016). The error-feedback correction increased out-of-fold RMSE from 0.245 to 0.272 t/ha and was discarded.
+Rolling-origin cross-validation on 2016–2021 ranked the bases as shown in Table 1. Persistence beat the trend line (out-of-fold RMSE 0.232 vs 0.247 t/ha), adding the season drift improved persistence slightly (0.229), and the blend with α = 0.75 had the lowest error (0.223). It was selected as the base.
+
+On the selected base, cross-validation gave the weather term little or no weight. Both XGBoost specifications chose *w* = 0, and their out-of-fold RMSE rose steadily with the weight, to 0.235 (plain) and 0.231 t/ha (lag) at *w* = 1. Both ridge specifications chose *w* = 0.25, but the gain over *w* = 0 was at most 0.0002 t/ha. The selected weather model was ridge with lag inputs at *w* = 0.25 (out-of-fold RMSE 0.2230, against 0.2232 for the base alone). On the persistence-with-drift base, three of the four specifications chose *w* = 0, and the fourth chose *w* = 0.25 with no change in RMSE at three decimals.
 
 ### 5.2 Held-out performance, 2022–2025
 
-Table 1 compares the selected model with the three no-weather baselines on the 632 held-out district-season-years.
+Table 1 compares the bases on the 632 held-out district-season-years.
 
-**Table 1.** Out-of-sample performance on harvest years 2022–2025 (n = 632; the last-year baseline is scored on the 631 rows with an observation in the previous year).
+**Table 1.** Cross-validation and out-of-sample performance of the no-weather bases. CV: mean out-of-fold RMSE over 2016–2021. Test: harvest years 2022–2025 (n = 632). Mean error is predicted minus observed.
 
-| Predictor | R² (%) | RMSE (t/ha) | MAE (t/ha) |
-| --- | ---: | ---: | ---: |
-| District-season average | 67.58 | 0.489 | 0.414 |
-| Trend only | 87.70 | 0.301 | 0.229 |
-| Last year's yield (persistence) | 92.94 | 0.228 | 0.160 |
-| Persistence + 0.25 × weather (selected model) | 93.16 | 0.225 | 0.156 |
+| Predictor | CV RMSE (t/ha) | Test R² (%) | Test RMSE (t/ha) | Test MAE (t/ha) | Mean error (t/ha) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| District-season average | — | 67.58 | 0.489 | 0.414 | — |
+| Trend | 0.247 | 87.70 | 0.301 | 0.229 | −0.113 |
+| Persistence | 0.232 | 92.94 | 0.228 | 0.160 | −0.088 |
+| Persistence with slope | 0.243 | 93.48 | 0.219 | 0.150 | −0.049 |
+| Persistence with drift | 0.229 | 93.71 | 0.215 | 0.146 | −0.049 |
+| Blend, α = 0.25 | 0.233 | 90.95 | 0.259 | 0.196 | −0.097 |
+| Blend, α = 0.5 | 0.225 | 93.03 | 0.227 | 0.166 | −0.081 |
+| **Blend, α = 0.75 (selected base)** | **0.223** | **93.96** | **0.211** | **0.147** | −0.065 |
+| Selected base + ridge-lag weather (*w* = 0.25) | 0.223 | 93.97 | 0.211 | 0.147 | −0.066 |
 
-The ordering of the baselines answers RQ1. The district-season average, which ignores time, explains two-thirds of the variance, because most of the pooled variance lies between districts and seasons. A per-district linear trend raises R² to 87.7%. Persistence is clearly better than the trend: its RMSE is 24% lower (0.228 vs 0.301 t/ha). Figure 2 shows why. National yields of Aus and Aman rose faster in 2022–2024 than over the training period, and a trend line fitted to 2010–2021 falls behind such a shift, whereas last year's value follows it.
+The ordering answers RQ1. The district-season average, which ignores time, explains two-thirds of the variance, because most of the pooled variance lies between districts and seasons. A per-district linear trend raises R² to 87.7%. Persistence is clearly better than the trend: its RMSE is 24% lower (0.228 vs 0.301 t/ha). Figure 2 shows why. National yields of Aus and Aman rose faster in 2022–2024 than over the training period, and a trend line fitted to 2010–2021 falls behind such a shift, whereas last year's value follows it.
 
 ![Figure 2](figures/fig2_national_yield.png)
 
 **Figure 2.** National area-weighted rice yield by season, 2010–2025, computed from all district records. The shaded band marks the held-out test years.
 
-The selected model has the lowest error on all three metrics. Within seasons, its test R² is 77.2% for Aus, 85.6% for Aman and 59.3% for Boro. Its anomaly R², the share of the variance around each district-season's training mean that it explains, is 40.9%. Pooled R² therefore overstates how much of the year-to-year signal is captured: well over half of the variation of yields around their district-season means remains unexplained.
+Persistence still lags a rising series by one year of growth: it under-predicts test yields by 0.088 t/ha on average. Adding the season drift (0.030 t/ha per year for Aman, 0.060 for Aus and 0.029 for Boro) removes about half of this bias and lowers RMSE by 5.7%, to 0.215 t/ha. The selected blend lowers it a little further, to 0.211 t/ha (R² 94.0%). Its anomaly R² is 47.7%, against 38.9% for persistence. Pooled R² therefore overstates how much of the year-to-year signal is captured: about half of the variation of yields around their district-season means remains unexplained.
 
-The ranking of predictors is the same in every season (Figure 3). Persistence beats the trend line in all three seasons, by the widest margin in Boro (0.263 vs 0.341 t/ha) and Aman (0.197 vs 0.285 t/ha), and the selected model is marginally better than persistence in each. Boro has the largest errors in absolute terms and the lowest within-season R², with a few large misses in both directions (Figure 4c).
+In production terms, the median absolute error of the selected base for one district and season is about 3,900 t (persistence: 4,200 t). Summed over districts, the error in national production of a season averages 2.1% across the ten test season-years (largest 6.5%); for persistence with drift it averages 1.7%, and for persistence 2.8%.
+
+The ranking of predictors is similar in every season (Figure 3). Persistence beats the trend line in all three seasons, by the widest margin in Boro (0.263 vs 0.341 t/ha) and Aman (0.197 vs 0.285 t/ha). Adding drift helps most in Aus (0.206 to 0.176 t/ha), the season with the fastest growth. The blend is best in Aus (0.172) and Boro (0.249), while persistence with drift is best in Aman (0.183 vs 0.190). Boro has the largest errors and the lowest within-season R² (63.4% for the selected base, against 82.7% for Aus and 86.0% for Aman), with a few large misses in both directions (Figure 4c).
 
 ![Figure 3](figures/fig3_skill_by_season.png)
 
-**Figure 3.** Test RMSE (2022–2025) of the four predictors, pooled and by season. Values are printed for the two persistence-based predictors.
+**Figure 3.** Test RMSE (2022–2025) of trend, persistence, persistence with drift, the selected blend (α = 0.75) and the selected weather model, pooled and by season.
 
 ![Figure 4](figures/fig4_observed_vs_predicted.png)
 
-**Figure 4.** Observed against predicted yield for the selected model on the test years, by season: (a) Aus, (b) Aman, (c) Boro. The dashed line is the 1:1 line.
+**Figure 4.** Observed against predicted yield for the selected base (blend, α = 0.75) on the test years, by season: (a) Aus, (b) Aman, (c) Boro. The dashed line is the 1:1 line.
 
-### 5.3 How much weather adds
+### 5.3 Where the original weather gain came from
 
-RQ2 asks whether weather adds skill beyond the best baseline. Because the selected model is the persistence base plus a weighted weather term, the cleanest test compares it with the same base without the weather term, on identical rows (Table 2).
+In the original specification, persistence plus an XGBoost weather term at the cross-validated weight *w* = 0.25 reduced test RMSE from 0.2283 to 0.2246 t/ha (−1.6%). The gain looked consistent: 54 of 64 districts improved, a district-block bootstrap interval for the mean squared-error reduction excluded zero, and the gain appeared in every test year and season, with Aus largest (−4.0%) and Boro smallest (−0.4%).
 
-**Table 2.** Weather gain over the persistence base on the test years.
+The substitutes show that this gain was drift (Figure 5a). Adding the season drift itself, a constant per season that contains no information about any district's weather, scored 0.2244 t/ha at *w* = 0.25, slightly better than the weather term. The within-season-year part of the weather term, the only part that responds to a district's own weather relative to other districts, scored 0.2285 t/ha, slightly worse than persistence. At *w* = 1 the pattern was the same (season drift 0.2153, weather term 0.2184, within-cell part 0.2307 t/ha). The weather model had learned that yields rise each year, at the rate of each season's drift. The season ranking of the old gain, largest in Aus, matches the season ranking of the drift, which is also largest in Aus. The district-block bootstrap treated districts as independent, but the drift is shared by all districts in a season, so the 54-of-64 count and the narrow interval measured one common shift many times.
 
-| Quantity | Value |
+### 5.4 Does weather add skill beyond persistence with drift?
+
+Table 2 reports the four weather specifications, fitted to de-meaned residuals, on the selected base and on persistence with drift.
+
+**Table 2.** Weather terms on two bases, test years 2022–2025 (n = 632). *w*<sub>CV</sub>: weight chosen by cross-validation. Gain: mean reduction in squared error at *w* = 1, ×10<sup>−3</sup> (t/ha)², with a 95% season-year block bootstrap interval (10 cells, 10,000 draws); negative values mean the weather term increases error. *p*: within-cell permutation test at *w* = 1 (1,000 permutations).
+
+| Base | Weather term | *w*<sub>CV</sub> | RMSE, base | RMSE at *w*<sub>CV</sub> | RMSE at *w* = 1 | Gain at *w* = 1 [95% CI] | *p* |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: |
+| Blend, α = 0.75 | XGBoost | 0 | 0.2112 | 0.2112 | 0.2144 | −1.37 [−3.03, 0.04] | 0.59 |
+| | XGBoost, lag | 0 | 0.2112 | 0.2112 | 0.2171 | −2.53 [−5.12, −0.42] | 0.68 |
+| | Ridge | 0.25 | 0.2112 | 0.2116 | 0.2138 | −1.12 [−2.80, 0.64] | 0.21 |
+| | Ridge, lag | 0.25 | 0.2112 | 0.2110 | 0.2112 | −0.02 [−1.77, 1.83] | 0.19 |
+| Persistence with drift | XGBoost | 0 | 0.2154 | 0.2154 | 0.2178 | −1.03 [−2.67, 0.19] | 0.62 |
+| | XGBoost, lag | 0 | 0.2154 | 0.2154 | 0.2212 | −2.52 [−5.84, 0.17] | 0.63 |
+| | Ridge | 0 | 0.2154 | 0.2154 | 0.2180 | −1.15 [−2.72, 0.34] | 0.68 |
+| | Ridge, lag | 0.25 | 0.2154 | 0.2154 | 0.2163 | −0.39 [−1.90, 1.22] | 0.39 |
+
+The answer to RQ2 is no. At the cross-validated weights, the weather term changes test RMSE by at most 0.0004 t/ha in either direction; the selected model (ridge with lag inputs) lowers it from 0.2112 to 0.2110 t/ha, by 0.1%. At the full weight, every one of the eight combinations has a higher test RMSE than its base or, for ridge with lag inputs on the blend, the same RMSE. None of the bootstrap intervals lies above zero, and one lies below it. The permutation tests find no benefit from matching each district to its own weather (p = 0.19–0.68): weather reassigned at random among the districts of the same season-year does as well as the true weather.
+
+Figure 5b shows the effect of the full-weight weather term in each of the ten season-year cells. It lowers RMSE in three cells, all in harvest year 2023 (by 0.006 t/ha in Aman, 0.017 in Aus and 0.006 in Boro), and raises it in the other seven. This is the kind of season-wide signal the permutation test cannot detect and the ten-cell bootstrap cannot separate from chance; one good year among four is not evidence of skill.
+
+![Figure 5](figures/fig5_weather_test.png)
+
+**Figure 5.** Testing the weather term. (a) Test RMSE against the weather weight on the persistence base for the original weather term, the season drift alone (no weather) and the within-season-year part of the weather term. (b) Change in test RMSE in each season-year cell from adding the de-meaned weather term (ridge, lag inputs) at *w* = 1 to the selected base; negative values are improvements.
+
+### 5.5 Sensitivity analyses
+
+**Crop calendar.** With the narrower windows (Aus March–July, Aman July–November, Boro December–April), cross-validation chose *w* = 0.25 for three specifications and 0.75 for ridge with lag inputs. The best test RMSE at the chosen weight was 0.2103 t/ha (XGBoost), against 0.2112 for the base, a 0.4% reduction. None of the permutation tests found a benefit from district-specific weather (p = 0.48–0.70; Table 3).
+
+**Information timeline.** Using the first-estimate figure for the previous season instead of the revised one left persistence with drift unchanged at 0.2154 t/ha; only 5% of the previous-season values differ between the two editions. Using the yield from two seasons earlier raised RMSE to 0.290 t/ha, close to the trend line (0.301). The advantage of persistence over the trend therefore depends on having the latest season's figure.
+
+**Table 3.** Sensitivity of the main results (test years 2022–2025, RMSE in t/ha).
+
+| Check | Result |
 | --- | --- |
-| RMSE, persistence base without weather | 0.2283 t/ha |
-| RMSE, with weather (*w* = 0.25) | 0.2246 t/ha |
-| Change in RMSE | −1.6% |
-| Mean reduction in squared error | 0.00166 (t/ha)² |
-| 95% CI, district-block bootstrap (10,000 draws) | [0.00121, 0.00212] |
-| Districts whose test MSE falls | 54 of 64 (84%) |
-| District-season-years whose squared error falls | 68% |
+| Alternative calendar, XGBoost | *w*<sub>CV</sub> = 0.25; 0.2112 → 0.2103; *p* = 0.54 |
+| Alternative calendar, XGBoost lag | *w*<sub>CV</sub> = 0.25; 0.2112 → 0.2112; *p* = 0.70 |
+| Alternative calendar, ridge | *w*<sub>CV</sub> = 0.25; 0.2112 → 0.2109; *p* = 0.48 |
+| Alternative calendar, ridge lag | *w*<sub>CV</sub> = 0.75; 0.2112 → 0.2114; *p* = 0.66 |
+| Persistence with drift, revised previous figure | 0.2154 |
+| Persistence with drift, first-estimate previous figure | 0.2154 |
+| Persistence with drift, two seasons earlier | 0.2895 |
+| Trend, for reference | 0.3013 |
 
-The gain is small. Adding weather reduces RMSE by 1.6%, or about 0.004 t/ha, against a mean test yield of 3.34 t/ha. It is, however, consistent. The bootstrap interval for the mean squared-error reduction excludes zero, 54 of the 64 districts improve (Figure 5a), and a Diebold–Mariano-type test on district-mean loss differences gives *t* = 7.0. This test treats districts as independent. Weather anomalies are spatially correlated, so the effective number of independent units is smaller than 64 and the test statistic is optimistic; we therefore put more weight on the consistency across years and seasons below.
+**District groups and shock seasons.** Table 4 breaks errors down by district group. Coastal and haor districts have the largest errors, and the hill districts the smallest. Within every group, persistence with drift improves on persistence, and the full-weight weather term changes RMSE by at most 0.002 t/ha: slightly better in the haor districts, slightly worse elsewhere. In the worst-predicted tenth of rows, where shocks such as floods should show, the weather term did not help (0.523 t/ha without, 0.524 with). Persistence under-predicted most in Aman 2023 (mean error 0.196 t/ha) and Aus 2022–2023 (0.158 and 0.170), the season-years in which yields rose fastest; adding drift reduced, but did not remove, these errors.
 
-![Figure 5](figures/fig5_weather_gain.png)
+**Table 4.** Test RMSE (t/ha) by district group. Weather: ridge with lag inputs at *w* = 1 added to the selected base.
 
-**Figure 5.** Weather gain over the persistence base on the test years. (a) Change in each district's test MSE from adding the weather term; blue districts improve, red districts get worse. (b) Change in test RMSE by season, by test year and overall.
-
-**Table 3.** Weather gain by season and by test year (change in RMSE relative to the persistence base; share of rows improved).
-
-| Group | n | RMSE without weather | RMSE with weather | Change | Rows improved |
+| Group | n | Persistence | Persistence with drift | Selected base | Selected base + weather |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Aus | 184 | 0.206 | 0.197 | −4.0% | 75% |
-| Aman | 192 | 0.197 | 0.193 | −1.9% | 74% |
-| Boro | 256 | 0.263 | 0.262 | −0.4% | 57% |
-| 2022 | 189 | 0.219 | 0.215 | −1.7% | 65% |
-| 2023 | 189 | 0.243 | 0.236 | −2.7% | 83% |
-| 2024 | 190 | 0.143 | 0.141 | −1.4% | 60% |
-| 2025 (Boro only) | 64 | 0.371 | 0.370 | −0.2% | 52% |
-
-The gain appears in every test year and every season (Table 3, Figure 5b), so it does not come from a single unusual season. Its size, though, differs sharply by season. Weather lowers Aus error by 4.0% and Aman error by 1.9%, but Boro error by only 0.4%; the small 2025 gain reflects the fact that 2025 contains only Boro.
-
-### 5.4 Sensitivity to the weather weight
-
-The weight was chosen on the training years, where the choice was close (Section 5.1). Scoring the other grid values on the test years, for transparency only, shows that the selection was conservative. Test RMSE falls steadily as the weight rises: 0.2283 (*w* = 0), 0.2246 (0.25), 0.2217 (0.5), 0.2196 (0.75) and 0.2184 t/ha (1.0). A full weather term would have reduced test RMSE by 4.3% rather than 1.6%. Because this comparison uses the test years, it cannot be used to choose the weight. It does, however, indicate that the 1.6% headline understates rather than overstates the weather signal in 2022–2025, and that cross-validation over 2016–2021 found less weather signal than the test years contained.
+| Coastal (19 districts) | 180 | 0.256 | 0.245 | 0.238 | 0.238 |
+| Haor (7) | 68 | 0.264 | 0.251 | 0.253 | 0.251 |
+| Hill (3) | 30 | 0.171 | 0.162 | 0.152 | 0.153 |
+| Other (35) | 354 | 0.210 | 0.195 | 0.191 | 0.191 |
+| Worst-predicted decile | 64 | — | — | 0.523 | 0.524 |
 
 ## 6. Discussion
 
-### 6.1 Persistence carries most of the skill
+### 6.1 Persistence with drift is the benchmark
 
-The first finding is that last season's official figure is a strong estimator of district rice yields in Bangladesh: it reaches a test R² of 92.9%, and no model in this study improves on it by much. Persistence beat a district trend line in cross-validation and on the test years, by a wide margin on the latter. This agrees with forecasting practice, where the naive forecast is the reference any method must beat (Hyndman & Koehler, 2006), and with crop-yield benchmarks in which simple baselines are hard to outperform when data are short (Meroni et al., 2021; Fofanah, 2026). It also shows why pooled accuracy needs a baseline before it is reported. A model scoring R² 93% could be presented as highly accurate; here, the same figure is almost entirely what last year's yield already provides. High R² values reported for Bangladeshi rice with random splits (e.g., Islam et al., 2024) cannot be read as weather skill without a comparison of this kind.
+The first finding is that last season's official figure, adjusted for the season's average annual increase, is a strong estimator of district rice yields in Bangladesh. Persistence alone reaches a test R² of 92.9%, persistence with drift 93.7%, and a blend with the trend line 94.0%. Persistence beat a district trend line in cross-validation and on the test years, by a wide margin on the latter. This agrees with forecasting practice, where the naive forecast and its drift version are the references any method must beat (Hyndman & Koehler, 2006), and with crop-yield benchmarks in which simple baselines are hard to outperform when data are short (Meroni et al., 2021; Fofanah, 2026). It also shows why pooled accuracy needs a baseline before it is reported. A model scoring R² 94% could be presented as highly accurate; here, the same figure is what last year's yield and the average growth rate already provide. High R² values reported for Bangladeshi rice with random splits (e.g., Islam et al., 2024) cannot be read as weather skill without a comparison of this kind.
 
-Persistence outperforms the trend because yields in this panel do not rise smoothly. They move in steps (Figure 2), such as the Aus jump around 2017 and the faster rise of Aus and Aman in 2022–2024. A straight line fitted to earlier years lags each step, while persistence adopts the new level after one season. Whether these steps reflect varietal change, input prices or changes in BBS estimation methods cannot be determined from the data (Section 6.3), but their existence makes persistence the more demanding baseline for Bangladesh, and studies that compare only with a trend line risk overstating the value of weather.
+Persistence outperforms the trend because yields in this panel do not rise smoothly. They move in steps (Figure 2), such as the Aus jump around 2017 and the faster rise of Aus and Aman in 2022–2024. A straight line fitted to earlier years lags each step, while persistence adopts the new level after one season. The drift then corrects the one-year lag that persistence has on a rising series. Whether the steps reflect varietal change, input prices or changes in BBS estimation methods cannot be determined from these data (Section 6.3), but their existence makes persistence with drift the more demanding baseline, and studies that compare only with a trend line risk crediting weather with skill that comes from tracking the level.
 
-### 6.2 Weather adds a small, consistent and season-dependent gain
+The two-season-lag check sets a boundary on this result. When the latest figure is not available, persistence loses most of its advantage over the trend. The benchmark is strong for end-of-season estimation from a timely official series, not for settings where statistics arrive late.
 
-The second finding is that seasonal weather from a gridded reanalysis does add skill beyond persistence, but little: 1.6% of RMSE at the selected weight. The gain is consistent across districts, test years and seasons, and the bootstrap interval excludes zero, so it is unlikely to be noise. This mirrors the global picture of modest anomaly skill in data-driven yield models (Kallenberg et al., 2026) and the estimate that climate explains only part of yield variability (Ray et al., 2015).
+### 6.2 Gridded monthly weather adds no detectable skill
 
-The ranking of seasons is consistent with how rice is grown in Bangladesh. Boro is grown in the dry season under irrigation: the BBS irrigation statistics put the irrigated Boro area in 2020-21 at about 4.7 million ha, nearly the whole Boro area, compared with about a fifth of the Aman area (Bangladesh Bureau of Statistics, 2024). Seasonal rainfall and soil moisture therefore matter less for Boro, and its yield is shaped more by irrigation, inputs and short heat or cold spells that monthly data do not resolve. Aus is grown from the pre-monsoon into the early monsoon and has no irrigation entry of its own in those statistics. It shows the largest gain, which suggests that its yield depends most directly on the seasonal rainfall, humidity and radiation the model sees; Aman, mostly rain-fed but with some irrigation, lies between the two. This interpretation is consistent with the irrigation figures but is not tested directly here. Because the season effects are this different, a pooled gain hides most of the useful information: the case for adding weather to an operational estimate is strongest for Aus and weakest for Boro.
+The second finding is that seasonal weather from NASA POWER, at district centroids and monthly resolution, adds no detectable skill once the base includes drift. Cross-validation gave it zero or minimal weight, a full-weight term made test errors slightly worse in almost every specification, and reassigning weather among districts within a season-year made no difference. This holds for a tree ensemble and a penalised linear model, with and without year-on-year changes in the weather inputs, under two crop calendars and in coastal, haor and hill districts.
 
-The weight-sensitivity analysis adds a caution in the other direction. Cross-validation on 2016–2021 chose a light weather weight, but larger weights would have done better in 2022–2025. One possible reason is that the weather–yield relationship was stronger in the test years than in the validation years; another is that six validation years are too few to estimate the optimal weight precisely. Either way, the reported 1.6% should be read as a conservative estimate of what the weather data can contribute, not as an upper bound.
+The result is consistent with the modest anomaly skill of data-driven yield models reported internationally (Kallenberg et al., 2026), and it does not contradict the in-sample climate–yield associations reported for Bangladesh (Al Mamun et al., 2023; Rahman et al., 2017; Sarker et al., 2012). Those studies explain variation around a trend over long national or regional series; our test asks whether this season's weather improves an estimate that already knows last season's yield and the average growth rate. Several reasons, which we cannot separate, could explain why it does not here.
 
-### 6.3 Limitations
+- *The information that matters is not in the inputs.* The most damaging events for rice in Bangladesh are floods, flash floods in the haor basin driven by rainfall upstream of the district (Ahmed et al., 2017), cyclone surges and salinity in the coastal south (Clarke et al., 2015), and short heat or cold spells at sensitive growth stages. A 0.5° reanalysis sampled at one point and averaged over months resolves none of these well. Flood effects on output are documented at district level (Banerjee, 2010), and remote sensing can observe inundation directly (Ahmed et al., 2017; Faisal et al., 2019).
+- *The target is noisy.* BBS district yields rest on about 50 crop-cut plots of 20 m² per district and season (Bangladesh Bureau of Statistics, 2024), and BBS and DAE estimates differ because their protocols differ (Kabir et al., 2016). Part of the year-to-year variation in the official figures is therefore sampling error, which no weather model can explain.
+- *Irrigation decouples Boro from seasonal weather.* Nearly all of the Boro area is irrigated, against about a fifth of the Aman area (Bangladesh Bureau of Statistics, 2024).
+- *Ten season-years are few.* Weather anomalies are largely shared by the districts of a season and year. A signal common to a whole season, such as the improvement in all three seasons of 2023, is tested by only ten cells, and with this few a real but small signal cannot be told apart from chance.
 
-Several limitations qualify these results.
+The season ordering of our original, drift-driven gain (Aus largest, Boro smallest) differed from that of Rahman et al. (2017), who find Aman yields the most weather-sensitive. Once drift is removed, no season shows a detectable weather gain, so our results do not support a season ordering of weather sensitivity in either direction.
 
-*Weather data.* NASA POWER is a coarse (about 0.5°) reanalysis product, sampled here at district centroids and aggregated to months. It smooths local rainfall, cannot represent flash floods, cyclone landfalls or short heat and cold spells, and samples a single point for districts that may span several climatic zones. These are the shocks most likely to damage rice in Bangladesh, so the weather gain measured here is a lower bound for what better weather information could add. Station data, higher-resolution products such as CHIRPS or ERA5-Land, or flood maps could be tested in the same framework.
+### 6.3 A lesson for evaluating weather models
 
-*Model specification.* With a persistence base, the weather term models the year-on-year change in yield, yet its inputs describe only the current season's weather anomaly. The previous season's anomaly, which is embedded in last year's yield, is not included. Adding it, or using the change in anomalies, is a natural extension that may increase the weather gain. The weather weight was chosen from a coarse grid with few validation years.
+The original specification is a cautionary example. A weather model fitted to the residuals of a no-drift persistence base produced a gain that was small, consistent across 84% of districts, present in every test year and season, statistically significant under a district bootstrap, and plausible by season. None of it was weather. Two choices produced it: a base that left a predictable mean in the residual, and an inference unit (the district) far more numerous than the independent units of the weather signal (the season-year). Both are easy to make and hard to see from the outside. Weather-based yield models should therefore be compared with a base that already includes drift, should model de-meaned residuals, should be tested with permutation or season-year resampling rather than district resampling, and should report the result with the full weather term as well as at the selected weight.
 
-*Yield data.* BBS district yields are estimated from crop-cutting surveys: about 50 crop-cut plots of 20 m² per district and season under a stratified two-stage design, combined as area-weighted upazila means (Bangladesh Bureau of Statistics, 2024). With so few plots per district, part of the year-to-year variation in the official figures is sampling error, which no weather model can explain; this also bounds the achievable anomaly R². Changes in estimation procedure between editions cannot be ruled out, and part of the 2022–2024 rise may be methodological rather than agronomic. We use the revised figure where two editions report a crop year; crop year 2019-20 has only a first estimate because the 2021 edition could not be obtained. Yields are computed as production divided by area, which matches the published yields to within 0.001 t/ha for all modelled rows except where the published yield appears to contain a transcription error. District-seasons with under 500 ha were excluded.
+### 6.4 Limitations
 
-*Evaluation.* The test period covers four harvest years, one of which contains only Boro, so year-to-year variation in the gain is estimated from very few independent seasons. Districts are not independent, because neighbouring districts share weather, so the bootstrap and the Diebold–Mariano-type test likely understate uncertainty.
+*Weather data.* NASA POWER is a coarse reanalysis product, sampled here at district centroids rather than over rice cropland, and aggregated to months. It cannot represent flash floods, cyclone landfalls or short heat and cold spells, and samples a single point for districts that may span several climatic zones or fall partly on water. Our result therefore concerns this kind of weather information. Daily extremes, sub-seasonal windows, area-weighted weather using rice maps (Gumma et al., 2014; Singha et al., 2019), higher-resolution products such as CHIRPS or ERA5-Land, and flood maps could each be tested in the same framework.
 
-*Use case.* One-step-ahead persistence assumes that last season's official estimate is available. This holds for estimating a season shortly after harvest but not for pre-season or in-season forecasting, where persistence would be weaker and weather possibly more valuable. The weather inputs here also cover the full season, so the results describe end-of-season estimation, not forecasting.
+*Model specification.* We tested two learners with fixed or internally tuned settings and a coarse weight grid. We did not search XGBoost hyperparameters or repeat the fits over random seeds, and a more flexible model might find a signal that these miss. The cross-validated weights and the permutation tests give no indication that one exists.
+
+*Yield data.* With about 50 crop-cut plots per district and season, part of the variation in the official figures is sampling error, which bounds the achievable anomaly R². We have not quantified this noise against the size of a plausible weather effect. The steps in the yield series could be partly methodological. We did not examine the per-type yearbook rows or the methodology sections of each edition for changes in plot size, number of crop cuts or aggregation, and a change in estimation procedure between editions cannot be ruled out. We use the revised figure where two editions report a crop year; crop year 2019-20 has only a first estimate. District-seasons with under 500 ha were excluded.
+
+*Evaluation.* The test period covers four harvest years, one of which contains only Boro, giving ten season-year cells. Inference about weather signals common to a whole season is therefore weak in both directions: we cannot rule out a small season-wide weather effect, and we cannot confirm one.
+
+*Use case.* One-step-ahead persistence assumes that last season's official estimate is available. The first-estimate check shows that the yearbook's preliminary figure serves as well as the revised one, but even that appears months after harvest [CHECK: confirm the publication lag of the BBS preliminary crop estimates]. The weather inputs also cover the full season. The results therefore describe end-of-season estimation, not pre-season or in-season forecasting, where persistence would be weaker and weather possibly more valuable.
 
 ## 7. Conclusion
 
-We built a verified district-by-season rice yield panel for Bangladesh for 2010–2025 directly from 13 editions of the BBS yearbook, and used it to ask how much gridded weather adds to simple baselines out of sample. Last season's official yield explains 92.9% of the variance of 2022–2025 district yields and beats a district trend line by a wide margin. Adding seasonal weather anomalies from NASA POWER lowers the error by a further 1.6%. The gain is small but consistent across districts, years and seasons, is largest for monsoon-season Aus and smallest for irrigated Boro, and is likely conservative.
+We built a verified district-by-season rice yield panel for Bangladesh for 2010–2025 directly from 13 editions of the BBS yearbook, and used it to ask how much gridded weather adds to simple baselines out of sample. Last season's official yield explains 92.9% of the variance of 2022–2025 district yields and beats a district trend line by a wide margin. Adding each season's mean annual increase, and blending with the trend line, lowers the error further, to an RMSE of 0.211 t/ha (R² 94.0%). Seasonal weather anomalies from NASA POWER add no detectable skill to this base under any of the specifications, calendars and district groups we tested. An earlier 1.6% weather gain came from the weather model learning the drift, and looked significant only because districts were treated as independent.
 
-For practice, this means that a weather-based district yield estimate for Bangladesh should be judged against persistence, not against a trend line or a pooled R², and that the value of weather information lies mainly in the monsoon seasons. For research, it points to two next steps: richer weather information that resolves floods and short extremes, and evaluation at forecast lead times where last season's figure is not yet the dominant signal. The data, extraction code and analysis are released so that both can be tested against the same baselines.
+For practice, this means that a weather-based district yield estimate for Bangladesh should be judged against persistence with drift, not against a trend line or a pooled R². For research, it points to weather information that resolves floods and short extremes, to remote sensing of the crop itself, and to evaluation at lead times where last season's figure is not yet available. The data, extraction code and analysis are released so that each can be tested against the same baselines.
 
 ---
 
@@ -257,7 +324,7 @@ For practice, this means that a weather-based district yield estimate for Bangla
 
 **Data availability.** District rice yields were extracted from the *Yearbook of Agricultural Statistics of Bangladesh*, editions 2012–2025 (Bangladesh Bureau of Statistics), available at https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf; the PDF URLs and SHA-256 checksums are listed in the repository. Weather data are from the NASA POWER project (https://power.larc.nasa.gov/). The cross-check panel is available from Mendeley Data (https://doi.org/10.17632/h94z4ftts2.1, CC BY 4.0). The extracted panel is included in the code repository. [CHECK: Zenodo DOI for the tagged release.]
 
-**Code availability.** All code for data extraction, modelling and the analyses in this paper is available at https://github.com/tahmidxp96/CropPred (analysis script `paper/scripts/paper_analysis.py`). [CHECK: archive a tagged release on Zenodo.]
+**Code availability.** All code for data extraction, modelling and the analyses in this paper is available at https://github.com/tahmidxp96/CropPred (analysis scripts `paper/scripts/revision_analysis.py`, `paper/scripts/paper_analysis.py` and `paper/scripts/make_figures.py`). [CHECK: archive a tagged release on Zenodo.]
 
 **Ethics.** This study uses published aggregate statistics and public reanalysis data. It involves no human participants.
 
@@ -275,15 +342,23 @@ For practice, this means that a weather-based district yield estimate for Bangla
 
 *Verification markers (Stage 2.5 integrity check, 2026-12-11) are kept until the final citation check and are removed before submission.*
 
+Ahmed, M. R., Rahaman, K. R., Kok, A., & Hassan, Q. K. (2017). Remote sensing-based quantification of the impact of flash flooding on the rice production: A case study over northeastern Bangladesh. *Sensors, 17*(10), 2347. https://doi.org/10.3390/s17102347 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 Al Mamun, M. A., Islam Nihad, S. A., Sarkar, M. A. R., Sarker, M. R., Skalicka, J., & Skalicky, M. (2023). Spatio-temporal variability of climatic variables and its impacts on rice yield in Bangladesh. *Frontiers in Sustainable Food Systems, 7*, 1290055. https://doi.org/10.3389/fsufs.2023.1290055 **[V]**
-Bangladesh Bureau of Statistics. (2024). *Yearbook of agricultural statistics 2024*. Statistics and Informatics Division, Ministry of Planning. https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf **[V: methodology section 1.2.8, land utilisation table and Table 7.8.1 checked in the PDF]**
+Banerjee, L. (2010). Effects of flood on agricultural productivity in Bangladesh. *Oxford Development Studies, 38*(3), 339–356. https://doi.org/10.1080/13600818.2010.505681 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 Bangladesh Bureau of Statistics. (2012–2025). *Yearbook of agricultural statistics of Bangladesh* (editions 2012–2025). Statistics and Informatics Division, Ministry of Planning. https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf **[V]**
+Bangladesh Bureau of Statistics. (2024). *Yearbook of agricultural statistics 2024*. Statistics and Informatics Division, Ministry of Planning. https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf **[V: methodology section 1.2.8, land utilisation table and Table 7.8.1 checked in the PDF]**
+Basak, J. K., Ali, M. A., Islam, M. N., & Rashid, M. A. (2010). Assessment of the effect of climate change on boro rice production in Bangladesh using DSSAT model. *Journal of Civil Engineering (IEB), 38*(2), 95–108. https://www.jce-ieb.org/doc_file/3802001.pdf **[V: checked by web search 2026-12-11, Stage 3 domain review]**
+Basak, J. K., Titumir, R. A. M., Biswas, J. K., & Mohinuzzaman, M. (2013). Impacts of temperature and carbon dioxide on rice yield in Bangladesh. *Bangladesh Rice Journal, 17*(1–2), 15–25. https://doi.org/10.3329/brj.v17i1-2.20897 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining* (pp. 785–794). https://doi.org/10.1145/2939672.2939785 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
+Clarke, D., Williams, S., Jahiruddin, M., Parks, K., & Salehin, M. (2015). Projections of on-farm salinity in coastal Bangladesh. *Environmental Science: Processes & Impacts, 17*(6). https://doi.org/10.1039/C4EM00682H **[V: checked by web search 2026-12-11, Stage 3 domain review]** [CHECK: page range]
+Faisal, B. M. R., Rahman, H., Sharifee, N. H., Sultana, N., Islam, M. I., & Ahammad, T. (2019). Remotely sensed boro rice production forecasting using MODIS-NDVI: A Bangladesh perspective. *AgriEngineering, 1*(3), 356–375. https://doi.org/10.3390/agriengineering1030027 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 Fofanah, I. D. (2026). *Can machine learning forecast rice yields in data-constrained settings? Satellite climate data, national crop statistics, and lessons from Sierra Leone* (arXiv:2606.13959). arXiv. **[V]**
 Gelaro, R., et al. (2017). The Modern-Era Retrospective Analysis for Research and Applications, Version 2 (MERRA-2). *Journal of Climate, 30*(14), 5419–5454. https://doi.org/10.1175/JCLI-D-16-0758.1 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
+Gumma, M. K., Thenkabail, P. S., Maunahan, A., Islam, S., & Nelson, A. (2014). Mapping seasonal rice cropland extent and area in the high cropping intensity environment of Bangladesh using MODIS 500 m data for the year 2010. *ISPRS Journal of Photogrammetry and Remote Sensing, 91*, 98–113. https://doi.org/10.1016/j.isprsjprs.2014.02.007 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 Hyndman, R. J., & Koehler, A. B. (2006). Another look at measures of forecast accuracy. *International Journal of Forecasting, 22*(4), 679–688. https://doi.org/10.1016/j.ijforecast.2006.03.001 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Islam, M. M. (2026). *Replication materials for "Growing-season climate anomalies and regional rice productivity in Bangladesh"* (Version 1) [Data set]. Mendeley Data. https://doi.org/10.17632/h94z4ftts2.1 **[V]**
 Islam, T., Mazumder, T., Roni, M. N. S., & Nur, M. S. (2024). A comparative study of machine learning models for predicting Aman rice yields in Bangladesh. *Heliyon, 10*(23), e40764. https://doi.org/10.1016/j.heliyon.2024.e40764 **[V]**
+Kabir, M. S., Paul, D. N. R., Hossain, M. I., & Rahman, N. M. F. (2016). Estimating area and production of rice under different crop-cut methods in Bangladesh. *Bangladesh Rice Journal, 20*(1), 11–16. https://doi.org/10.3329/brj.v20i1.30624 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 Kallenberg, M., Janz, P., Jörges, C., Saxena, V., Poudel, P., Rafi, M. M., & Athanasiadis, I. N. (2026). Benchmarking the state of AI for crop yield forecasting: A global assessment across modeling paradigms. arXiv:2611.19330 (to appear, KDD '27). **[V]**
 Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data, 6*(4), Article 15. https://doi.org/10.1145/2382577.2382579 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Leng, G., & Hall, J. W. (2020). Predicting spatial and temporal variability in crop yields: An inter-comparison of machine learning, regression and process-based models. *Environmental Research Letters, 15*(4), 044027. https://doi.org/10.1088/1748-9326/ab7b24 **[V]**
@@ -292,10 +367,12 @@ Lobell, D. B., Schlenker, W., & Costa-Roberts, J. (2011). Climate trends and glo
 Meroni, M., Waldner, F., Seguini, L., Kerdiles, H., & Rembold, F. (2021). Yield forecasting with machine learning and small data: What gains for grains? *Agricultural and Forest Meteorology, 308–309*, 108555. https://doi.org/10.1016/j.agrformet.2021.108555 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Mikovitz, J. C., Stackhouse, P., Jr., Patadia, F., Macpherson, B., & Khadka, N. (2023). *A global agroclimatology solar insolation and meteorological parameter data base: Meteorological evaluation and application updates to NASA POWER* [Poster]. ASA-CSSA-SSSA International Annual Meeting, St. Louis, MO. NTRS 20230015396. **[V]**
 Paudel, D., Boogaard, H., de Wit, A., Janssen, S., Osinga, S., Pylianidis, C., & Athanasiadis, I. N. (2021). Machine learning for large-scale crop yield forecasting. *Agricultural Systems, 187*, 103016. https://doi.org/10.1016/j.agsy.2020.103016 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
+Rahman, M. A., Kang, S., Nagabhatla, N., [CHECK: remaining authors] (2017). Impacts of temperature and rainfall variation on rice productivity in major ecosystems of Bangladesh. *Agriculture & Food Security, 6*, 10. https://doi.org/10.1186/s40066-017-0089-5 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 Ray, D. K., Gerber, J. S., MacDonald, G. K., & West, P. C. (2015). Climate variation explains a third of global crop yield variability. *Nature Communications, 6*, 5989. https://doi.org/10.1038/ncomms6989 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Roberts, D. R., Bahn, V., Ciuti, S., Boyce, M. S., Elith, J., Guillera-Arroita, G., … Dormann, C. F. (2017). Cross-validation strategies for data with temporal, spatial, hierarchical, or phylogenetic structure. *Ecography, 40*(8), 913–929. https://doi.org/10.1111/ecog.02881 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Sarker, M. A. R., Alam, K., & Gow, J. (2012). Exploring the relationship between climate change and rice yield in Bangladesh: An analysis of time series data. *Agricultural Systems, 112*, 11–16. https://doi.org/10.1016/j.agsy.2012.06.004 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Schlenker, W., & Roberts, M. J. (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *Proceedings of the National Academy of Sciences, 106*(37), 15594–15598. https://doi.org/10.1073/pnas.0906865106 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Shahrier, R., Hasan, M. N., Ankita, S. Y., Tasnim, I., & Rahman, K. T. (2025). Impact of climate change on Boro rice production in Bangladesh: Evidence from time series modeling. *PLOS ONE, 20*(7), e0328699. https://doi.org/10.1371/journal.pone.0328699 **[V]**
+Singha, M., Dong, J., Zhang, G., & Xiao, X. (2019). High resolution paddy rice maps in cloud-prone Bangladesh and Northeast India using Sentinel-1 data. *Scientific Data, 6*, 26. https://doi.org/10.1038/s41597-019-0036-3 **[V: checked by web search 2026-12-11, Stage 3 domain review]**
 van Klompenburg, T., Kassahun, A., & Catal, C. (2020). Crop yield prediction using machine learning: A systematic literature review. *Computers and Electronics in Agriculture, 177*, 105709. https://doi.org/10.1016/j.compag.2020.105709 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
 Van Wart, J., Grassini, P., Yang, H., Claessens, L., Jarvis, A., & Cassman, K. G. (2015). Creating long-term weather data from thin air for crop simulation modeling. *Agricultural and Forest Meteorology, 209–210*, 49–58. https://doi.org/10.1016/j.agrformet.2015.02.020 **[V: existence, title and venue confirmed by search 2026-12-11; volume/pages from Stage 1]**
