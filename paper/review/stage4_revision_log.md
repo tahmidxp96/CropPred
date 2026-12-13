@@ -37,3 +37,15 @@ The paper's main claim is reversed. v0.3 said weather adds a small, consistent 1
 
 - `[CHECK]` items: Islam (2026) design, Zenodo DOI, BBS preliminary-estimate lag, Rahman et al. (2017) author list, Clarke et al. (2015) page range.
 - The CropPred README, MODEL_CARD, website and `docs/REAL_DATA_RESULTS.md` still describe the 1.6% weather gain. They are outside the paper and were not changed.
+
+## v0.5 (2026-12-13): shock-indicator test
+
+Added at Tahmid's request: does local-shock information explain what persistence with drift leaves unexplained?
+
+| Change | Where |
+| --- | --- |
+| Methods paragraph on four pre-specified indicator sets (haor flash flood, inundation, cyclone, NDVI) from NASA POWER daily, NOAA CDR NDVI and geoBoundaries, tested with the v0.4 design; secondary test on harvested area and production | §4.5 |
+| New results subsection and Table 5: no set adds skill; floods show up as lost harvested area, not lower yield; residual structure (7% common, about 46% of change variance transitory) | §5.6 |
+| One sentence each in the abstract, §6.2, §6.4 and §7; data and code availability; three new references (Runfola et al., 2020; Vermote, 2019, 2022), marked `[CHECK]` | — |
+
+Source: `scripts/shocks/` (run inside CropPred as `paper/shocks/`), outputs in `results/shocks/`. R-13 (sampling noise) is now partly quantified via the autocorrelation of yield changes.
