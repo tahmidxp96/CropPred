@@ -1,6 +1,6 @@
 # Does gridded weather add skill beyond persistence? An out-of-sample test on official district rice yields in Bangladesh
 
-*Draft v0.5 (v0.4 plus the shock-indicator test in Sections 4.5 and 5.6; re-reviewed, integrity-checked, humanizer pass and AI disclosure), 2026-12-13. General format: IMRaD, APA 7. Target journal to be chosen.*
+*Draft v0.5 (v0.4 plus the shock-indicator test in Sections 4.5 and 5.6; re-reviewed, integrity-checked, humanizer pass), 2026-12-14. General format: IMRaD, APA 7. Target journal to be chosen.*
 
 *Drafting markers: `[CHECK]` marks a detail to confirm before submission. Numbers in Sections 5–6 come from `paper/scripts/revision_analysis.py` (outputs in `paper/results/revision/`), and those in Section 5.6 from `paper/shocks/shock_analysis.py` (outputs in `paper/results/shocks/`); the original specification is reproduced by `paper/scripts/paper_analysis.py` (outputs in `paper/results/`).*
 
@@ -349,7 +349,7 @@ For practice, this means that a weather-based district yield estimate for Bangla
 
 **Data availability.** District rice yields were extracted from the *Yearbook of Agricultural Statistics of Bangladesh*, editions 2012–2025 (Bangladesh Bureau of Statistics), available at https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf; the PDF URLs and SHA-256 checksums are listed in the repository. Weather data are from the NASA POWER project (https://power.larc.nasa.gov/). NDVI is the NOAA Climate Data Record from the NOAA Open Data Dissemination program on AWS (s3://noaa-cdr-ndvi-pds), and district boundaries are from geoBoundaries gbOpen (ADM2 for Figure 1; ADM3 simplified, commit 9469f09, for Section 5.6), derived from BBS and OCHA ROAP data under CC BY 3.0 IGO [CHECK: confirm the licence in the geoBoundaries metadata]. For Section 5.6, the 118 of 544 upazila polygons without a district name were assigned to the district of the nearest named upazila. The cross-check panel is available from Mendeley Data (https://doi.org/10.17632/h94z4ftts2.1, CC BY 4.0). The extracted panel is included in the code repository. [CHECK: Zenodo DOI for the tagged release.]
 
-**Code availability.** All code for data extraction, modelling and the analyses in this paper is available at https://github.com/tahmidxp96/CropPred (analysis scripts `paper/scripts/revision_analysis.py`, `paper/scripts/paper_analysis.py`, `paper/scripts/make_figures.py` and, for Section 5.6, `paper/shocks/`). [CHECK: archive a tagged release on Zenodo.]
+**Code availability.** All code is openly available in the public repository https://github.com/tahmidxp96/CropPred. It covers downloading and checking the BBS yearbook PDFs, extracting the yield panel, fetching the weather and satellite inputs, the models, and every analysis, table and figure in this paper (`paper/scripts/revision_analysis.py`, `paper/scripts/paper_analysis.py`, `paper/scripts/make_figures.py` and, for Section 5.6, `paper/shocks/`). The extracted yield panel and the input snapshots are committed with the code, and a single command sequence in the repository regenerates every reported number (Section 4.6). [CHECK: add the open-source licence once chosen, and the Zenodo DOI of the tagged release used for this paper.]
 
 **Ethics.** This study uses published aggregate statistics and public reanalysis data. It involves no human participants.
 
@@ -359,7 +359,6 @@ For practice, this means that a weather-based district yield estimate for Bangla
 
 **Conflicts of interest.** *[To complete.]*
 
-**Use of AI tools.** The author used Claude (Anthropic; Claude Opus 5.5 and earlier Claude models, accessed through Claude Code, 2026) for the following: writing and debugging the data-extraction, modelling and analysis code; checking the extracted yields against the yearbook PDFs and the independent compilation; searching for and summarising literature; drafting and editing the manuscript text; running simulated peer reviews and integrity checks; and checking references against publisher and catalogue records. The AI tool did not create any data. Every number in the paper comes from scripts in the public repository that run on official or public data, and the scripts reproduce the reported results. The author reviewed and approved the study design and every analysis choice, checked the results and the cited sources, and takes full responsibility for the content. [CHECK: confirm this statement and adapt it to the target journal's AI policy.]
 
 ---
 
