@@ -15,12 +15,12 @@
         "factor": "Last year's area (no factors)",
         "block": "persistence",
         "cv": {
-          "log_rmse": 0.2051,
+          "log_rmse": 0.2054,
           "area_wape_pct": 5.87
         },
         "test": {
-          "log_rmse": 0.1564,
-          "area_wape_pct": 2.78
+          "log_rmse": 0.1598,
+          "area_wape_pct": 2.79
         },
         "kept": true
       },
@@ -28,12 +28,12 @@
         "factor": "Last year's area + season average change",
         "block": "drift",
         "cv": {
-          "log_rmse": 0.208,
-          "area_wape_pct": 5.98
+          "log_rmse": 0.2092,
+          "area_wape_pct": 5.99
         },
         "test": {
-          "log_rmse": 0.1576,
-          "area_wape_pct": 2.85
+          "log_rmse": 0.1603,
+          "area_wape_pct": 2.83
         },
         "kept": false
       },
@@ -41,12 +41,12 @@
         "factor": "Last year's change and distance from the 3-year average",
         "block": "lags",
         "cv": {
-          "log_rmse": 0.2105,
+          "log_rmse": 0.2132,
           "area_wape_pct": 6.26
         },
         "test": {
-          "log_rmse": 0.1576,
-          "area_wape_pct": 3.11
+          "log_rmse": 0.1609,
+          "area_wape_pct": 3.09
         },
         "kept": false
       },
@@ -54,12 +54,12 @@
         "factor": "Last harvest's paddy price change and competing-crop price change",
         "block": "prices",
         "cv": {
-          "log_rmse": 0.2042,
-          "area_wape_pct": 6.07
+          "log_rmse": 0.2048,
+          "area_wape_pct": 6.06
         },
         "test": {
-          "log_rmse": 0.1637,
-          "area_wape_pct": 3.3
+          "log_rmse": 0.1662,
+          "area_wape_pct": 3.27
         },
         "kept": false
       },
@@ -67,12 +67,12 @@
         "factor": "2020 (COVID) planting season",
         "block": "covid",
         "cv": {
-          "log_rmse": 0.2068,
+          "log_rmse": 0.2081,
           "area_wape_pct": 5.94
         },
         "test": {
-          "log_rmse": 0.1555,
-          "area_wape_pct": 2.82
+          "log_rmse": 0.1583,
+          "area_wape_pct": 2.81
         },
         "kept": false
       },
@@ -80,12 +80,12 @@
         "factor": "Last year's HYV/hybrid share and its change",
         "block": "variety",
         "cv": {
-          "log_rmse": 0.2102,
+          "log_rmse": 0.212,
           "area_wape_pct": 6.21
         },
         "test": {
-          "log_rmse": 0.1613,
-          "area_wape_pct": 3.58
+          "log_rmse": 0.1642,
+          "area_wape_pct": 3.56
         },
         "kept": false
       },
@@ -93,12 +93,12 @@
         "factor": "Last year's change in wheat, maize, potato, tobacco and mustard area (Boro)",
         "block": "competition",
         "cv": {
-          "log_rmse": 0.2084,
+          "log_rmse": 0.2095,
           "area_wape_pct": 6.01
         },
         "test": {
-          "log_rmse": 0.1576,
-          "area_wape_pct": 2.86
+          "log_rmse": 0.1603,
+          "area_wape_pct": 2.84
         },
         "kept": false
       }
@@ -133,7 +133,7 @@
         "factor": "Last harvest's paddy price change and competing-crop price change (on the bounce-back base)",
         "block": "prices",
         "cv": {
-          "rmse_tha": 0.2264
+          "rmse_tha": 0.2267
         },
         "test": {
           "rmse_tha": 0.2187

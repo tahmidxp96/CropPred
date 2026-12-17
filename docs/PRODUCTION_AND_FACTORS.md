@@ -5,7 +5,7 @@ CropPred now forecasts district rice **production** as well as yield:
 ```
 production(district, season, year) = area forecast × yield forecast
 area forecast  = the district-season's last observed area (up to 3 years back)
-yield forecast = bounce-back base (+ weather, weight chosen by CV; currently 0)
+yield forecast = base chosen by CV (currently a smoothed level with drift) (+ weather, weight chosen by CV; currently 0)
 ```
 
 About 85% of the year-to-year change in district production is a change in planted
@@ -58,13 +58,17 @@ crop change uses only the crops a district reports in both years.
 
 | Factor | CV log RMSE | Test log RMSE | Kept |
 | --- | --- | --- | --- |
-| Last year's area (no factors) | 0.2051 | 0.1564 | yes |
-| + season average change | 0.2080 | 0.1576 | no |
-| Last year's change, distance from 3-year average | 0.2105 | 0.1576 | no |
-| Last harvest's paddy price change, competing-crop price change (jute for Aus; wheat, maize, potato, mustard for Boro) | 0.2042 | 0.1637 | no (CV −0.4%, test +5%) |
-| 2020 COVID planting season | 0.2068 | 0.1555 | no |
-| Last year's HYV/hybrid share and its change | 0.2102 | 0.1613 | no |
-| Last year's change in wheat, maize, potato, tobacco and mustard area (Boro) | 0.2084 | 0.1576 | no |
+| Last year's area (no factors) | 0.2054 | 0.1598 | yes |
+| + season average change | 0.2092 | 0.1603 | no |
+| Last year's change, distance from 3-year average | 0.2132 | 0.1609 | no |
+| Last harvest's paddy price change, competing-crop price change (jute for Aus; wheat, maize, potato, mustard for Boro) | 0.2048 | 0.1662 | no (CV −0.3%, test +4%) |
+| 2020 COVID planting season | 0.2081 | 0.1583 | no |
+| Last year's HYV/hybrid share and its change | 0.2120 | 0.1642 | no |
+| Last year's change in wheat, maize, potato, tobacco and mustard area (Boro) | 0.2095 | 0.1603 | no |
+
+Rows are selected on last year's area (at least 500 ha), not this year's, so a district
+whose area collapsed stays in the test. Aman uses the Boro paddy price harvested in May
+of the same year, the latest price known when Aman is planted.
 
 Last year's area misses 2.8% of total district area on 2022–2025 (Aus 12%, Aman 2.6%,
 Boro 1.5%). The site used to forecast area as the median of the last three years, which
@@ -73,7 +77,7 @@ misses 3.8%; it now uses last year's area.
 The earlier production-drivers study (project notes, Dec 2026) found that prices and a
 2020 flag cut 2022–2025 area error by about 3%. With the prices re-extracted from the
 yearbooks and the shifted 2024–2025 year labels corrected, prices lower the CV error by
-only 0.4% and raise the test error by 5%, so they are not used.
+only 0.3% and raise the test error by 4%, so they are not used.
 
 ## Yield (target: change in log yield from last year)
 
@@ -94,27 +98,53 @@ average yearly gain of 0.05, 0.09 and 0.04 t/ha. This is now a third base in
 (CV RMSE 0.2203 vs 0.2337), and on 2022–2025 it scores RMSE 0.2200 against 0.2246 for
 the previous model (persistence + 0.25 × weather) and 0.2283 for last year's yield.
 
-**Weather.** With the bounce-back base, CV gives the weather model weight 0 (CV RMSE
-0.2203 at 0 vs 0.2210 at 0.25; test 0.2200 vs 0.2204). The weather signal the old model
-used mostly captured the same recovery after a bad year. Weather stays in the pipeline
-and is re-weighed by CV on every run.
+**Yield base in the full pipeline (December 2026 audit).** The factor study's
+bounce-back base wins CV but not the 2022–2025 test, where persistence with the season's
+mean yearly gain (drift) scores 0.2154 and the bounce-back 0.2200: most of its gain over
+last year's yield was the drift. `yield_model.py` now offers the manuscript's seven bases
+(trend, persistence, persistence with drift, persistence with district slope, three
+blends of persistence-with-drift and trend), the bounce-back base, and a smoothed level
+with drift. About 70–85% of each district's yearly change is not shared with its own
+division and partly reverses the next year, the signature of crop-cut and area survey
+noise; the textbook forecast for a level seen through noise is exponential smoothing.
+The gain (share of each new figure taken into the level) is fitted per season on the
+training years: 0.5 Aus, 0.8 Aman, 0.6 Boro.
 
-On the older 16-district 2005–2014 table CV picks the bounce-back base by a hair (0.2737
-vs 0.2739) and it does slightly worse than persistence on 2013–2014 (RMSE 0.327 vs 0.320).
+| Base | CV RMSE (t/ha) | Test RMSE (t/ha) |
+| --- | --- | --- |
+| **Smoothed level with drift** (chosen) | **0.2159** | 0.2168 |
+| Bounce-back | 0.2203 | 0.2200 |
+| Blend 0.75 persistence-with-drift + 0.25 trend (the manuscript's choice) | 0.2253 | 0.2112 |
+| Persistence with drift | 0.2309 | 0.2154 |
+| Persistence | 0.2339 | 0.2283 |
+| Trend | 0.2486 | 0.3013 |
 
-## Production (2022–2025, 632 district-season-years)
+The smoothed base is the only one good in both periods, and on the older 2005–2014 table
+CV also picks it and it is best on 2013–2014 (RMSE 0.291 vs 0.309 trend, 0.313 last year).
+On 2022–2025 its difference from persistence with drift is −0.7% of RMSE, 90% interval
+−7.8% to +3.4% (bootstrap over season-years and districts): four test years cannot rank
+bases that differ by a few percent. A division-level drift instead of one drift per
+season did not help (CV 0.2159 → 0.2159–0.2184).
+
+**Weather.** The weather model is now fitted to the base residual minus its season
+mean, as in the manuscript, so it cannot learn the drift as weather. CV gives it weight
+0 (CV RMSE 0.2159 at 0 and at 0.25). Weather stays in the pipeline and is re-weighed by
+CV on every run.
+
+## Production (2022–2025, 631 district-season-years)
 
 | Predictor | WAPE (%) | RMSE (t) | R² (%) |
 | --- | --- | --- | --- |
-| CropPred: last year's area × CropPred yield | 5.25 | 20,307 | 99.15 |
+| CropPred: last year's area × CropPred yield | 5.28 | 20,305 | 99.15 |
 | Last year's production | 5.46 | 20,778 | 99.11 |
-| 3-year median area × CropPred yield | 5.97 | 22,406 | 98.97 |
+| 3-year median area × CropPred yield | 5.98 | 22,390 | 98.97 |
 
 WAPE is the share of total production missed, summed over district-seasons. By season:
-Aus 12.8%, Aman 6.0%, Boro 4.0%. National season totals are within −6.7% to +7.6%
-(Boro within ±2.2%). The R² is high only because big districts produce far more than
+Aus 12.8%, Aman 6.2%, Boro 4.0%. National season totals are within −6.9% to +6.6%
+(Boro within ±2.3%). The R² is high only because big districts produce far more than
 small ones; the useful comparison is with last year's production, which CropPred beats
-by about 4% of its error.
+by 3.4% of its error, 90% interval −0.8% to +7.4% (block bootstrap over the ten
+season-years and the districts; `model_metrics.production.test_gain_vs_last_production`).
 
 Forecast bands for production are the 10th–90th percentile of held-out log errors
 (log actual / predicted) for the season, scaled by √(years ahead).

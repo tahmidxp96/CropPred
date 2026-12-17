@@ -103,6 +103,9 @@ def evaluate(train, test, heldout, test_pred):
         {"name": "Last year's production", **production_scores(s["production_mt"], s["last_production"])},
         {"name": "3-year median area x CropPred yield", **production_scores(s["production_mt"], s["median3_production"])},
     ]
+    from src.model.train_model import block_bootstrap_gain  # local import: train_model imports this module
+    gain_vs_last = block_bootstrap_gain(s, s["production_mt"] - s["pred_production"],
+                                        s["production_mt"] - s["last_production"], kind="wape")
     area = production_scores(s["area_ha"], s["pred_area"])
     by_season = {k: production_scores(g["production_mt"], g["pred_production"])["wape_pct"] for k, g in s.groupby("season")}
 
@@ -115,6 +118,7 @@ def evaluate(train, test, heldout, test_pred):
         "test_years": [int(test["year"].min()), int(test["year"].max())],
         "baselines": comparison,
         "test": comparison[0],
+        "test_gain_vs_last_production": gain_vs_last,
         "area_test": {k: area[k] for k in ("n", "r2", "wape_pct", "log_rmse")},
         "test_wape_by_season": by_season,
         "national_test": national_errors(s, "pred_production"),

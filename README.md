@@ -20,9 +20,9 @@ production(district, season, year) = last observed area × yield
 ```
 
 1. **Seasonal weather.** Monthly NASA POWER data at each district centroid is aggregated over each season's months: Aus April–August, Aman July–December, Boro the previous December to May. Derived indicators include growing degree days, day-night temperature range, Hargreaves-Samani potential evapotranspiration, and flood/drought threshold indices.
-2. **Base.** One of three, picked by rolling cross-validation on the training years: a straight trend line per district and season; persistence (the most recent observed yield, drifting with the district trend beyond one year); or persistence with bounce-back, which adds the season's average yearly gain and takes back part of last year's change, because yields recover after a bad year and give back part of a jump. On the BBS yields CV picks bounce-back (CV RMSE 0.2203, persistence 0.2337, trend 0.2486).
-3. **Weather effect.** XGBoost on each season's weather expressed as an anomaly from that district's own climatology, fitted to what the base leaves unexplained.
-4. **Weight.** `w` is chosen from {0, 0.25, 0.5, 0.75, 1} by rolling cross-validation (2016–2021). With the bounce-back base it is 0 (CV RMSE 0.2203 vs 0.2210 at 0.25): the weather model no longer adds anything.
+2. **Base.** One of nine, picked by rolling cross-validation on the training years: the trend line per district and season; persistence (most recent observed yield); persistence plus the season's mean yearly gain (drift); persistence plus the district's slope; three blends of persistence-with-drift and the trend line; persistence with bounce-back; and a smoothed level with drift. The first seven are the manuscript's candidates. The smoothed base treats official yields as a slowly moving level seen through crop-cut noise: each new figure moves the level only part of the way (gain 0.5 for Aus, 0.8 Aman, 0.6 Boro, fitted on the training years). CV picks it (CV RMSE 0.2159; bounce-back 0.2203, blend 0.75 0.2253, persistence with drift 0.2309, persistence 0.2339, trend 0.2486).
+3. **Weather effect.** XGBoost on each season's weather expressed as an anomaly from that district's own climatology, fitted to what the base leaves unexplained, after removing each season's mean, so it cannot learn the yearly gain as "weather".
+4. **Weight.** `w` is chosen from {0, 0.25, 0.5, 0.75, 1} by rolling cross-validation (2016–2021). It is 0 (CV RMSE 0.2159 at 0 and at 0.25; ties go to 0): the weather model adds nothing.
 5. **Area and production.** Area is forecast as the district-season's last observed area. Nothing tested beat it: last harvest's paddy, jute and rabi-crop prices, the 2020 COVID season, HYV/hybrid share, competing wheat, maize, potato, tobacco and mustard area, recent trends, and the 3-year median the site used before. Production = area × yield, with a 10–90% band from held-out production errors.
 6. **Forecasts.** The model is refit on all observed years. Seasons with real weather but no yield yet (Aus and Aman 2025) are nowcasts. Later years extend the base and apply every past weather year in turn (analog years); the median is shown with a 10–90% band built from held-out errors. No random noise is injected.
 
@@ -34,22 +34,23 @@ Trained on harvest years 2010–2021 and scored on held-out 2022–2025 (632 dis
 
 | Predictor | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred model (bounce-back base, w = 0) | 93.44 | 0.220 | 0.151 |
+| CropPred model (smoothed base, w = 0) | 93.63 | 0.217 | 0.152 |
+| Last year's yield + season drift | 93.71 | 0.215 | 0.146 |
 | Last year's yield | 92.94 | 0.228 | 0.160 |
 | Trend only, no weather | 87.70 | 0.301 | 0.229 |
 | District-season average | 67.58 | 0.489 | 0.414 |
 
-Within a season, R² is 79% for Aus, 86% for Aman and 60% for Boro, and the anomaly R² is 43%. The previous model (persistence + 0.25 × weather) scored RMSE 0.225 on the same years. With the bounce-back base, weather no longer lowers the error (test RMSE 0.2204 with w = 0.25 vs 0.2200 without): the weather gain reported before mostly captured the same recovery after a bad year. The earlier headline of 97.67% was measured on simulated labels; see [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md).
+Within a season, R² is 79% for Aus, 86% for Aman and 62% for Boro, and the anomaly R² is 45%. On these four years the model ties persistence with drift: the difference is −0.7% of RMSE with a 90% interval of −7.8% to +3.4% (season-year and district block bootstrap). Against last year's yield it gains 5.0% (−0.2% to +8.8%). Ten season-years are too few to separate bases that differ by a few percent, which is why the base is chosen by CV and the intervals are written to `summary.json` (`test_gain_uncertainty`). The earlier headline of 97.67% was measured on simulated labels; see [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md).
 
 **Production**, same held-out years:
 
 | Predictor | WAPE (%) | RMSE (t) |
 | --- | --- | --- |
-| CropPred (last year's area × CropPred yield) | 5.25 | 20,307 |
+| CropPred (last year's area × CropPred yield) | 5.28 | 20,305 |
 | Last year's production | 5.46 | 20,778 |
-| 3-year median area × CropPred yield | 5.97 | 22,406 |
+| 3-year median area × CropPred yield | 5.98 | 22,390 |
 
-WAPE is the share of total production missed, summed over district-seasons (Aus 12.8%, Aman 6.0%, Boro 4.0%). National season totals are within −6.7% to +7.6%, Boro within ±2.2%. Factor-by-factor results are in [docs/PRODUCTION_AND_FACTORS.md](docs/PRODUCTION_AND_FACTORS.md) and on the Performance page.
+WAPE is the share of total production missed, summed over district-seasons (Aus 12.8%, Aman 6.2%, Boro 4.0%). The gain over last year's production is 3.4% of WAPE, 90% interval −0.8% to +7.4%. National season totals are within −6.9% to +6.6%, Boro within ±2.3%. Factor-by-factor results are in [docs/PRODUCTION_AND_FACTORS.md](docs/PRODUCTION_AND_FACTORS.md) and on the Performance page.
 
 ## Second test: older district table (2005–2014)
 
@@ -57,12 +58,13 @@ A smaller, older real set is the supplied 2005–2014 district table (`data/raw/
 
 | Predictor, test 2013–2014 | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred model (CV picked bounce-back, w = 0) | 84.16 | 0.327 | 0.228 |
+| CropPred model (CV picked smoothed, w = 0) | 87.45 | 0.291 | 0.214 |
 | Trend only | 85.86 | 0.309 | 0.245 |
 | Last year's yield | 85.36 | 0.313 | 0.212 |
+| Last year's yield + season drift | 85.41 | 0.314 | 0.211 |
 | District-season average | 81.45 | 0.354 | 0.301 |
 
-**On this older set weather still does not help.** Cross-validation on 2009–2012 prefers the bounce-back base by a hair (CV RMSE 0.2737 vs 0.2739 for persistence and 0.311 for the trend) and w = 0, but on 2013–2014 the trend line does best. Caveats: only 16 districts and 8 training years, centroid weather, some rows may be greater-district totals, and the table does not say whether `Year` is calendar or fiscal.
+**On this older set weather still does not help, and the smoothed base does best.** Cross-validation on 2009–2012 picks the smoothed base (CV RMSE 0.2533 vs 0.2737 for bounce-back and 0.2741 for persistence) with w = 0, and it also beats every baseline on 2013–2014. Caveats: only 16 districts and 8 training years, centroid weather, some rows may be greater-district totals, and the table does not say whether `Year` is calendar or fiscal.
 
 The 2004–2014 weather (`data/raw/nasa_weather_2004_2014.csv`) was fetched with:
 
@@ -134,7 +136,7 @@ src/
   fetch/fetch_bbs_yearbooks.py  District yields from the BBS yearbook PDFs
   process/build_features.py   Join yields and seasonal weather
   fetch/fetch_bbs_factors.py  Variety mix, competing crops, crop prices from the BBS yearbooks
-  model/yield_model.py        Base (trend, persistence or bounce-back) + weather-anomaly model
+  model/yield_model.py        Base (nine no-weather candidates incl. smoothed level) + weather-anomaly model
   model/production_model.py   Area forecast (last observed area), production = area x yield, scores
   model/factor_study.py       Out-of-sample tests of every candidate area and yield driver
   model/train_model.py        CV, baselines, test scores (yield and production), final fit

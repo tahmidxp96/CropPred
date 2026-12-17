@@ -197,6 +197,11 @@ def align_years(prices, max_shift=2):
     prices["printed_year"] = prices["crop_year"]
     for (ed, table, label, crop), g in prices.groupby(["edition", "table", "label", "crop"]):
         earlier = prices[(prices["edition"] < ed) & (prices["crop"] == crop)]
+        same = earlier[earlier["table"] == table]
+        # prefer the same table in earlier editions; fall back to the crop's other table
+        # only when the same table never overlaps (the 2025 harvest table)
+        if not same.empty and set(same["crop_year"]) & set(g["printed_year"]):
+            earlier = same
         ref = set(zip(earlier["crop_year"], earlier["price_tk_quintal"]))
         if not ref:
             continue
