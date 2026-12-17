@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import { fetchData } from "../lib/data";
 import HistoricalEvaluation from "../components/HistoricalEvaluation";
+import ProductionAndFactors from "../components/ProductionAndFactors";
 
 export default function PerformanceHub() {
   const [data, setData] = useState(null);
@@ -145,7 +146,7 @@ export default function PerformanceHub() {
         {/* Baseline comparison */}
         <section className="glass-panel p-6">
           <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2">
-            <CheckCircle className="text-emerald-500 w-4 h-4" aria-hidden="true" /> Compared with predictors that use no weather ({testStart}–{testEnd})
+            <CheckCircle className="text-emerald-500 w-4 h-4" aria-hidden="true" /> Compared with simple predictors ({testStart}–{testEnd})
           </h3>
           <p className="text-xs text-slate-300 leading-relaxed mb-4">
             The model only adds value where it beats these. {bestBaseline && (test_metrics.rmse < bestBaseline.rmse - 0.001
@@ -198,6 +199,8 @@ export default function PerformanceHub() {
             </p>
           )}
         </section>
+
+        <ProductionAndFactors production={model_metrics.production} />
 
         <HistoricalEvaluation />
 

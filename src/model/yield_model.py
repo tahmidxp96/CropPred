@@ -9,6 +9,12 @@ yield(district, season, year) = base(district, season, year) + weight * weather_
     back), plus the trend slope for every year beyond the first. One year ahead this is
     last year's yield; further ahead it drifts with the district's trend. Falls back to
     the trend line when there is no recent observation.
+  - "reverting": persistence plus the season's average yearly gain, minus a share of
+    last year's change. Yields bounce back after a bad year (and give back part of a
+    jump), so the base is last + mu_season + rho_season * (last - year before), with
+    mu and rho fitted by least squares on the training years for each season (rho comes
+    out negative).
+    Tested with the other candidate factors in src/model/factor_study.py.
 * weather_effect: an XGBoost model of the residual from the trend, using each season's
   weather as an anomaly from that district's own climatology, so it can only learn
   "this season was hotter/wetter than usual" and not who the district is.
@@ -50,7 +56,7 @@ def model_feature_names():
     return [f"{c}_anom" for c in ANOMALY_FEATURES] + RAW_FEATURES + [f"season_{s}" for s in SEASONS]
 
 
-BASES = ("trend", "persistence")
+BASES = ("trend", "persistence", "reverting")
 PERSISTENCE_LOOKBACK = 3  # years
 
 
@@ -80,7 +86,25 @@ class TrendAnomalyModel:
         self.season_trend_ = self._fit_season_trend(df)
         self.last_year_ = int(df["year"].max())
         self.history_ = df.set_index(["district", "season", "year"])["yield_mtha"].to_dict()
+        self.reversion_ = self._fit_reversion(df)
         return self
+
+    @staticmethod
+    def _fit_reversion(df):
+        """Per-season (mu, rho) in y_t - y_t-1 = mu + rho * (y_t-1 - y_t-2), least squares."""
+        obs = df.set_index(["district", "season", "year"])["yield_mtha"].to_dict()
+        rows = {}
+        for (d, s, y), v in obs.items():
+            p1, p2 = obs.get((d, s, y - 1)), obs.get((d, s, y - 2))
+            if p1 is not None and p2 is not None:
+                rows.setdefault(s, []).append((v - p1, p1 - p2))
+        out = {}
+        for s, r in rows.items():
+            dy, lag = np.array(r).T
+            if len(r) >= 10 and lag.std() > 0:
+                rho, mu = np.polyfit(lag, dy, 1)
+                out[s] = (float(mu), float(np.clip(rho, -1.0, 0.5)))
+        return out
 
     @staticmethod
     def _fit_trend(df):
@@ -137,6 +161,9 @@ class TrendAnomalyModel:
             else:
                 last, value = prev
                 out[i] = value + slope * (y - last - 1)
+                if self.base == "reverting" and (d, s, last - 1) in obs and s in self.reversion_:
+                    mu, rho = self.reversion_[s]
+                    out[i] += mu + rho * (value - obs[(d, s, last - 1)])
         return out
 
     def predict_weather_effect(self, df):

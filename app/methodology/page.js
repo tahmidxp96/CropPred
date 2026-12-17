@@ -158,8 +158,10 @@ export default function MethodologyPage() {
               <Panel title="Base + weather anomaly">
                 <Formula>{"yield = base(district, season, year) + w × weather_effect(anomalies)"}</Formula>
                 <p>
-                  The base is either a straight trend line per district and season, or persistence: the district&apos;s most
-                  recent observed yield, drifting with its trend beyond one year. Rolling cross-validation picks one
+                  The base is one of three: a straight trend line per district and season; persistence, the district&apos;s
+                  most recent observed yield, drifting with its trend beyond one year; or persistence with bounce-back,
+                  which adds the season&apos;s average yearly gain and takes back part of last year&apos;s change (yields
+                  recover after a bad year and give back part of a jump). Rolling cross-validation picks one
                   (current: <strong className="text-white">{m?.base ?? "trend"}</strong>). The weather effect is an XGBoost
                   model (depth 3, 300 trees, learning rate 0.03) fitted to what the base leaves unexplained.
                 </p>
@@ -168,7 +170,7 @@ export default function MethodologyPage() {
                 <p>
                   The weight w is chosen from 0, 0.25, 0.5, 0.75 and 1 by rolling cross-validation. Current value:{" "}
                   <strong className="text-white">{fmt(m?.weather_weight)}</strong>.
-                  {m?.weather_weight === 0 && " The weather model made held-out predictions worse, so it is switched off and predictions are the trend."}
+                  {m?.weather_weight === 0 && " The weather model did not improve held-out predictions, so it is switched off and predictions are the base."}
                 </p>
                 {m?.weather_weight_cv_rmse && (
                   <div style={{ width: "100%", height: 180 }}>
@@ -259,7 +261,15 @@ export default function MethodologyPage() {
                   past weather year in turn (analog years). The value shown is the median; the band combines the spread
                   across analog years with the held-out errors, scaled by √(years ahead). No random noise is added.
                 </p>
-                <p>Rice area for these years is the median of the last three observed years.</p>
+              </Panel>
+              <Panel title="Area and production">
+                <Formula>{"production = last observed area × predicted yield"}</Formula>
+                <p>
+                  About 85% of the year-to-year change in district production is a change in planted area. Last year&apos;s
+                  area was the best area forecast among everything tested (prices, the 2020 COVID year, HYV/hybrid share,
+                  competing rabi crops, recent trends; see the Performance page). The production band is the 10th to 90th
+                  percentile of held-out production errors for the season, scaled by √(years ahead).
+                </p>
               </Panel>
             </>
           )}

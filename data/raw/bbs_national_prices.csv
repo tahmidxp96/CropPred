@@ -1,0 +1,528 @@
+edition,table,title,label,crop,crop_year,price_tk_quintal,printed_year
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Wheat,wheat,2007,2889.0,2007
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Wheat,wheat,2008,1446.0,2008
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Wheat,wheat,2009,1739.0,2009
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Wheat,wheat,2010,2056.0,2010
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Wheat,wheat,2011,1975.0,2011
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Mustard,mustard,2007,3567.0,2007
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Mustard,mustard,2009,3496.0,2009
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Mustard,mustard,2010,3618.0,2010
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Mustard,mustard,2011,4563.0,2011
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Mustard,mustard,2007,4034.0,2007
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Mustard,mustard,2008,3455.0,2008
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Jute (tossa),jute,2007,1690.0,2007
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Jute (tossa),jute,2009,2617.0,2009
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Jute (tossa),jute,2010,4314.0,2010
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Jute (tossa),jute,2011,2934.0,2011
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Potato (local),potato,2007,1502.0,2007
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Potato (local),potato,2008,1461.0,2008
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Potato (local),potato,2009,1180.0,2009
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Potato (local),potato,2010,922.0,2010
+2012,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2007-08 to 2011-12.,Potato (local),potato,2011,1077.0,2011
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Wheat,wheat,2008,1446.0,2008
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Wheat,wheat,2009,1739.0,2009
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Wheat,wheat,2010,2056.0,2010
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Wheat,wheat,2011,1975.0,2011
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Wheat,wheat,2012,2203.0,2012
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Mustard,mustard,2008,3455.0,2008
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Mustard,mustard,2009,3496.0,2009
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Mustard,mustard,2010,3618.0,2010
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Mustard,mustard,2011,4563.0,2011
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Mustard,mustard,2012,3961.0,2012
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Jute (tossa),jute,2009,2617.0,2009
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Jute (tossa),jute,2010,4314.0,2010
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Jute (tossa),jute,2011,2934.0,2011
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Jute (tossa),jute,2012,2825.0,2012
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Potato (local),potato,2008,1461.0,2008
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Potato (local),potato,2009,1180.0,2009
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Potato (local),potato,2010,922.0,2010
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Potato (local),potato,2011,1077.0,2011
+2013,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2008-09 to 2012-13,Potato (local),potato,2012,1543.0,2012
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Wheat,wheat,2009,1739.0,2009
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Wheat,wheat,2010,2056.0,2010
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Wheat,wheat,2011,1975.0,2011
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Wheat,wheat,2012,2203.0,2012
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Wheat,wheat,2013,2248.0,2013
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Jute (tossa),jute,2009,2617.0,2009
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Jute (tossa),jute,2010,4314.0,2010
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Jute (tossa),jute,2011,2934.0,2011
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Jute (tossa),jute,2012,2825.0,2012
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Jute (tossa),jute,2013,3942.0,2013
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Potato (local),potato,2009,1180.0,2009
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Potato (local),potato,2010,922.0,2010
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Potato (local),potato,2011,1077.0,2011
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Potato (local),potato,2012,1543.0,2012
+2014,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2009-10 to 2013-14,Potato (local),potato,2013,1449.0,2013
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Wheat,wheat,2010,2056.0,2010
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Wheat,wheat,2011,1975.0,2011
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Wheat,wheat,2012,2203.0,2012
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Wheat,wheat,2013,2248.0,2013
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Wheat,wheat,2014,2103.0,2014
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Jute (tossa),jute,2010,4314.0,2010
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Jute (tossa),jute,2011,2934.0,2011
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Jute (tossa),jute,2012,2825.0,2012
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Jute (tossa),jute,2013,3942.0,2013
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Jute (tossa),jute,2014,5354.0,2014
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Potato (local),potato,2010,922.0,2010
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Potato (local),potato,2011,1077.0,2011
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Potato (local),potato,2012,1543.0,2012
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Potato (local),potato,2013,1449.0,2013
+2015,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2014-15,Potato (local),potato,2014,1772.0,2014
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Aman Paddy H Y V,aman_paddy,2010,2201.0,2010
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Aman Paddy H Y V,aman_paddy,2011,1521.0,2011
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Aman Paddy H Y V,aman_paddy,2012,1733.0,2012
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Boro Paddy HYV,boro_paddy,2010,2005.0,2010
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Boro Paddy HYV,boro_paddy,2011,1526.0,2011
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Boro Paddy HYV,boro_paddy,2012,1724.0,2012
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Wheat,wheat,2010,2056.0,2010
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Wheat,wheat,2011,1975.0,2011
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Wheat,wheat,2012,2203.0,2012
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Wheat,wheat,2013,2248.0,2013
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Wheat,wheat,2014,2103.0,2014
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Wheat,wheat,2015,2045.0,2015
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Mustard,mustard,2010,3618.0,2010
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Mustard,mustard,2011,4563.0,2011
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Mustard,mustard,2012,4514.0,2012
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Mustard,mustard,2013,4037.0,2013
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Mustard,mustard,2014,4440.0,2014
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Mustard,mustard,2015,4335.0,2015
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Jute (tossa),jute,2010,4314.0,2010
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Jute (tossa),jute,2011,2934.0,2011
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Jute (tossa),jute,2012,2825.0,2012
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Jute (tossa),jute,2013,3942.0,2013
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Jute (tossa),jute,2014,4556.0,2014
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,Jute (tossa),jute,2015,4754.0,2015
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,potato (local),potato,2010,922.0,2010
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,potato (local),potato,2011,1077.0,2011
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,potato (local),potato,2012,1543.0,2012
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,potato (local),potato,2013,1449.0,2013
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,potato (local),potato,2014,1772.0,2014
+2016,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2010-11 to 2015-16,potato (local),potato,2015,1897.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aman Paddy H Y V,aman_paddy,2011,1521.0,2011
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aman Paddy H Y V,aman_paddy,2012,1733.0,2012
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aman Paddy H Y V,aman_paddy,2016,2221.0,2016
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Aus Paddy HYV,aus_paddy,2016,1920.0,2016
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Boro Paddy HYV,boro_paddy,2011,1526.0,2011
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Boro Paddy HYV,boro_paddy,2012,1724.0,2012
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Boro Paddy HYV,boro_paddy,2016,2038.0,2016
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Wheat,wheat,2011,1975.0,2011
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Wheat,wheat,2012,2203.0,2012
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Wheat,wheat,2013,2248.0,2013
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Wheat,wheat,2014,2103.0,2014
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Wheat,wheat,2015,2045.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Wheat,wheat,2016,1996.0,2016
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Mustard,mustard,2011,4563.0,2011
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Mustard,mustard,2012,4514.0,2012
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Mustard,mustard,2013,4037.0,2013
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Mustard,mustard,2014,4440.0,2014
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Mustard,mustard,2015,4335.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Mustard,mustard,2016,4502.0,2016
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Jute (tossa),jute,2011,2934.0,2011
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Jute (tossa),jute,2012,2825.0,2012
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Jute (tossa),jute,2013,3942.0,2013
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Jute (tossa),jute,2014,4556.0,2014
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Jute (tossa),jute,2015,4754.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,Jute (tossa),jute,2016,3988.0,2016
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,potato (local),potato,2011,1077.0,2011
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,potato (local),potato,2012,1543.0,2012
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,potato (local),potato,2013,1449.0,2013
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,potato (local),potato,2014,1772.0,2014
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,potato (local),potato,2015,1897.0,2015
+2017,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops 2011-12 to 2016-17,potato (local),potato,2016,1718.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aman Paddy H Y V,aman_paddy,2012,1733.0,2012
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aman Paddy H Y V,aman_paddy,2016,2221.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aman Paddy H Y V,aman_paddy,2017,2590.0,2017
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aus Paddy HYV,aus_paddy,2016,1920.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Aus Paddy HYV,aus_paddy,2017,2258.0,2017
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Boro Paddy HYV,boro_paddy,2012,1724.0,2012
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Boro Paddy HYV,boro_paddy,2016,2038.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Boro Paddy HYV,boro_paddy,2017,2514.0,2017
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Wheat,wheat,2012,2203.0,2012
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Wheat,wheat,2013,2248.0,2013
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Wheat,wheat,2014,2103.0,2014
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Wheat,wheat,2015,2045.0,2015
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Wheat,wheat,2016,1996.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Wheat,wheat,2017,2123.0,2017
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Mustard,mustard,2012,4514.0,2012
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Mustard,mustard,2013,4037.0,2013
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Mustard,mustard,2014,4440.0,2014
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Mustard,mustard,2015,4335.0,2015
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Mustard,mustard,2016,4502.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Mustard,mustard,2017,4815.0,2017
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Jute (tossa),jute,2012,2825.0,2012
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Jute (tossa),jute,2013,3942.0,2013
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Jute (tossa),jute,2014,4556.0,2014
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Jute (tossa),jute,2015,4754.0,2015
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Jute (tossa),jute,2016,3988.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,Jute (tossa),jute,2017,3915.0,2017
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,potato (local),potato,2012,1543.0,2012
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,potato (local),potato,2013,1449.0,2013
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,potato (local),potato,2014,1772.0,2014
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,potato (local),potato,2015,1897.0,2015
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,potato (local),potato,2016,1718.0,2016
+2018,harvest,Table: 10.3.1 Harvest Time Market Price of Agricultural Crops2012-13 to 2017-18,potato (local),potato,2017,1580.0,2017
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2016,2221.0,2016
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2017,2590.0,2017
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2016,1920.0,2016
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2017,2258.0,2017
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2016,2038.0,2016
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2017,2514.0,2017
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2013,2248.0,2013
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2014,2103.0,2014
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2015,2045.0,2015
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2016,1996.0,2016
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2017,2123.0,2017
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2013,4037.0,2013
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2014,4440.0,2014
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2015,4335.0,2015
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2016,4502.0,2016
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2017,4815.0,2017
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2013,3942.0,2013
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2014,4556.0,2014
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2015,4754.0,2015
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2016,3988.0,2016
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2017,3915.0,2017
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2013,1449.0,2013
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2014,1772.0,2014
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2015,1897.0,2015
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2016,1718.0,2016
+2019,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2017,1580.0,2017
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aman Paddy H Y V,aman_paddy,2016,2221.0,2016
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aman Paddy H Y V,aman_paddy,2017,2590.0,2017
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aus Paddy HYV,aus_paddy,2016,1920.0,2016
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Aus Paddy HYV,aus_paddy,2017,2258.0,2017
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Boro Paddy HYV,boro_paddy,2016,2038.0,2016
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Boro Paddy HYV,boro_paddy,2017,2514.0,2017
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Wheat,wheat,2013,2248.0,2013
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Wheat,wheat,2014,2103.0,2014
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Wheat,wheat,2015,2045.0,2015
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Wheat,wheat,2016,1996.0,2016
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Wheat,wheat,2017,2123.0,2017
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Mustard,mustard,2013,4037.0,2013
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Mustard,mustard,2014,4440.0,2014
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Mustard,mustard,2015,4335.0,2015
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Mustard,mustard,2016,4502.0,2016
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Mustard,mustard,2017,4815.0,2017
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Jute (Tossa),jute,2013,3942.0,2013
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Jute (Tossa),jute,2014,4556.0,2014
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Jute (Tossa),jute,2015,4754.0,2015
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Jute (Tossa),jute,2016,3988.0,2016
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Jute (Tossa),jute,2017,3915.0,2017
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Potato (local),potato,2013,1449.0,2013
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Potato (local),potato,2014,1772.0,2014
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Potato (local),potato,2015,1897.0,2015
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Potato (local),potato,2016,1718.0,2016
+2020,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2019-20.",Potato (local),potato,2017,1580.0,2017
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Paddy-boro-medium,boro_paddy,2018,1914.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Paddy-boro-medium,boro_paddy,2019,1875.0,2019
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Paddy-Aman-medium,aman_paddy,2018,1759.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Paddy-Aman-medium,aman_paddy,2019,1900.0,2019
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Paddy-Aus-medium,aus_paddy,2018,1599.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Paddy-Aus-medium,aus_paddy,2019,1349.0,2019
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Wheat-normal white,wheat,2018,2335.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Wheat-normal white,wheat,2019,2461.0,2019
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Maize,maize,2018,1687.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Maize,maize,2019,1769.0,2019
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Jute- Tosha,jute,2018,4522.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Jute- Tosha,jute,2019,4163.0,2019
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Oilseed-Mustard,mustard,2018,4884.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Oilseed-Mustard,mustard,2019,4645.0,2019
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Potato-local,potato,2018,1827.0,2018
+2020,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2015-16 to 2019-2020.",Potato-local,potato,2019,2113.0,2019
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2016,2221.0,2016
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2017,2590.0,2017
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2016,1920.0,2016
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2017,2258.0,2017
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2016,2038.0,2016
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2017,2514.0,2017
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2013,2248.0,2013
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2014,2103.0,2014
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2015,2045.0,2015
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2016,1996.0,2016
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2017,2123.0,2017
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2013,4037.0,2013
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2014,4440.0,2014
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2015,4335.0,2015
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2016,4502.0,2016
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2017,4815.0,2017
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2013,3942.0,2013
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2014,4556.0,2014
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2015,4754.0,2015
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2016,3988.0,2016
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2017,3915.0,2017
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2013,1449.0,2013
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2014,1772.0,2014
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2015,1897.0,2015
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2016,1718.0,2016
+2022,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2017,1580.0,2017
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-boro-medium,boro_paddy,2018,1914.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-boro-medium,boro_paddy,2019,1875.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-boro-medium,boro_paddy,2020,2559.0,2020
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-boro-medium,boro_paddy,2021,2792.0,2021
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2018,1759.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2019,1900.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2020,2842.0,2020
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2021,2639.0,2021
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-Aus-medium,aus_paddy,2018,1599.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Paddy-Aus-medium,aus_paddy,2019,1349.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Wheat-normal white,wheat,2018,2335.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Wheat-normal white,wheat,2019,2461.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Wheat-normal white,wheat,2020,2570.0,2020
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Wheat-normal white,wheat,2021,2872.0,2021
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Maize,maize,2018,1687.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Maize,maize,2019,1769.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Maize,maize,2020,1865.0,2020
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Jute- Tosha,jute,2018,4522.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Jute- Tosha,jute,2019,4163.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Jute- Tosha,jute,2020,7590.0,2020
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Jute- Tosha,jute,2021,7042.0,2021
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Oilseed-Mustard,mustard,2018,4884.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Oilseed-Mustard,mustard,2019,4645.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Oilseed-Mustard,mustard,2020,5625.0,2020
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Oilseed-Mustard,mustard,2021,7762.0,2021
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Potato-local,potato,2018,1827.0,2018
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Potato-local,potato,2019,2113.0,2019
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Potato-local,potato,2020,2532.0,2020
+2022,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2017-18 to 2021-2022.",Potato-local,potato,2021,1807.0,2021
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2016,2221.0,2016
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2017,2590.0,2017
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2016,1920.0,2016
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2017,2258.0,2017
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2016,2038.0,2016
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2017,2514.0,2017
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2013,2248.0,2013
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2014,2103.0,2014
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2015,2045.0,2015
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2016,1996.0,2016
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2017,2123.0,2017
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2013,4037.0,2013
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2014,4440.0,2014
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2015,4335.0,2015
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2016,4502.0,2016
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2017,4815.0,2017
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2013,3942.0,2013
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2014,4556.0,2014
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2015,4754.0,2015
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2016,3988.0,2016
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2017,3915.0,2017
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2013,1449.0,2013
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2014,1772.0,2014
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2015,1897.0,2015
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2016,1718.0,2016
+2023,harvest,"Table: 10.3.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2017,1580.0,2017
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-boro-medium,boro_paddy,2018,1914.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-boro-medium,boro_paddy,2019,1875.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-boro-medium,boro_paddy,2020,2559.0,2020
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-boro-medium,boro_paddy,2021,2792.0,2021
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2018,1759.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2019,1900.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2020,2842.0,2020
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-Aman-medium,aman_paddy,2021,2639.0,2021
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-Aus-medium,aus_paddy,2018,1599.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Paddy-Aus-medium,aus_paddy,2019,1349.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Wheat-normal white,wheat,2018,2335.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Wheat-normal white,wheat,2019,2461.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Wheat-normal white,wheat,2020,2570.0,2020
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Wheat-normal white,wheat,2021,2872.0,2021
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Maize,maize,2018,1687.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Maize,maize,2019,1769.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Maize,maize,2020,1865.0,2020
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Jute- Tosha,jute,2018,4522.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Jute- Tosha,jute,2019,4163.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Jute- Tosha,jute,2020,7590.0,2020
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Jute- Tosha,jute,2021,7042.0,2021
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Oilseed-Mustard,mustard,2018,4884.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Oilseed-Mustard,mustard,2019,4645.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Oilseed-Mustard,mustard,2020,5625.0,2020
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Oilseed-Mustard,mustard,2021,7762.0,2021
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Potato-local,potato,2018,1827.0,2018
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Potato-local,potato,2019,2113.0,2019
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Potato-local,potato,2020,2532.0,2020
+2023,farmers_monthly,"Table: 10.3.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2021-2022.",Potato-local,potato,2021,1807.0,2021
+2023,harvest,Table: 10.3.3 Harvest Time Market Price of Agricultural Crops 2022-2023,Maize,maize,2022,2982.0,2022
+2023,harvest,Table: 10.3.3 Harvest Time Market Price of Agricultural Crops 2022-2023,Jute-Tosa,jute,2022,6897.0,2022
+2023,harvest,Table: 10.3.3 Harvest Time Market Price of Agricultural Crops 2022-2023,Potato (Local),potato,2022,2553.0,2022
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2013,2113.0,2013
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2014,1960.0,2014
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2015,1566.0,2015
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2016,2221.0,2016
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aman Paddy H Y V,aman_paddy,2017,2590.0,2017
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2015,1315.0,2015
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2016,1920.0,2016
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Aus Paddy HYV,aus_paddy,2017,2258.0,2017
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2013,1909.0,2013
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2014,1848.0,2014
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2015,1622.0,2015
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2016,2038.0,2016
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Boro Paddy HYV,boro_paddy,2017,2514.0,2017
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2013,2248.0,2013
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2014,2103.0,2014
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2015,2045.0,2015
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2016,1996.0,2016
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Wheat,wheat,2017,2123.0,2017
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2013,4037.0,2013
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2014,4440.0,2014
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2015,4335.0,2015
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2016,4502.0,2016
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Mustard,mustard,2017,4815.0,2017
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2013,3942.0,2013
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2014,4556.0,2014
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2015,4754.0,2015
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2016,3988.0,2016
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Jute (Tossa),jute,2017,3915.0,2017
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2013,1449.0,2013
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2014,1772.0,2014
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2015,1897.0,2015
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2016,1718.0,2016
+2024,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2013-14 to 2017-18.",Potato (local),potato,2017,1580.0,2017
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-boro-medium,boro_paddy,2018,1914.0,2019
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-boro-medium,boro_paddy,2019,1875.0,2020
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-boro-medium,boro_paddy,2020,2559.0,2021
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-boro-medium,boro_paddy,2021,2792.0,2022
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-boro-medium,boro_paddy,2022,2997.0,2023
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2018,1759.0,2019
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2019,1900.0,2020
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2020,2842.0,2021
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2021,2639.0,2022
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2022,2977.0,2023
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-Aus-medium,aus_paddy,2018,1599.0,2019
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Paddy-Aus-medium,aus_paddy,2019,1349.0,2020
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Wheat-normal white,wheat,2018,2335.0,2019
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Wheat-normal white,wheat,2019,2461.0,2020
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Wheat-normal white,wheat,2020,2570.0,2021
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Wheat-normal white,wheat,2021,2872.0,2022
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Wheat-normal white,wheat,2022,3904.0,2023
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Jute- Tosha,jute,2018,4522.0,2019
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Jute- Tosha,jute,2019,4163.0,2020
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Jute- Tosha,jute,2020,7590.0,2021
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Jute- Tosha,jute,2021,7042.0,2022
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Jute- Tosha,jute,2022,5572.0,2023
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Oilseed-Mustard,mustard,2018,4884.0,2019
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Oilseed-Mustard,mustard,2019,4645.0,2020
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Oilseed-Mustard,mustard,2020,5625.0,2021
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Oilseed-Mustard,mustard,2021,7762.0,2022
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Oilseed-Mustard,mustard,2022,7311.0,2023
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Potato-local,potato,2018,1827.0,2019
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Potato-local,potato,2019,2113.0,2020
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Potato-local,potato,2020,2532.0,2021
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Potato-local,potato,2021,1807.0,2022
+2024,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2018-19 to 2023-2024.",Potato-local,potato,2022,3002.0,2023
+2024,harvest,Table: 10.5.3 Harvest Time Market Price of Agricultural Crops 2023-2024,Maize,maize,2023,2435.0,2023
+2024,harvest,Table: 10.5.3 Harvest Time Market Price of Agricultural Crops 2023-2024,Jute-Tosa,jute,2023,5973.0,2023
+2024,harvest,Table: 10.5.3 Harvest Time Market Price of Agricultural Crops 2023-2024,Potato (Local),potato,2023,4019.0,2023
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Aman Paddy (Medium),aman_paddy,2020,2842.0,2021
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Aman Paddy (Medium),aman_paddy,2021,2639.0,2022
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Aman Paddy (Medium),aman_paddy,2022,3049.0,2023
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Aman Paddy (Medium),aman_paddy,2023,3289.0,2024
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Aus Paddy (Medium),aus_paddy,2024,2441.0,2024
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Boro Paddy (Medium),boro_paddy,2020,2559.0,2021
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Boro Paddy (Medium),boro_paddy,2021,2792.0,2022
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Boro Paddy (Medium),boro_paddy,2022,3130.0,2023
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Boro Paddy (Medium),boro_paddy,2023,3312.0,2024
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Wheat,wheat,2021,2570.0,2021
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Wheat,wheat,2022,2892.0,2022
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Wheat,wheat,2023,4545.0,2023
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Wheat,wheat,2024,3658.0,2024
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Mustard,mustard,2021,5625.0,2021
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Mustard,mustard,2022,7162.0,2022
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Mustard,mustard,2023,8288.0,2023
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Mustard,mustard,2024,7853.0,2024
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Jute (tossa),jute,2021,7590.0,2021
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Jute (tossa),jute,2022,7125.0,2022
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Jute (tossa),jute,2023,6302.0,2023
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",Jute (tossa),jute,2024,7225.0,2024
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",potato (local),potato,2021,2532.0,2021
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",potato (local),potato,2022,1407.0,2022
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",potato (local),potato,2023,2804.0,2023
+2025,harvest,"Table: 10.5.1 Harvest Time Market Price of Agricultural Crops, 2021-22 to 2024-25.",potato (local),potato,2024,3965.0,2024
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-boro-medium,boro_paddy,2018,1914.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-boro-medium,boro_paddy,2019,1875.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-boro-medium,boro_paddy,2020,2559.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-boro-medium,boro_paddy,2021,2792.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-boro-medium,boro_paddy,2022,2997.0,2023
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2018,1759.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2019,1900.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2020,2842.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2021,2639.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-Aman-medium,aman_paddy,2022,2977.0,2023
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-Aus-medium,aus_paddy,2018,1599.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Paddy-Aus-medium,aus_paddy,2019,1349.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Wheat-normal white,wheat,2018,2335.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Wheat-normal white,wheat,2019,2461.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Wheat-normal white,wheat,2020,2570.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Wheat-normal white,wheat,2021,2872.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Wheat-normal white,wheat,2022,3904.0,2023
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute- Tosha,jute,2018,4522.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute- Tosha,jute,2019,4163.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute- Tosha,jute,2020,7590.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute- Tosha,jute,2021,7042.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute- Tosha,jute,2022,5572.0,2023
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Oilseed-Mustard,mustard,2018,4884.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Oilseed-Mustard,mustard,2019,4645.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Oilseed-Mustard,mustard,2020,5625.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Oilseed-Mustard,mustard,2021,7762.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Oilseed-Mustard,mustard,2022,7311.0,2023
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Potato-local,potato,2018,1827.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Potato-local,potato,2019,2113.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Potato-local,potato,2020,2532.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Potato-local,potato,2021,1807.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Potato-local,potato,2022,3002.0,2023
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Maize,maize,2019,2879.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Maize,maize,2020,2949.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Maize,maize,2021,3016.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Maize,maize,2022,3069.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Maize,maize,2023,3176.0,2023
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute-Tosa,jute,2019,6395.0,2019
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute-Tosa,jute,2020,6168.0,2020
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute-Tosa,jute,2021,6596.0,2021
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute-Tosa,jute,2022,7338.0,2022
+2025,farmers_monthly,"Table: 10.5.2 Farmers received average monthly Market Price of Agricultural Crops, 2019-20 to 2023-2024.",Jute-Tosa,jute,2023,7803.0,2023

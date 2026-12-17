@@ -1,5 +1,5 @@
 {
-  "model_type": "Persistence (last observed yield, trend drift beyond one year) + XGBoost on weather anomalies",
+  "model_type": "Persistence with bounce-back (last observed yield + season average gain - a share of last year's change) + XGBoost on weather anomalies",
   "train_years": [
     2010,
     2021
@@ -17,23 +17,23 @@
     "low_percentile": 10,
     "high_percentile": 90
   },
-  "weather_weight": 0.25,
+  "weather_weight": 0.0,
   "feature_importances": {
-    "season_temp_c_anom": 0.0643,
-    "season_rain_mm_anom": 0.0539,
-    "season_rh_pct_anom": 0.0668,
-    "season_solar_irradiance_anom": 0.0624,
-    "season_gdd_anom": 0.0579,
-    "season_dtr_anom": 0.0627,
-    "season_soil_wetness_anom": 0.0594,
-    "season_soil_wetness_root_anom": 0.0624,
-    "season_specific_humidity_anom": 0.0637,
-    "season_et_anom": 0.0678,
-    "season_pet_anom": 0.0578,
-    "flood_index": 0.0641,
-    "drought_index": 0.0483,
-    "season_Aus": 0.0941,
-    "season_Aman": 0.0534,
+    "season_temp_c_anom": 0.0617,
+    "season_rain_mm_anom": 0.0624,
+    "season_rh_pct_anom": 0.0654,
+    "season_solar_irradiance_anom": 0.0654,
+    "season_gdd_anom": 0.0656,
+    "season_dtr_anom": 0.0624,
+    "season_soil_wetness_anom": 0.0562,
+    "season_soil_wetness_root_anom": 0.0612,
+    "season_specific_humidity_anom": 0.067,
+    "season_et_anom": 0.0687,
+    "season_pet_anom": 0.0563,
+    "flood_index": 0.0652,
+    "drought_index": 0.0514,
+    "season_Aus": 0.0693,
+    "season_Aman": 0.0609,
     "season_Boro": 0.061
   },
   "data_sources": {
@@ -46,6 +46,18 @@
         "recorded_at": "2026-12-10",
         "sha256": "921427e76abede5f0a65239ac960571ef14e5ab7edc8c4e8cc5447d07d3fd08e",
         "source": "BBS"
+      },
+      "bbs_district_factors.csv": {
+        "note": "Extracted by src/fetch/fetch_bbs_factors.py from the BBS Yearbook editions in bbs_yearbook_sources.csv (HYV/hybrid rice, wheat, potato, maize, tobacco, mustard by district; latest edition kept)",
+        "recorded_at": "2026-12-17",
+        "sha256": "8c8c12f32c9ac5865732cc2520022210f55122edacfed9699358bc49dc7c2097",
+        "source": "BBS Yearbook of Agricultural Statistics"
+      },
+      "bbs_national_prices.csv": {
+        "note": "Extracted by src/fetch/fetch_bbs_factors.py from the BBS Yearbook editions in bbs_yearbook_sources.csv (national harvest-time and farmers' monthly prices, Tk/quintal, every printed row with its edition)",
+        "recorded_at": "2026-12-17",
+        "sha256": "5eb2e2098e23409364deb7626cf89c9961b4a025b850354fb0939ac6a3b9e406",
+        "source": "BBS Yearbook of Agricultural Statistics"
       },
       "bbs_yearbook_district_rice.csv": {
         "note": "Extracted by src/fetch/fetch_bbs_yearbooks.py from 13 editions (2012-2025) of the BBS Yearbook of Agricultural Statistics; PDF URLs and SHA-256 in bbs_yearbook_sources.csv",
@@ -91,15 +103,16 @@
       }
     }
   },
-  "run_date": "2026-12-10",
+  "run_date": "2026-12-17",
   "model_metrics": {
     "source": "src/model/train_model.py",
-    "generated_at": "2026-12-10",
-    "model": "Persistence (last observed yield, trend drift beyond one year) + XGBoost on weather anomalies",
-    "base": "persistence",
+    "generated_at": "2026-12-17",
+    "model": "Persistence with bounce-back (last observed yield + season average gain - a share of last year's change) + XGBoost on weather anomalies",
+    "base": "reverting",
     "cv_rmse_by_base": {
       "trend": 0.2486,
-      "persistence": 0.2337
+      "persistence": 0.2337,
+      "reverting": 0.2203
     },
     "observed_years": [
       2010,
@@ -114,68 +127,68 @@
       2025
     ],
     "train": {
-      "r2": 94.94,
-      "rmse": 0.2062,
-      "mae": 0.1444
+      "r2": 95.08,
+      "rmse": 0.2035,
+      "mae": 0.1446
     },
     "test": {
-      "r2": 93.16,
-      "rmse": 0.2246,
-      "mae": 0.1555
+      "r2": 93.44,
+      "rmse": 0.22,
+      "mae": 0.1512
     },
     "cv": {
-      "mean_r2": 92.98,
+      "mean_r2": 93.76,
       "folds": [
         {
           "fold": "Fold 1 (2016)",
           "val_year": 2016,
-          "r2": 97.74,
-          "rmse": 0.1341,
-          "mae": 0.0961
+          "r2": 98.55,
+          "rmse": 0.1073,
+          "mae": 0.0746
         },
         {
           "fold": "Fold 2 (2017)",
           "val_year": 2017,
-          "r2": 91.92,
-          "rmse": 0.2488,
-          "mae": 0.1914
+          "r2": 92.52,
+          "rmse": 0.2393,
+          "mae": 0.1836
         },
         {
           "fold": "Fold 3 (2018)",
           "val_year": 2018,
-          "r2": 95.67,
-          "rmse": 0.183,
-          "mae": 0.1164
+          "r2": 95.96,
+          "rmse": 0.1768,
+          "mae": 0.1116
         },
         {
           "fold": "Fold 4 (2019)",
           "val_year": 2019,
-          "r2": 90.59,
-          "rmse": 0.2681,
+          "r2": 90.97,
+          "rmse": 0.2627,
           "mae": 0.2065
         },
         {
           "fold": "Fold 5 (2020)",
           "val_year": 2020,
-          "r2": 88.72,
-          "rmse": 0.2971,
-          "mae": 0.1972
+          "r2": 90.02,
+          "rmse": 0.2795,
+          "mae": 0.1922
         },
         {
           "fold": "Fold 6 (2021)",
           "val_year": 2021,
-          "r2": 93.27,
-          "rmse": 0.2297,
-          "mae": 0.152
+          "r2": 94.52,
+          "rmse": 0.2072,
+          "mae": 0.1444
         }
       ]
     },
     "baselines": [
       {
         "name": "CropPred model",
-        "r2": 93.16,
-        "rmse": 0.2246,
-        "mae": 0.1555
+        "r2": 93.44,
+        "rmse": 0.22,
+        "mae": 0.1512
       },
       {
         "name": "District-season average",
@@ -197,24 +210,280 @@
       }
     ],
     "test_r2_by_season": {
-      "Aus": 77.19,
-      "Aman": 85.55,
-      "Boro": 59.32
+      "Aus": 78.59,
+      "Aman": 86.29,
+      "Boro": 60.44
     },
-    "test_anomaly_r2": 40.89,
-    "weather_weight": 0.25,
+    "test_anomaly_r2": 43.29,
+    "weather_weight": 0.0,
     "weather_weight_cv_rmse": {
-      "0.0": 0.2339,
-      "0.25": 0.2337,
-      "0.5": 0.2353,
-      "0.75": 0.2387,
-      "1.0": 0.2439
+      "0.0": 0.2203,
+      "0.25": 0.221,
+      "0.5": 0.2236,
+      "0.75": 0.2282,
+      "1.0": 0.2347
     },
     "kalman": {
       "gain": 0.35,
-      "cv_rmse_without": 0.2445,
-      "cv_rmse_with": 0.2719,
+      "cv_rmse_without": 0.2317,
+      "cv_rmse_with": 0.25,
       "applied": false
+    },
+    "production": {
+      "method": "Production = last observed area x CropPred yield",
+      "test_years": [
+        2022,
+        2025
+      ],
+      "baselines": [
+        {
+          "name": "CropPred (last year's area x CropPred yield)",
+          "n": 631,
+          "r2": 99.15,
+          "rmse_t": 20307,
+          "mae_t": 11694,
+          "wape_pct": 5.25,
+          "log_rmse": 0.1724
+        },
+        {
+          "name": "Last year's production",
+          "n": 631,
+          "r2": 99.11,
+          "rmse_t": 20778,
+          "mae_t": 12172,
+          "wape_pct": 5.46,
+          "log_rmse": 0.1739
+        },
+        {
+          "name": "3-year median area x CropPred yield",
+          "n": 631,
+          "r2": 98.97,
+          "rmse_t": 22406,
+          "mae_t": 13308,
+          "wape_pct": 5.97,
+          "log_rmse": 0.2168
+        }
+      ],
+      "test": {
+        "name": "CropPred (last year's area x CropPred yield)",
+        "n": 631,
+        "r2": 99.15,
+        "rmse_t": 20307,
+        "mae_t": 11694,
+        "wape_pct": 5.25,
+        "log_rmse": 0.1724
+      },
+      "area_test": {
+        "n": 631,
+        "r2": 99.56,
+        "wape_pct": 2.78,
+        "log_rmse": 0.1564
+      },
+      "test_wape_by_season": {
+        "Aman": 6.01,
+        "Aus": 12.81,
+        "Boro": 4.02
+      },
+      "national_test": [
+        {
+          "season": "Aman",
+          "year": 2022,
+          "actual_t": 15426395,
+          "pred_t": 15104274,
+          "error_pct": -2.09
+        },
+        {
+          "season": "Aman",
+          "year": 2023,
+          "actual_t": 16656262,
+          "pred_t": 15541624,
+          "error_pct": -6.69
+        },
+        {
+          "season": "Aman",
+          "year": 2024,
+          "actual_t": 16514454,
+          "pred_t": 16625781,
+          "error_pct": 0.67
+        },
+        {
+          "season": "Aus",
+          "year": 2022,
+          "actual_t": 2899410,
+          "pred_t": 3060357,
+          "error_pct": 5.55
+        },
+        {
+          "season": "Aus",
+          "year": 2023,
+          "actual_t": 2970157,
+          "pred_t": 2926045,
+          "error_pct": -1.49
+        },
+        {
+          "season": "Aus",
+          "year": 2024,
+          "actual_t": 2790184,
+          "pred_t": 3002549,
+          "error_pct": 7.61
+        },
+        {
+          "season": "Boro",
+          "year": 2022,
+          "actual_t": 20185943,
+          "pred_t": 20023768,
+          "error_pct": -0.8
+        },
+        {
+          "season": "Boro",
+          "year": 2023,
+          "actual_t": 20767623,
+          "pred_t": 20312624,
+          "error_pct": -2.19
+        },
+        {
+          "season": "Boro",
+          "year": 2024,
+          "actual_t": 21068368,
+          "pred_t": 20829308,
+          "error_pct": -1.13
+        },
+        {
+          "season": "Boro",
+          "year": 2025,
+          "actual_t": 21321988,
+          "pred_t": 21196713,
+          "error_pct": -0.59
+        }
+      ]
     }
+  },
+  "production_metrics": {
+    "method": "Production = last observed area x CropPred yield",
+    "test_years": [
+      2022,
+      2025
+    ],
+    "baselines": [
+      {
+        "name": "CropPred (last year's area x CropPred yield)",
+        "n": 631,
+        "r2": 99.15,
+        "rmse_t": 20307,
+        "mae_t": 11694,
+        "wape_pct": 5.25,
+        "log_rmse": 0.1724
+      },
+      {
+        "name": "Last year's production",
+        "n": 631,
+        "r2": 99.11,
+        "rmse_t": 20778,
+        "mae_t": 12172,
+        "wape_pct": 5.46,
+        "log_rmse": 0.1739
+      },
+      {
+        "name": "3-year median area x CropPred yield",
+        "n": 631,
+        "r2": 98.97,
+        "rmse_t": 22406,
+        "mae_t": 13308,
+        "wape_pct": 5.97,
+        "log_rmse": 0.2168
+      }
+    ],
+    "test": {
+      "name": "CropPred (last year's area x CropPred yield)",
+      "n": 631,
+      "r2": 99.15,
+      "rmse_t": 20307,
+      "mae_t": 11694,
+      "wape_pct": 5.25,
+      "log_rmse": 0.1724
+    },
+    "area_test": {
+      "n": 631,
+      "r2": 99.56,
+      "wape_pct": 2.78,
+      "log_rmse": 0.1564
+    },
+    "test_wape_by_season": {
+      "Aman": 6.01,
+      "Aus": 12.81,
+      "Boro": 4.02
+    },
+    "national_test": [
+      {
+        "season": "Aman",
+        "year": 2022,
+        "actual_t": 15426395,
+        "pred_t": 15104274,
+        "error_pct": -2.09
+      },
+      {
+        "season": "Aman",
+        "year": 2023,
+        "actual_t": 16656262,
+        "pred_t": 15541624,
+        "error_pct": -6.69
+      },
+      {
+        "season": "Aman",
+        "year": 2024,
+        "actual_t": 16514454,
+        "pred_t": 16625781,
+        "error_pct": 0.67
+      },
+      {
+        "season": "Aus",
+        "year": 2022,
+        "actual_t": 2899410,
+        "pred_t": 3060357,
+        "error_pct": 5.55
+      },
+      {
+        "season": "Aus",
+        "year": 2023,
+        "actual_t": 2970157,
+        "pred_t": 2926045,
+        "error_pct": -1.49
+      },
+      {
+        "season": "Aus",
+        "year": 2024,
+        "actual_t": 2790184,
+        "pred_t": 3002549,
+        "error_pct": 7.61
+      },
+      {
+        "season": "Boro",
+        "year": 2022,
+        "actual_t": 20185943,
+        "pred_t": 20023768,
+        "error_pct": -0.8
+      },
+      {
+        "season": "Boro",
+        "year": 2023,
+        "actual_t": 20767623,
+        "pred_t": 20312624,
+        "error_pct": -2.19
+      },
+      {
+        "season": "Boro",
+        "year": 2024,
+        "actual_t": 21068368,
+        "pred_t": 20829308,
+        "error_pct": -1.13
+      },
+      {
+        "season": "Boro",
+        "year": 2025,
+        "actual_t": 21321988,
+        "pred_t": 21196713,
+        "error_pct": -0.59
+      }
+    ]
   }
 }
