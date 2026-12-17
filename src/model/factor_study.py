@@ -16,7 +16,8 @@ Candidate blocks (built from data/raw; prices from the BBS yearbook price tables
 src/fetch/fetch_bbs_factors.py):
 * lags         last year's change, and last year's level vs the 3 years before
 * prices       log change of the own paddy price at the last harvest before planting
-               (Aus, Aman: Aman paddy; Boro: Boro paddy) and of the competing crop
+               (Aus: Aman paddy of the previous winter; Aman: Boro paddy harvested in
+               May of the same year; Boro: Boro paddy) and of the competing crop
                (Aus: jute; Boro: mean of wheat, maize, potato, mustard)
 * covid        planting decisions in 2020 (Aus, Aman 2020; Boro harvest 2021)
 * variety      last year's HYV (Aus, Aman) / hybrid (Boro) share of area and its change
@@ -109,7 +110,8 @@ def build_panel(labels, factors, prices):
             own.append(p("aman_paddy", cy - 1))
             comp.append(p("jute", cy - 1))
         elif s == "Aman":
-            own.append(p("aman_paddy", cy - 1))
+            # the Boro harvest (May of the planting year) is the latest known at planting
+            own.append(p("boro_paddy", cy - 1))
             comp.append(np.nan)
         else:
             own.append(p("boro_paddy", cy - 1))
@@ -224,9 +226,12 @@ def forward_select(df, blocks, y, score, key, base_cols=(), intercept=True, star
 
 
 def study(df):
-    df = df[(df["year"] >= FIRST_YEAR) & (df["area_ha"] >= MIN_AREA_HA)]
-    area_df = df[df["A1"].notna() & (df["A1"] >= MIN_AREA_HA)]
-    yield_df = df[df["Y1"].notna() & df["Y2"].notna()]
+    df = df[df["year"] >= FIRST_YEAR]
+    # Area: select on last year's area only, so a district whose area collapsed this
+    # year stays in (filtering on this year's area would drop the largest falls).
+    area_df = df[df["A1"].notna() & (df["A1"] >= MIN_AREA_HA) & (df["area_ha"] > 0)]
+    # Yield: this year's area must be large enough for a reliable crop-cut yield.
+    yield_df = df[(df["area_ha"] >= MIN_AREA_HA) & df["Y1"].notna() & df["Y2"].notna()]
 
     area_rows = [{"factor": "Last year's area (no factors)", "block": "persistence",
                   "cv": area_score(_run(area_df, CV_YEARS, [], "dA", intercept=False)),

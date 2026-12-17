@@ -37,4 +37,5 @@ def test_status_without_weather(tmp_path, monkeypatch):
     result = eh.evaluate()
     assert result["status"] == "awaiting_weather"
     assert {b["name"] for b in result["baselines_no_weather"]} == {
-        "District-season average", "Trend only (no weather)", "Last year's yield"}
+        "District-season average", "Trend only (no weather)", "Last year's yield",
+            "Last year's yield + season drift"}

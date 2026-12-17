@@ -411,7 +411,7 @@ export default function Dashboard() {
                   <div className="text-sm text-slate-300 leading-relaxed flex flex-col gap-3 mt-2">
                     <p>
                       Cross-validation gave the weather model a weight of <strong className="text-white">0</strong>: on the
-                      current labels it did not improve on the base without weather, so the predictions shown are the base (last year&apos;s yield adjusted for bounce-back and trend).
+                      current labels it did not improve on the base without weather, so the predictions shown are the base (a smoothed level of recent official yields plus the yearly gain).
                     </p>
                     {yieldsSimulated && (
                       <p className="text-amber-200">
