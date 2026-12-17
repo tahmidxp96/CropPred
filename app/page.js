@@ -311,15 +311,28 @@ export default function Dashboard() {
 
                   <div className="bg-[#090d16] border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
                     <div>
-                      <span className="text-xs uppercase tracking-wider text-slate-300 font-semibold block">Rice area</span>
+                      <span className="text-xs uppercase tracking-wider text-slate-300 font-semibold block">Production</span>
                       <span className="text-3xl font-extrabold text-white mt-1 block">
-                        {record.area_ha.toLocaleString()} <span className="text-sm font-medium text-slate-300">ha</span>
+                        {record.observed && record.production_mt != null ? (
+                          <>{Math.round(record.production_mt).toLocaleString()} <span className="text-sm font-medium text-slate-300">t</span></>
+                        ) : record.pred_production_mt != null ? (
+                          <>{Math.round(record.pred_production_mt).toLocaleString()} <span className="text-sm font-medium text-slate-300">t (forecast)</span></>
+                        ) : (
+                          <span className="text-amber-300 text-lg font-semibold italic">Not available</span>
+                        )}
                       </span>
-                      {!record.observed && <span className="text-xs text-slate-400">median of the last 3 observed years</span>}
+                      {!record.observed && record.prod_low != null && (
+                        <span className="text-xs text-slate-400">
+                          {Math.round(record.prod_low).toLocaleString()} to {Math.round(record.prod_high).toLocaleString()} t (10–90%)
+                        </span>
+                      )}
+                      {record.observed && record.pred_production_mt != null && (
+                        <span className="text-xs text-slate-400">model: {Math.round(record.pred_production_mt).toLocaleString()} t</span>
+                      )}
                     </div>
                     <div className="mt-3 flex justify-between pt-2 border-t border-slate-800 text-xs text-slate-300 font-mono">
-                      <span>Est. production</span>
-                      <span className="text-slate-100 font-bold">{Math.round(record.area_ha * record.pred_yield_mtha).toLocaleString()} t</span>
+                      <span>{record.observed ? "Rice area" : "Area (last observed year)"}</span>
+                      <span className="text-slate-100 font-bold">{Math.round(record.area_ha).toLocaleString()} ha</span>
                     </div>
                   </div>
                 </div>
@@ -398,7 +411,7 @@ export default function Dashboard() {
                   <div className="text-sm text-slate-300 leading-relaxed flex flex-col gap-3 mt-2">
                     <p>
                       Cross-validation gave the weather model a weight of <strong className="text-white">0</strong>: on the
-                      current labels it made predictions worse than the trend alone, so the predictions shown are the trend.
+                      current labels it did not improve on the base without weather, so the predictions shown are the base (last year&apos;s yield adjusted for bounce-back and trend).
                     </p>
                     {yieldsSimulated && (
                       <p className="text-amber-200">

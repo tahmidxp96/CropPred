@@ -11,6 +11,8 @@ Steps
 
 Reads  data/processed/features.csv
 Writes model/yield_model.joblib and the `model_metrics` block of public/data/summary.json
+(including `model_metrics.production`: production = last observed area x yield, scored
+on the same held-out years; see production_model.py)
 
 Usage: python -m src.model.train_model
 """
@@ -23,11 +25,18 @@ import numpy as np
 import pandas as pd
 
 from src.features import SEASONS
+from src.model import production_model
 from src.model.yield_model import BASES, TrendAnomalyModel
 
 FEATURES = "data/processed/features.csv"
 MODEL_PATH = "model/yield_model.joblib"
 SUMMARY_PATH = "public/data/summary.json"
+
+BASE_NAMES = {
+    "trend": "Linear trend per district and season",
+    "persistence": "Persistence (last observed yield, trend drift beyond one year)",
+    "reverting": "Persistence with bounce-back (last observed yield + season average gain - a share of last year's change)",
+}
 
 TRAIN_END_YEAR = 2021   # later observed years (2022-2025) are the held-out test set
 FIRST_CV_YEAR = 2016    # CV folds validate on FIRST_CV_YEAR .. TRAIN_END_YEAR (>= 6 training years each)
@@ -168,8 +177,7 @@ def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV
     metrics = {
         "source": "src/model/train_model.py",
         "generated_at": datetime.date.today().isoformat(),
-        "model": ("Persistence (last observed yield, trend drift beyond one year)" if base == "persistence"
-                  else "Linear trend per district and season") + " + XGBoost on weather anomalies",
+        "model": BASE_NAMES[base] + " + XGBoost on weather anomalies",
         "base": base,
         "cv_rmse_by_base": {b: round(v[0], 4) for b, v in cv_by_base.items()},
         "observed_years": [int(observed_years[0]), int(observed_years[-1])],
@@ -189,7 +197,8 @@ def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV
         "kalman": kalman,
     }
     metrics["test"].pop("name")
-    return final, metrics, residuals, heldout.reset_index(drop=True)
+    metrics["production"], prod_residuals = production_model.evaluate(train, test, heldout, test_pred)
+    return final, metrics, (residuals, prod_residuals), heldout.reset_index(drop=True)
 
 
 def write_metrics(metrics, path=SUMMARY_PATH):
@@ -208,7 +217,7 @@ def main():
     if not os.path.exists(FEATURES):
         raise FileNotFoundError(f"{FEATURES} not found. Run python -m src.process.build_features first.")
     df = pd.read_csv(FEATURES)
-    final, metrics, residuals, heldout = train_and_evaluate(df)
+    final, metrics, (residuals, prod_residuals), heldout = train_and_evaluate(df)
 
     print(f"Base chosen by CV: {metrics['base']} {metrics['cv_rmse_by_base']}")
     print(f"Weather weight chosen by CV: {metrics['weather_weight']}  (CV RMSE by weight: {metrics['weather_weight_cv_rmse']})")
@@ -218,11 +227,16 @@ def main():
         print(f"  {row['name']:<28} R² {row['r2']:6.2f}%  RMSE {row['rmse']:.4f}  MAE {row['mae']:.4f}")
     print(f"  R² by season: {metrics['test_r2_by_season']}  anomaly R²: {metrics['test_anomaly_r2']}%")
     print(f"Kalman correction: {metrics['kalman']}")
+    print("Production, held-out test years (district-season tonnes):")
+    for row in metrics["production"]["baselines"]:
+        print(f"  {row['name']:<46} R² {row['r2']:6.2f}%  WAPE {row['wape_pct']:5.2f}%  RMSE {row['rmse_t']:>7,} t")
+    print(f"  Area (last observed year): WAPE {metrics['production']['area_test']['wape_pct']}%")
 
     os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
     joblib.dump({
         "model": final,
         "residuals_by_season": residuals,
+        "production_log_residuals_by_season": prod_residuals,
         "heldout_predictions": heldout,
         "train_end_year": TRAIN_END_YEAR,
         "kalman": metrics["kalman"],

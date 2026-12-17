@@ -1,9 +1,9 @@
-# CropPred: district rice yield estimates for Bangladesh
+# CropPred: district rice yield and production estimates for Bangladesh
 
 [![Deploy static content to Pages](https://github.com/tahmidxp96/CropPred/actions/workflows/deploy.yml/badge.svg)](https://github.com/tahmidxp96/CropPred/actions/workflows/deploy.yml)
 [![Live Site](https://img.shields.io/badge/Visit_Live_Page-Github-pages)](https://tahmidxp96.github.io/CropPred/)
 
-CropPred estimates rice yields for Bangladesh's 64 districts and three seasons (Aus, Aman, Boro) from NASA POWER weather, and publishes the results as a static Next.js site on GitHub Pages.
+CropPred estimates rice yield and production for Bangladesh's 64 districts and three seasons (Aus, Aman, Boro) and publishes the results as a static Next.js site on GitHub Pages. Production is forecast area × forecast yield. Candidate drivers (prices, COVID, variety mix, competing rabi crops, weather) are tested out of sample and kept only if they help; see [docs/PRODUCTION_AND_FACTORS.md](docs/PRODUCTION_AND_FACTORS.md).
 
 > **Data.** Yields are the district Aus, Aman and Boro estimates from the BBS *Yearbook of
 > Agricultural Statistics* (editions 2012–2025, harvest years 2010–2025), extracted by
@@ -15,14 +15,16 @@ CropPred estimates rice yields for Bangladesh's 64 districts and three seasons (
 ## How it works
 
 ```
-yield(district, season, year) = base(district, season, year) + w × weather_effect(season anomalies)
+yield(district, season, year)      = base(district, season, year) + w × weather_effect(season anomalies)
+production(district, season, year) = last observed area × yield
 ```
 
 1. **Seasonal weather.** Monthly NASA POWER data at each district centroid is aggregated over each season's months: Aus April–August, Aman July–December, Boro the previous December to May. Derived indicators include growing degree days, day-night temperature range, Hargreaves-Samani potential evapotranspiration, and flood/drought threshold indices.
-2. **Base.** Either a straight trend line per district and season, or persistence: the most recent observed yield, drifting with the district trend beyond one year. Rolling cross-validation on the training years picks one. On the BBS yields it picks persistence, because yields rose faster than the trend in 2022–2024.
+2. **Base.** One of three, picked by rolling cross-validation on the training years: a straight trend line per district and season; persistence (the most recent observed yield, drifting with the district trend beyond one year); or persistence with bounce-back, which adds the season's average yearly gain and takes back part of last year's change, because yields recover after a bad year and give back part of a jump. On the BBS yields CV picks bounce-back (CV RMSE 0.2203, persistence 0.2337, trend 0.2486).
 3. **Weather effect.** XGBoost on each season's weather expressed as an anomaly from that district's own climatology, fitted to what the base leaves unexplained.
-4. **Weight.** `w` is chosen from {0, 0.25, 0.5, 0.75, 1} by rolling cross-validation (2016–2021). On the BBS yields it is 0.25.
-5. **Forecasts.** The model is refit on all observed years. Seasons with real weather but no yield yet (Aus and Aman 2025) are nowcasts. Later years extend the base and apply every past weather year in turn (analog years); the median is shown with a 10–90% band built from held-out errors. No random noise is injected.
+4. **Weight.** `w` is chosen from {0, 0.25, 0.5, 0.75, 1} by rolling cross-validation (2016–2021). With the bounce-back base it is 0 (CV RMSE 0.2203 vs 0.2210 at 0.25): the weather model no longer adds anything.
+5. **Area and production.** Area is forecast as the district-season's last observed area. Nothing tested beat it: last harvest's paddy, jute and rabi-crop prices, the 2020 COVID season, HYV/hybrid share, competing wheat, maize, potato, tobacco and mustard area, recent trends, and the 3-year median the site used before. Production = area × yield, with a 10–90% band from held-out production errors.
+6. **Forecasts.** The model is refit on all observed years. Seasons with real weather but no yield yet (Aus and Aman 2025) are nowcasts. Later years extend the base and apply every past weather year in turn (analog years); the median is shown with a 10–90% band built from held-out errors. No random noise is injected.
 
 An error-feedback ("Kalman-style") correction is tested on out-of-fold errors and applied only if it lowers CV error. It currently does not.
 
@@ -32,12 +34,22 @@ Trained on harvest years 2010–2021 and scored on held-out 2022–2025 (632 dis
 
 | Predictor | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred model (persistence + 0.25 × weather) | 93.16 | 0.225 | 0.156 |
+| CropPred model (bounce-back base, w = 0) | 93.44 | 0.220 | 0.151 |
 | Last year's yield | 92.94 | 0.228 | 0.160 |
 | Trend only, no weather | 87.70 | 0.301 | 0.229 |
 | District-season average | 67.58 | 0.489 | 0.414 |
 
-Within a season, R² is 77% for Aus, 86% for Aman and 59% for Boro, and the anomaly R² is 41%. Most of the skill comes from persistence. Weather lowers RMSE by 1.6% against the same base without weather, and the gain is consistent: 84% of districts improve and the district-bootstrap CI excludes zero. The earlier headline of 97.67% was measured on simulated labels; see [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md).
+Within a season, R² is 79% for Aus, 86% for Aman and 60% for Boro, and the anomaly R² is 43%. The previous model (persistence + 0.25 × weather) scored RMSE 0.225 on the same years. With the bounce-back base, weather no longer lowers the error (test RMSE 0.2204 with w = 0.25 vs 0.2200 without): the weather gain reported before mostly captured the same recovery after a bad year. The earlier headline of 97.67% was measured on simulated labels; see [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md).
+
+**Production**, same held-out years:
+
+| Predictor | WAPE (%) | RMSE (t) |
+| --- | --- | --- |
+| CropPred (last year's area × CropPred yield) | 5.25 | 20,307 |
+| Last year's production | 5.46 | 20,778 |
+| 3-year median area × CropPred yield | 5.97 | 22,406 |
+
+WAPE is the share of total production missed, summed over district-seasons (Aus 12.8%, Aman 6.0%, Boro 4.0%). National season totals are within −6.7% to +7.6%, Boro within ±2.2%. Factor-by-factor results are in [docs/PRODUCTION_AND_FACTORS.md](docs/PRODUCTION_AND_FACTORS.md) and on the Performance page.
 
 ## Second test: older district table (2005–2014)
 
@@ -45,12 +57,12 @@ A smaller, older real set is the supplied 2005–2014 district table (`data/raw/
 
 | Predictor, test 2013–2014 | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred model (CV picked persistence, w = 0.25) | 84.85 | 0.320 | 0.219 |
+| CropPred model (CV picked bounce-back, w = 0) | 84.16 | 0.327 | 0.228 |
 | Trend only | 85.86 | 0.309 | 0.245 |
 | Last year's yield | 85.36 | 0.313 | 0.212 |
 | District-season average | 81.45 | 0.354 | 0.301 |
 
-**On this older set weather still does not help.** Cross-validation on 2009–2012 prefers persistence (CV RMSE 0.274 vs 0.311 for the trend) and w = 0.25, but on 2013–2014 the trend line does best. Caveats: only 16 districts and 8 training years, centroid weather, some rows may be greater-district totals, and the table does not say whether `Year` is calendar or fiscal.
+**On this older set weather still does not help.** Cross-validation on 2009–2012 prefers the bounce-back base by a hair (CV RMSE 0.2737 vs 0.2739 for persistence and 0.311 for the trend) and w = 0, but on 2013–2014 the trend line does best. Caveats: only 16 districts and 8 training years, centroid weather, some rows may be greater-district totals, and the table does not say whether `Year` is calendar or fiscal.
 
 The 2004–2014 weather (`data/raw/nasa_weather_2004_2014.csv`) was fetched with:
 
@@ -87,8 +99,11 @@ make pipeline
 
 ```bash
 make fetch-yields   # downloads the yearbook PDFs to data/external/ (needs poppler's pdftotext)
+make fetch-factors  # HYV/hybrid share, wheat, potato, maize, tobacco, mustard by district; national crop prices
 make pipeline
 ```
+
+`src/fetch/fetch_bbs_factors.py` reads the same PDFs for the factor tests: it writes `data/raw/bbs_district_factors.csv` and `data/raw/bbs_national_prices.csv` (every printed price row with its edition, table and label; year labels that later editions print one column late are realigned by overlap with earlier editions).
 
 `src/fetch/fetch_bbs_yearbooks.py` reads each edition's Total Aus, Total Aman and Total Boro district tables. It keeps the revised figure when two editions report a year, and drops records whose area, yield and production disagree with each other. It writes `data/raw/bbs_yearbook_district_rice.csv` (every extracted record with its edition), `data/raw/bbs_yearbook_sources.csv` (PDF URLs and SHA-256) and `data/raw/bbs_crop_yield.csv` (the labels). Another digitized table can still be imported with `python -m src.fetch.import_bbs <csv>`.
 
@@ -118,8 +133,11 @@ src/
   fetch/import_bbs.py         Import real district yields
   fetch/fetch_bbs_yearbooks.py  District yields from the BBS yearbook PDFs
   process/build_features.py   Join yields and seasonal weather
-  model/yield_model.py        Base (trend or persistence) + weather-anomaly model
-  model/train_model.py        CV, baselines, test scores, final fit
+  fetch/fetch_bbs_factors.py  Variety mix, competing crops, crop prices from the BBS yearbooks
+  model/yield_model.py        Base (trend, persistence or bounce-back) + weather-anomaly model
+  model/production_model.py   Area forecast (last observed area), production = area x yield, scores
+  model/factor_study.py       Out-of-sample tests of every candidate area and yield driver
+  model/train_model.py        CV, baselines, test scores (yield and production), final fit
   model/export_frontend_data.py, export_performance_data.py   Site JSON
   utils/manifest.py           Source and checksum of raw files
 data/raw/                     Committed input snapshot + MANIFEST.json
@@ -134,7 +152,7 @@ tests/                        pytest
 
 ## Data sources
 
-1. **Yields:** Bangladesh Bureau of Statistics, *Yearbook of Agricultural Statistics*, editions 2012–2025 ([BBS page](https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf)). Cross-checked against the BRRI-compiled panel on Mendeley Data (doi:10.17632/h94z4ftts2.1).
+1. **Yields, area, production, variety mix, competing crops and crop prices:** Bangladesh Bureau of Statistics, *Yearbook of Agricultural Statistics*, editions 2012–2025 ([BBS page](https://bbs.gov.bd/pages/static-pages/6922e0d6933eb65569e28cbf)). Cross-checked against the BRRI-compiled panel on Mendeley Data (doi:10.17632/h94z4ftts2.1).
 2. **NASA POWER** monthly point API (community AG): T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M, ALLSKY_SFC_PAR_TOT, GWETTOP, GWETROOT, WS2M, TS, EVLAND, T2MDEW, QV2M, ALLSKY_SFC_SW_DWN, WS50M.
 3. **National reference:** BBS national totals (sum of the district estimates). `src/fetch/fetch_fao.py` can add FAOSTAT where that API is reachable.
 4. **NOAA CPC Oceanic Niño Index** (collected, not used by the model).

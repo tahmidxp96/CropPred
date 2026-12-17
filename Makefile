@@ -2,15 +2,20 @@
 PYTHON ?= python3
 PY ?= $(PYTHON)
 
-.PHONY: pipeline features train export historical fetch fetch-yields test check-reproducible
+.PHONY: pipeline features train factors export historical fetch fetch-yields fetch-factors test check-reproducible
 
-pipeline: features train export historical
+pipeline: features train factors export historical
 
 features:
 	$(PY) -m src.process.build_features
 
 train:
 	$(PY) -m src.model.train_model
+
+# Out-of-sample tests of prices, COVID, variety mix, competing crops and lags for
+# area and yield (writes public/data/factor_tests.json).
+factors:
+	$(PY) -m src.model.factor_study
 
 export:
 	$(PY) -m src.model.export_frontend_data
@@ -27,6 +32,11 @@ fetch:
 # (downloads the PDFs into data/external/, needs poppler's pdftotext).
 fetch-yields:
 	$(PY) -m src.fetch.fetch_bbs_yearbooks
+
+# HYV/hybrid rice area, wheat, potato, maize, tobacco and mustard by district, and
+# national crop prices, from the same yearbooks.
+fetch-factors:
+	$(PY) -m src.fetch.fetch_bbs_factors
 
 test:
 	$(PY) -m pytest

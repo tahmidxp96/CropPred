@@ -94,7 +94,11 @@ export default function DataExplorer() {
         { key: "pred_low", label: "Low 10% (t/ha)", align: "right", num: true },
         { key: "pred_high", label: "High 90% (t/ha)", align: "right", num: true },
         { key: "pred_kind", label: "Prediction type", align: "left" },
-        { key: "trend_yield_mtha", label: "Trend (t/ha)", align: "right", num: true },
+        { key: "production_mt", label: "Observed production (t)", align: "right", num: true },
+        { key: "pred_production_mt", label: "Predicted production (t)", align: "right", num: true },
+        { key: "prod_low", label: "Production low 10% (t)", align: "right", num: true },
+        { key: "prod_high", label: "Production high 90% (t)", align: "right", num: true },
+        { key: "trend_yield_mtha", label: "Base (t/ha)", align: "right", num: true },
         { key: "weather_effect", label: "Weather effect", align: "right", num: true },
         { key: "temp_c", label: "Temp (°C)", align: "right", num: true },
         { key: "rain_mm", label: "Rain (mm)", align: "right", num: true },
@@ -433,7 +437,7 @@ export default function DataExplorer() {
                           
                           // Format number display
                           if (col.num && typeof val === "number") {
-                            if (col.key === "area_ha" || col.key === "production_mt") {
+                            if (["area_ha", "production_mt", "pred_production_mt", "prod_low", "prod_high"].includes(col.key)) {
                               val = Math.round(val).toLocaleString();
                             } else {
                               val = val.toFixed(2);
