@@ -1,0 +1,369 @@
+{
+  "source": "src/model/factor_study.py",
+  "cv_years": [
+    2016,
+    2021
+  ],
+  "min_cv_gain_pct": 1.0,
+  "test_years": [
+    2022,
+    2025
+  ],
+  "area": {
+    "rows": [
+      {
+        "factor": "Last year's area (no factors)",
+        "block": "persistence",
+        "cv": {
+          "log_rmse": 0.2054,
+          "area_wape_pct": 5.87
+        },
+        "test": {
+          "log_rmse": 0.1598,
+          "area_wape_pct": 2.79
+        },
+        "kept": true
+      },
+      {
+        "factor": "Last year's area + season average change",
+        "block": "drift",
+        "cv": {
+          "log_rmse": 0.2092,
+          "area_wape_pct": 5.99
+        },
+        "test": {
+          "log_rmse": 0.1603,
+          "area_wape_pct": 2.83
+        },
+        "kept": false
+      },
+      {
+        "factor": "Last year's change and distance from the 3-year average",
+        "block": "lags",
+        "cv": {
+          "log_rmse": 0.2132,
+          "area_wape_pct": 6.26
+        },
+        "test": {
+          "log_rmse": 0.1609,
+          "area_wape_pct": 3.09
+        },
+        "kept": false
+      },
+      {
+        "factor": "Last harvest's paddy price change and competing-crop price change",
+        "block": "prices",
+        "cv": {
+          "log_rmse": 0.2048,
+          "area_wape_pct": 6.06
+        },
+        "test": {
+          "log_rmse": 0.1662,
+          "area_wape_pct": 3.27
+        },
+        "kept": false
+      },
+      {
+        "factor": "2020 (COVID) planting season",
+        "block": "covid",
+        "cv": {
+          "log_rmse": 0.2081,
+          "area_wape_pct": 5.94
+        },
+        "test": {
+          "log_rmse": 0.1583,
+          "area_wape_pct": 2.81
+        },
+        "kept": false
+      },
+      {
+        "factor": "Last year's HYV/hybrid share and its change",
+        "block": "variety",
+        "cv": {
+          "log_rmse": 0.212,
+          "area_wape_pct": 6.21
+        },
+        "test": {
+          "log_rmse": 0.1642,
+          "area_wape_pct": 3.56
+        },
+        "kept": false
+      },
+      {
+        "factor": "Last year's change in wheat, maize, potato, tobacco and mustard area (Boro)",
+        "block": "competition",
+        "cv": {
+          "log_rmse": 0.2095,
+          "area_wape_pct": 6.01
+        },
+        "test": {
+          "log_rmse": 0.1603,
+          "area_wape_pct": 2.84
+        },
+        "kept": false
+      }
+    ],
+    "forward_selection": []
+  },
+  "yield": {
+    "rows": [
+      {
+        "factor": "Last year's yield (no factors)",
+        "block": "persistence",
+        "cv": {
+          "rmse_tha": 0.2342
+        },
+        "test": {
+          "rmse_tha": 0.2283
+        },
+        "kept": false
+      },
+      {
+        "factor": "Bounce-back base: season average gain + share of last year's change",
+        "block": "reverting",
+        "cv": {
+          "rmse_tha": 0.2224
+        },
+        "test": {
+          "rmse_tha": 0.2182
+        },
+        "kept": true
+      },
+      {
+        "factor": "Last harvest's paddy price change and competing-crop price change (on the bounce-back base)",
+        "block": "prices",
+        "cv": {
+          "rmse_tha": 0.2267
+        },
+        "test": {
+          "rmse_tha": 0.2187
+        },
+        "kept": false
+      },
+      {
+        "factor": "2020 (COVID) planting season (on the bounce-back base)",
+        "block": "covid",
+        "cv": {
+          "rmse_tha": 0.2228
+        },
+        "test": {
+          "rmse_tha": 0.2184
+        },
+        "kept": false
+      },
+      {
+        "factor": "Last year's HYV/hybrid share and its change (on the bounce-back base)",
+        "block": "variety",
+        "cv": {
+          "rmse_tha": 0.224
+        },
+        "test": {
+          "rmse_tha": 0.2261
+        },
+        "kept": false
+      },
+      {
+        "factor": "Last year's change in wheat, maize, potato, tobacco and mustard area (Boro) (on the bounce-back base)",
+        "block": "competition",
+        "cv": {
+          "rmse_tha": 0.2226
+        },
+        "test": {
+          "rmse_tha": 0.2182
+        },
+        "kept": false
+      },
+      {
+        "factor": "Last year's area change (on the bounce-back base)",
+        "block": "area_change",
+        "cv": {
+          "rmse_tha": 0.2232
+        },
+        "test": {
+          "rmse_tha": 0.2181
+        },
+        "kept": false
+      }
+    ],
+    "forward_selection": []
+  },
+  "same_year": {
+    "boro_area_vs_rabi_crop_area": {
+      "all rabi crops": {
+        "n": 876,
+        "r": -0.022
+      },
+      "wheat": {
+        "n": 776,
+        "r": -0.022
+      },
+      "maize": {
+        "n": 687,
+        "r": 0.079
+      },
+      "potato": {
+        "n": 876,
+        "r": -0.008
+      },
+      "tobacco": {
+        "n": 257,
+        "r": 0.022
+      },
+      "mustard": {
+        "n": 520,
+        "r": 0.001
+      }
+    },
+    "yield_change_vs_modern_variety_share_change": {
+      "Aus": {
+        "n": 759,
+        "r": 0.438
+      },
+      "Aman": {
+        "n": 817,
+        "r": 0.119
+      },
+      "Boro": {
+        "n": 801,
+        "r": 0.175
+      }
+    }
+  },
+  "national_rabi_area_ha": [
+    {
+      "crop_year": 2010,
+      "boro": 4770337,
+      "maize": null,
+      "mustard": null,
+      "potato": 456144,
+      "tobacco": null,
+      "wheat": 367294
+    },
+    {
+      "crop_year": 2011,
+      "boro": 4810025,
+      "maize": null,
+      "mustard": null,
+      "potato": 426244,
+      "tobacco": null,
+      "wheat": 351838
+    },
+    {
+      "crop_year": 2012,
+      "boro": 4335625,
+      "maize": 174706,
+      "mustard": 23102,
+      "potato": 444133,
+      "tobacco": 13347,
+      "wheat": 416522
+    },
+    {
+      "crop_year": 2013,
+      "boro": 4790309,
+      "maize": 307006,
+      "mustard": 112847,
+      "potato": 462033,
+      "tobacco": 42788,
+      "wheat": 429606
+    },
+    {
+      "crop_year": 2014,
+      "boro": 4840224,
+      "maize": 325451,
+      "mustard": 10207,
+      "potato": 471015,
+      "tobacco": 51477,
+      "wheat": 436817
+    },
+    {
+      "crop_year": 2015,
+      "boro": 4772576,
+      "maize": 334832,
+      "mustard": null,
+      "potato": 475486,
+      "tobacco": 46265,
+      "wheat": 444805
+    },
+    {
+      "crop_year": 2016,
+      "boro": 4475879,
+      "maize": 389713,
+      "mustard": null,
+      "potato": 499724,
+      "tobacco": 45850,
+      "wheat": 415339
+    },
+    {
+      "crop_year": 2017,
+      "boro": 4859367,
+      "maize": 400407,
+      "mustard": 307511,
+      "potato": 477398,
+      "tobacco": 42599,
+      "wheat": 351210
+    },
+    {
+      "crop_year": 2018,
+      "boro": 4788276,
+      "maize": 445108,
+      "mustard": 270024,
+      "potato": 457596,
+      "tobacco": 57073,
+      "wheat": 330311
+    },
+    {
+      "crop_year": 2019,
+      "boro": 4762131,
+      "maize": 471700,
+      "mustard": 309121,
+      "potato": 461315,
+      "tobacco": 9191,
+      "wheat": 332272
+    },
+    {
+      "crop_year": 2020,
+      "boro": 4786997,
+      "maize": 479817,
+      "mustard": 329531,
+      "potato": 468678,
+      "tobacco": 40307,
+      "wheat": 312470
+    },
+    {
+      "crop_year": 2021,
+      "boro": 4814564,
+      "maize": 479993,
+      "mustard": 330724,
+      "potato": 464009,
+      "tobacco": 40624,
+      "wheat": 314868
+    },
+    {
+      "crop_year": 2022,
+      "boro": 4852290,
+      "maize": 477774,
+      "mustard": 383090,
+      "potato": 455526,
+      "tobacco": 37522,
+      "wheat": 323825
+    },
+    {
+      "crop_year": 2023,
+      "boro": 4877769,
+      "maize": 496224,
+      "mustard": 462987,
+      "potato": 456975,
+      "tobacco": 40914,
+      "wheat": 297340
+    },
+    {
+      "crop_year": 2024,
+      "boro": 4889032,
+      "maize": 538751,
+      "mustard": 455582,
+      "potato": 494913,
+      "tobacco": 43296,
+      "wheat": 237745
+    }
+  ]
+}

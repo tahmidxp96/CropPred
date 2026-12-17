@@ -144,12 +144,19 @@ def parse_numbers(s):
     return [float(x.replace(",", "")) for x in re.findall(NUM, s)]
 
 
-def extract_edition(edition, lines):
-    """Rows from the three Total tables of one yearbook edition."""
+def extract_edition(edition, lines, headers=None, required=True):
+    """Rows from the three Total tables of one yearbook edition.
+
+    `headers` maps a label (stored in the `season` column) to the regex of its table
+    header; other tables with the same layout (HYV Aus, hybrid Boro, wheat, potato) are
+    read by src/fetch/fetch_bbs_factors.py. With required=False a missing table is skipped.
+    """
     rows = []
-    for season, header in TOTAL_HEADER.items():
+    for season, header in (headers or TOTAL_HEADER).items():
         starts = [i for i, l in enumerate(lines) if header.search(l)]
         if not starts:
+            if not required:
+                continue
             raise RuntimeError(f"{edition} {season}: Total table not found")
         seen = {}
         for start in starts:
