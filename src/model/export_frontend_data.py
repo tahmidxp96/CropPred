@@ -7,6 +7,9 @@
 * Weather years after the last fully observed year without a yield (Aus and Aman 2025;
   Boro 2025 is observed): a nowcast from that year's real
   weather ("nowcast").
+* Area and production: the predicted area is the last observed area of the district-
+  season (production_model.py); predicted production = predicted area x predicted
+  yield, with a 10th-90th percentile band from held-out production errors.
 * Later years: a scenario forecast. The trend is extended, and the weather effect is
   computed for every past weather year (analog years). The point is the median and the
   band is the 10th-90th percentile after adding the model's held-out errors ("forecast").
@@ -25,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from src.features import SEASONAL_FEATURES, division_of
+from src.model.production_model import area_forecast
 from src.utils.coordinates import DISTRICT_COORDINATES
 from src.utils.manifest import load_manifest
 
@@ -34,7 +38,6 @@ WEATHER = "data/processed/weather_seasonal.csv"
 OUT = "public/data"
 FORECAST_END_YEAR = 2029
 INTERVAL = (10, 90)
-AREA_YEARS = 3  # forecast area = median of the last AREA_YEARS observed years
 
 DISPLAY_WEATHER = {
     "season_temp_c": ("temp_c", 1),
@@ -74,6 +77,10 @@ def observed_rows(features, bundle):
     df["pred_kind"] = np.where(np.isnan(held), "fitted", "out_of_sample")
     df["pred_low"] = np.nan
     df["pred_high"] = np.nan
+    df["pred_area_ha"], _ = area_forecast(df, features)
+    df["pred_production_mt"] = df["pred_area_ha"] * df["pred"]
+    df["prod_low"] = np.nan
+    df["prod_high"] = np.nan
     return df
 
 
@@ -87,8 +94,8 @@ def future_rows(features, weather, bundle):
     last_obs = bundle["last_observed_year"]
     residuals = bundle["residuals_by_season"]
 
-    recent = features[features["year"] > last_obs - AREA_YEARS]
-    area = recent.groupby(["district", "season"])["area_ha"].median()
+    prod_res = bundle["production_log_residuals_by_season"]
+    last_area = features.sort_values("year").groupby(["district", "season"])[["area_ha", "year"]].last()
 
     rows = []
     weather_years = sorted(weather["year"].unique())
@@ -135,7 +142,18 @@ def future_rows(features, weather, bundle):
 
     fut = pd.concat(rows, ignore_index=True)
     fut["division"] = fut["district"].map(division_of)
-    fut["area_ha"] = [area.get(k, np.nan) for k in zip(fut["district"], fut["season"])]
+    keys = list(zip(fut["district"], fut["season"]))
+    fut["pred_area_ha"] = [last_area["area_ha"].get(k, np.nan) for k in keys]
+    fut["pred_production_mt"] = fut["pred_area_ha"] * fut["pred"]
+    lo, hi = [], []
+    for k, season, year, p in zip(keys, fut["season"], fut["year"], fut["pred_production_mt"]):
+        h = year - last_area["year"].get(k, year - 1)
+        ql, qh = np.percentile(np.asarray(prod_res[season]) * np.sqrt(max(h, 1)), INTERVAL)
+        lo.append(p * np.exp(ql))
+        hi.append(p * np.exp(qh))
+    fut["prod_low"], fut["prod_high"] = lo, hi
+    fut["area_ha"] = fut["pred_area_ha"]  # shown as the area on the forecast cards
+    fut["production_mt"] = np.nan
     fut["yield_mtha"] = np.nan
     return fut
 
@@ -153,6 +171,11 @@ def yield_records(df):
             "season": row["season"],
             "observed": observed,
             "area_ha": r(row["area_ha"], 1),
+            "production_mt": r(row["production_mt"], 0) if observed else None,
+            "pred_area_ha": r(row["pred_area_ha"], 0),
+            "pred_production_mt": r(row["pred_production_mt"], 0),
+            "prod_low": r(row["prod_low"], 0),
+            "prod_high": r(row["prod_high"], 0),
             "yield_mtha": r(row["yield_mtha"]) if observed else None,
             "pred_yield_mtha": r(row["pred"]),
             "pred_low": r(row["pred_low"]),
@@ -280,6 +303,7 @@ def main():
         "data_sources": data_sources(),
         "run_date": datetime.date.today().isoformat(),
         "model_metrics": metrics,
+        "production_metrics": metrics.get("production"),
     }
     with open(summary_path, "w") as f:
         json.dump(summary, f, indent=2)

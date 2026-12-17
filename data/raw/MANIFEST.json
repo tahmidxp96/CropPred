@@ -5,6 +5,18 @@
     "sha256": "921427e76abede5f0a65239ac960571ef14e5ab7edc8c4e8cc5447d07d3fd08e",
     "source": "BBS"
   },
+  "bbs_district_factors.csv": {
+    "note": "Extracted by src/fetch/fetch_bbs_factors.py from the BBS Yearbook editions in bbs_yearbook_sources.csv (HYV/hybrid rice, wheat, potato, maize, tobacco, mustard by district; latest edition kept)",
+    "recorded_at": "2026-12-17",
+    "sha256": "8c8c12f32c9ac5865732cc2520022210f55122edacfed9699358bc49dc7c2097",
+    "source": "BBS Yearbook of Agricultural Statistics"
+  },
+  "bbs_national_prices.csv": {
+    "note": "Extracted by src/fetch/fetch_bbs_factors.py from the BBS Yearbook editions in bbs_yearbook_sources.csv (national harvest-time and farmers' monthly prices, Tk/quintal, every printed row with its edition)",
+    "recorded_at": "2026-12-17",
+    "sha256": "5eb2e2098e23409364deb7626cf89c9961b4a025b850354fb0939ac6a3b9e406",
+    "source": "BBS Yearbook of Agricultural Statistics"
+  },
   "bbs_yearbook_district_rice.csv": {
     "note": "Extracted by src/fetch/fetch_bbs_yearbooks.py from 13 editions (2012-2025) of the BBS Yearbook of Agricultural Statistics; PDF URLs and SHA-256 in bbs_yearbook_sources.csv",
     "recorded_at": "2026-12-10",
