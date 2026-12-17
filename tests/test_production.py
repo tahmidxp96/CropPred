@@ -65,3 +65,31 @@ def test_three_year_district_table():
     rows = three_year_rows(2022, lines)
     assert [(r["district"], r["crop_year"]) for r in rows] == [("Barguna", 2019), ("Barguna", 2020), ("Barguna", 2021)]
     assert rows[2]["production_mt_reported"] == 180.0
+
+
+def test_smoothed_base_filters_measurement_noise():
+    # a rising level seen through independent noise: smoothing beats the last value
+    rng = np.random.default_rng(1)
+    rows = []
+    for d in [f"D{i}" for i in range(30)]:
+        level = 3.0
+        for y in range(2010, 2024):
+            level += 0.05 + rng.normal(0, 0.03)
+            rows.append({"district": d, "season": "Boro", "year": y, "yield_mtha": level + rng.normal(0, 0.2)})
+    df = pd.DataFrame(rows)
+    train, target = df[df.year <= 2020], df[df.year > 2020]
+    sm = TrendAnomalyModel(weather_weight=0.0, base="smoothed").fit_trend(train)
+    assert sm.gain_["Boro"] < 0.9
+    dr = TrendAnomalyModel(weather_weight=0.0, base="persistence_drift").fit_trend(train)
+    truth = target["yield_mtha"].to_numpy()
+    e_sm = np.sqrt(np.mean((sm.predict_base(target, history=target) - truth) ** 2))
+    e_dr = np.sqrt(np.mean((dr.predict_base(target, history=target) - truth) ** 2))
+    assert e_sm < e_dr
+
+
+def test_smoothed_base_never_uses_target_year():
+    df = pd.DataFrame({"district": ["A"] * 6, "season": ["Aus"] * 6, "year": range(2010, 2016),
+                       "yield_mtha": [2.0, 2.1, 2.2, 2.3, 2.4, 9.9]})
+    m = TrendAnomalyModel(weather_weight=0.0, base="smoothed").fit_trend(df[df.year <= 2014])
+    p = m.predict_base(df[df.year == 2015], history=df)
+    assert p[0] < 3.0

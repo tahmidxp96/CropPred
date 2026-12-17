@@ -26,7 +26,7 @@ import pandas as pd
 
 from src.features import SEASONS
 from src.model import production_model
-from src.model.yield_model import BASES, TrendAnomalyModel
+from src.model.yield_model import BASES, BLEND_ALPHAS, TrendAnomalyModel
 
 FEATURES = "data/processed/features.csv"
 MODEL_PATH = "model/yield_model.joblib"
@@ -35,7 +35,11 @@ SUMMARY_PATH = "public/data/summary.json"
 BASE_NAMES = {
     "trend": "Linear trend per district and season",
     "persistence": "Persistence (last observed yield, trend drift beyond one year)",
+    "persistence_drift": "Persistence with drift (last observed yield + season mean annual change)",
+    "persistence_slope": "Persistence with district slope (last observed yield + district trend slope)",
+    **{f"blend_{a}": f"Blend: {a:g} x persistence with drift + {1 - a:g} x trend line" for a in BLEND_ALPHAS},
     "reverting": "Persistence with bounce-back (last observed yield + season average gain - a share of last year's change)",
+    "smoothed": "Smoothed level with drift (exponential smoothing, gain per season fitted on training years)",
 }
 
 TRAIN_END_YEAR = 2021   # later observed years (2022-2025) are the held-out test set
@@ -75,7 +79,35 @@ def baseline_predictions(history, target):
     lag = full.set_index(["district", "season", "year"])["yield_mtha"]
     prev = [lag.get((d, s, y - 1), np.nan) for d, s, y in zip(target["district"], target["season"], target["year"])]
     out["Last year's yield"] = prev
+    out["Last year's yield + season drift"] = (
+        TrendAnomalyModel(weather_weight=0.0, base="persistence_drift").fit_trend(history).predict_base(target, history=target))
     return out
+
+
+def block_bootstrap_gain(frame, err_model, err_ref, n=2000, seed=0, kind="rmse"):
+    """Relative gain of a model over a reference with a 90% interval, resampling whole
+    season-year cells and districts (errors within a season-year are correlated, so the
+    rows are not independent). kind: "rmse" (squared errors) or "wape" (absolute errors,
+    weights in frame["weight"])."""
+    rng = np.random.default_rng(seed)
+    f = frame.assign(_a=np.asarray(err_model, float), _b=np.asarray(err_ref, float)).dropna(subset=["_a", "_b"])
+    cells = [g for _, g in f.groupby(["season", "year"])]
+    districts = f["district"].unique()
+
+    def gain(sub):
+        if kind == "rmse":
+            return 1 - np.sqrt((sub["_a"] ** 2 * sub["_w"]).sum() / (sub["_b"] ** 2 * sub["_w"]).sum())
+        return 1 - (sub["_a"].abs() * sub["_w"]).sum() / (sub["_b"].abs() * sub["_w"]).sum()
+
+    point = gain(f.assign(_w=1.0))
+    draws = []
+    for _ in range(n):
+        w = pd.Series(rng.choice(districts, len(districts))).value_counts()
+        sub = pd.concat([cells[i] for i in rng.integers(0, len(cells), len(cells))])
+        draws.append(gain(sub.assign(_w=sub["district"].map(w).fillna(0.0))))
+    lo, hi = np.percentile(draws, [5, 95])
+    return {"gain_pct": round(float(point) * 100, 2), "ci90_pct": [round(float(lo) * 100, 2), round(float(hi) * 100, 2)],
+            "cells": len(cells)}
 
 
 # ---------------------------------------------------------------- cross-validation
@@ -161,6 +193,16 @@ def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV
     for name in base_pred.columns:
         ok = base_pred[name].notna().to_numpy()
         comparison.append({"name": name, **fmt(scores(test["yield_mtha"][ok], base_pred[name][ok]))})
+    drift_col = "Last year's yield + season drift"
+    ok = base_pred[drift_col].notna().to_numpy()
+    tt = test[ok]
+    uncertainty = {
+        "method": "season-year and district block bootstrap, 2,000 draws, 90% interval",
+        "vs_last_year": block_bootstrap_gain(
+            tt, tt["yield_mtha"] - test_pred[ok], tt["yield_mtha"] - base_pred["Last year's yield"][ok]),
+        "vs_persistence_drift": block_bootstrap_gain(
+            tt, tt["yield_mtha"] - test_pred[ok], tt["yield_mtha"] - base_pred[drift_col][ok]),
+    }
     per_season = {
         s: round(scores(test["yield_mtha"][m], test_pred[m])["r2"] * 100, 2)
         for s in SEASONS for m in [(test["season"] == s).to_numpy()]
@@ -195,6 +237,7 @@ def train_and_evaluate(df, train_end_year=TRAIN_END_YEAR, first_cv_year=FIRST_CV
         "weather_weight": weight,
         "weather_weight_cv_rmse": {str(k): round(v, 4) for k, v in weight_rmse.items()},
         "kalman": kalman,
+        "test_gain_uncertainty": uncertainty,
     }
     metrics["test"].pop("name")
     metrics["production"], prod_residuals = production_model.evaluate(train, test, heldout, test_pred)
