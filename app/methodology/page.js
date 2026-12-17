@@ -158,12 +158,14 @@ export default function MethodologyPage() {
               <Panel title="Base + weather anomaly">
                 <Formula>{"yield = base(district, season, year) + w × weather_effect(anomalies)"}</Formula>
                 <p>
-                  The base is one of three: a straight trend line per district and season; persistence, the district&apos;s
-                  most recent observed yield, drifting with its trend beyond one year; or persistence with bounce-back,
-                  which adds the season&apos;s average yearly gain and takes back part of last year&apos;s change (yields
-                  recover after a bad year and give back part of a jump). Rolling cross-validation picks one
-                  (current: <strong className="text-white">{m?.base ?? "trend"}</strong>). The weather effect is an XGBoost
-                  model (depth 3, 300 trees, learning rate 0.03) fitted to what the base leaves unexplained.
+                  Nine bases use no weather, the same set as the paper plus two: a trend line per district and season;
+                  persistence (last observed yield); persistence with the season&apos;s mean yearly gain (drift); persistence
+                  with the district&apos;s own slope; three blends of persistence-with-drift and the trend line; persistence with
+                  bounce-back; and a smoothed level with drift, which treats official yields as a slowly moving level seen
+                  through crop-cut noise and moves only part of the way toward each new figure (the share is fitted per
+                  season). Rolling cross-validation picks one (current: <strong className="text-white">{m?.base ?? "trend"}</strong>).
+                  The weather effect is an XGBoost
+                  model (depth 3, 300 trees, learning rate 0.03) fitted to what the base leaves unexplained, after removing each season&apos;s average, so it cannot pass off the yearly gain as weather.
                 </p>
               </Panel>
               <Panel title="How much to trust the weather">
