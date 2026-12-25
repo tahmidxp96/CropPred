@@ -3,7 +3,7 @@
 yield(district, season, year) = base(district, season, year) + weight * weather_effect
 
 * base, one of the kinds below (picked by rolling cross-validation in train_model.py;
-  the candidate set matches the manuscript's, paper/scripts/revision_analysis.py, plus
+  the candidate set matches paper/scripts/revision_analysis.py, plus
   "reverting" and "smoothed"):
   - "trend": a straight line per district and season, fitted by least squares. Unlike a
     tree model it keeps rising (or falling) past the last training year.
@@ -19,7 +19,7 @@ yield(district, season, year) = base(district, season, year) + weight * weather_
     Tested with the other candidate factors in src/model/factor_study.py.
   - "persistence_drift": the most recent observed yield plus the season's mean annual
     change (over all districts, training years) per year since that observation. The
-    random walk with drift, the bar the manuscript recommends.
+    random walk with drift, the main no-weather benchmark.
   - "persistence_slope": the most recent observed yield plus the district-season trend
     slope per year since that observation.
   - "blend_A": A x persistence_drift + (1 - A) x trend, for A in 0.25, 0.5, 0.75.
