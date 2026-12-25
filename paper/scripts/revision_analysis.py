@@ -83,7 +83,7 @@ class Bases:
                 continue
             last, v = prev
             gap = y - last
-            if kind == "persistence":          # the paper's original base
+            if kind == "persistence":          # the original base
                 out[i] = v + self.slope.get((d, s), 0.0) * (gap - 1)
             elif kind == "persistence_drift":   # + season mean annual change
                 out[i] = v + self.drift[s] * gap

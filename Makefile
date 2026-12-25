@@ -3,7 +3,7 @@ PYTHON ?= python3
 PY ?= $(PYTHON)
 
 .PHONY: pipeline features train factors export historical fetch fetch-yields fetch-factors test check-reproducible \
-	thesis thesis-figures check-thesis
+	analysis analysis-figures check-analysis
 
 pipeline: features train factors export historical
 
@@ -52,19 +52,19 @@ check-reproducible: pipeline
 historical:
 	$(PY) -m src.model.evaluate_historical
 
-# ---- Thesis (paper/) ----
-# Reruns every analysis reported in paper/manuscript.md from the committed data and
-# writes paper/results/. Independent of the site's model in src/model/.
-thesis: features
+# ---- Analysis scripts (paper/) ----
+# Reruns every analysis in paper/ from the committed data and writes
+# paper/results/. Independent of the site's model in src/model/.
+analysis: features
 	$(PY) -m paper.scripts.paper_analysis
 	$(PY) -m paper.scripts.revision_analysis
-	$(PY) -m paper.scripts.section5_numbers
+	$(PY) -m paper.scripts.benchmark_numbers
 	$(PY) -m paper.shocks.shock_analysis
 
-# Needs matplotlib: pip install -r requirements-paper.txt
-thesis-figures:
+# Needs matplotlib: pip install -r requirements-figures.txt
+analysis-figures:
 	$(PY) -m paper.scripts.make_figures
 
-# Fails if the rerun does not reproduce the committed thesis results.
-check-thesis: thesis
-	$(PY) scripts/check_thesis.py
+# Fails if the rerun does not reproduce the committed analysis results.
+check-analysis: analysis
+	$(PY) scripts/check_analysis.py

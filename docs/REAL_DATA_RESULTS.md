@@ -3,9 +3,8 @@
 > **Correction.** This note first reported that weather improved the yield estimates by 1.6%.
 > **That claim is withdrawn.** The gain came from the yearly rise in yields, which the weather
 > model had learned; weather adds no detectable skill. Sections 1–3 (data and checks) stand.
-> Sections 4–7 describe the first real-data model of 10 December 2026, which neither the
-> thesis nor the website uses now. Current results: [thesis](../paper/README.md),
-> [website](../README.md#current-results-website-model-bbs-yields).
+> Sections 4–7 describe the first real-data model of 10 December 2026, which is no
+> longer used. Current results: [README](../README.md#current-results-bbs-yields).
 
 This note records what changed when the simulated yield labels were replaced with district
 yields from the official BBS yearbooks, how those figures were checked, and how the new

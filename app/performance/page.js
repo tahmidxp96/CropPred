@@ -109,11 +109,6 @@ export default function PerformanceHub() {
             <p className="text-slate-300 text-sm mt-2 leading-relaxed">
               The model was trained on {model_metrics.train_years.join("–")} and scored on {testStart}–{testEnd}, which it never saw. Because Boro yields are about twice Aus yields, any model that knows the season scores a high R², so the table below compares it with simple predictors that use no weather at all.
             </p>
-            <p className="text-slate-400 text-xs mt-2 leading-relaxed">
-              The thesis reports a different model (test RMSE 0.211 t/ha, R² 93.96%). See{" "}
-              <a href="https://github.com/tahmidxp96/CropPred/blob/main/paper/README.md" className="text-emerald-300 hover:text-emerald-200">how the two compare</a>.
-              Neither finds any detectable skill from weather.
-            </p>
             {simulated && (
               <p className="text-amber-200 text-sm mt-2 leading-relaxed">
                 The yields are currently simulated and do not depend on weather, so these numbers test the pipeline, not real-world skill.

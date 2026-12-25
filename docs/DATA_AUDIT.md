@@ -32,7 +32,7 @@ These rows are kept as supplied and marked in `quality_flag` in `public/data/his
 ## Does weather add skill on the real data that exists?
 
 > Superseded by the test on the BBS yearbook yields, where weather adds no detectable skill
-> ([paper/README.md](../paper/README.md)).
+> ([README](../README.md)).
 
 A rough check on the division table (rolling CV, validating 2012–2024 on earlier years, the same trend + weather-anomaly model as the pipeline):
 

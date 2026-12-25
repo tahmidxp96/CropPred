@@ -1,7 +1,5 @@
 # Model card: CropPred district rice yield and production model
 
-> This card describes the **website's** model (`src/model/`). The thesis reports a different one: a 0.75 blend chosen from seven candidates, test RMSE 0.211 t/ha, R² 93.96%. See [paper/README.md](paper/README.md).
-
 ## Summary
 
 | | |
@@ -37,8 +35,7 @@ End-of-season district yield estimates, research on how weather anomalies relate
 
 | Predictor | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred website model | 93.63 | 0.217 | 0.152 |
-| Thesis model (0.75 blend) | 93.96 | 0.211 | 0.147 |
+| CropPred model | 93.63 | 0.217 | 0.152 |
 | Last year's yield + season drift | 93.71 | 0.215 | 0.146 |
 | Last year's yield | 92.94 | 0.228 | 0.160 |
 | Trend only | 87.70 | 0.301 | 0.229 |
@@ -72,6 +69,6 @@ A unit test (`tests/test_model_pipeline.py::test_weather_signal_is_picked_up`) c
 
 ## History
 
-The first version trained on real yields (10 December 2026) reported that weather lowered RMSE by 1.6%. That claim is withdrawn: its weather model had learned the yearly rise in yields. See [paper/README.md](paper/README.md#the-withdrawn-16-weather-gain).
+The first version trained on real yields (10 December 2026) reported that weather lowered RMSE by 1.6%. That claim is withdrawn: its weather model had learned the yearly rise in yields. See [docs/REAL_DATA_RESULTS.md](docs/REAL_DATA_RESULTS.md).
 
 Until December 2026 the labels were simulated by a formula (`simulate_bbs.py`, now deleted) and the published test R² of 97.67% measured nothing real. Before that, a three-model voting ensemble, a division-level prior, `area_ha` and 1995–2014 baseline features, injected random weather noise and an always-on Kalman correction were removed.

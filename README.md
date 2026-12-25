@@ -12,22 +12,7 @@ CropPred estimates rice yield and production for Bangladesh's 64 districts and t
 > checks and the comparison with the earlier model, which had been trained on simulated
 > labels.
 
-## Thesis or website?
-
-This repository holds two models. They agree that weather adds no detectable skill, but their numbers differ.
-
-| | Thesis | Website |
-| --- | --- | --- |
-| Where | [`paper/`](paper/README.md) | `src/model/`, and the rest of this README |
-| Model | 0.75 × (last yield + yearly gain) + 0.25 × trend line, chosen from 7 candidates | Smoothed level of past yields + yearly gain, chosen from 9 candidates |
-| Test 2022–2025 | RMSE 0.211 t/ha, R² 93.96% | RMSE 0.217 t/ha, R² 93.63% |
-| Reproduce | `make check-thesis` | `make check-reproducible` |
-
-**To check a number in the thesis, start at [paper/README.md](paper/README.md).** Both models are picked by cross-validation on 2016–2021, not by their 2022–2025 scores, but some candidates in each were added after those scores had been seen ([details](paper/README.md#how-independent-is-the-20222025-test)).
-
-An earlier version reported a 1.6% gain from weather. That claim is withdrawn: the gain was the yearly rise in yields ([explanation](paper/README.md#the-withdrawn-16-weather-gain)).
-
-## How it works (website model)
+## How it works
 
 ```
 yield(district, season, year)      = base(district, season, year) + w × weather_effect(season anomalies)
@@ -35,7 +20,7 @@ production(district, season, year) = last observed area × yield
 ```
 
 1. **Seasonal weather.** Monthly NASA POWER data at each district centroid is aggregated over each season's months: Aus April–August, Aman July–December, Boro the previous December to May. Derived indicators include growing degree days, day-night temperature range, Hargreaves-Samani potential evapotranspiration, and flood/drought threshold indices.
-2. **Base.** One of nine, picked by rolling cross-validation on the training years: the trend line per district and season; persistence (most recent observed yield); persistence plus the season's mean yearly gain (drift); persistence plus the district's slope; three blends of persistence-with-drift and the trend line; persistence with bounce-back; and a smoothed level with drift. The first seven are the thesis's candidates; the thesis selects the 0.75 blend. The smoothed base treats official yields as a slowly moving level seen through crop-cut noise: each new figure moves the level only part of the way (gain 0.5 for Aus, 0.8 Aman, 0.6 Boro, fitted on the training years). CV picks it (CV RMSE 0.2159; bounce-back 0.2203, blend 0.75 0.2253, persistence with drift 0.2309, persistence 0.2339, trend 0.2486).
+2. **Base.** One of nine, picked by rolling cross-validation on the training years: the trend line per district and season; persistence (most recent observed yield); persistence plus the season's mean yearly gain (drift); persistence plus the district's slope; three blends of persistence-with-drift and the trend line; persistence with bounce-back; and a smoothed level with drift. The smoothed base treats official yields as a slowly moving level seen through crop-cut noise: each new figure moves the level only part of the way (gain 0.5 for Aus, 0.8 Aman, 0.6 Boro, fitted on the training years). CV picks it (CV RMSE 0.2159; bounce-back 0.2203, blend 0.75 0.2253, persistence with drift 0.2309, persistence 0.2339, trend 0.2486).
 3. **Weather effect.** XGBoost on each season's weather expressed as an anomaly from that district's own climatology, fitted to what the base leaves unexplained, after removing each season's mean, so it cannot learn the yearly gain as "weather".
 4. **Weight.** `w` is chosen from {0, 0.25, 0.5, 0.75, 1} by rolling cross-validation (2016–2021). It is 0 (CV RMSE 0.2159 at 0 and at 0.25; ties go to 0): the weather model adds nothing.
 5. **Area and production.** Area is forecast as the district-season's last observed area. Nothing tested beat it: last harvest's paddy, jute and rabi-crop prices, the 2020 COVID season, HYV/hybrid share, competing wheat, maize, potato, tobacco and mustard area, recent trends, and the 3-year median the site used before. Production = area × yield, with a 10–90% band from held-out production errors.
@@ -43,14 +28,13 @@ production(district, season, year) = last observed area × yield
 
 An error-feedback ("Kalman-style") correction is tested on out-of-fold errors and applied only if it lowers CV error. It currently does not.
 
-## Current results (website model, BBS yields)
+## Current results (BBS yields)
 
 Trained on harvest years 2010–2021 and scored on held-out 2022–2025 (632 district-season-years). Written by `src/model/train_model.py` to `public/data/summary.json`.
 
 | Predictor | R² (%) | RMSE (t/ha) | MAE (t/ha) |
 | --- | --- | --- | --- |
-| CropPred website model (smoothed base, w = 0) | 93.63 | 0.217 | 0.152 |
-| Thesis model (0.75 blend; [details](paper/README.md)) | 93.96 | 0.211 | 0.147 |
+| CropPred model (smoothed base, w = 0) | 93.63 | 0.217 | 0.152 |
 | Last year's yield + season drift | 93.71 | 0.215 | 0.146 |
 | Last year's yield | 92.94 | 0.228 | 0.160 |
 | Trend only, no weather | 87.70 | 0.301 | 0.229 |
@@ -102,7 +86,7 @@ pip install -r requirements-dev.txt
 make pipeline   # data/raw -> data/processed -> model/ -> public/data
 make test       # pytest
 make check-reproducible   # fails if rerunning changes public/data (CI runs this)
-make check-thesis         # fails if rerunning changes the thesis results in paper/results (CI runs this)
+make check-analysis       # fails if rerunning changes the committed results in paper/results (CI runs this)
 ```
 
 The raw inputs are committed in `data/raw/`, and `data/raw/MANIFEST.json` records each file's source and SHA-256. To refresh them from the APIs (needs network):
@@ -163,12 +147,12 @@ data/raw/                     Committed input snapshot + MANIFEST.json
 public/data/                  JSON the site reads (minified)
 app/                          Next.js pages: dashboard, performance, methodology, explorer
 tests/                        pytest
-paper/                        Thesis: manuscript, its own frozen models and scripts, results, figures
+paper/                        Analysis scripts and their results
 ```
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs lint, pytest and both reproducibility checks (site data and thesis results) on every push and pull request, then builds the static export and deploys it with `actions/deploy-pages` from `main`. Data URLs carry the build id, so each deploy is fetched fresh and cached until the next one.
+`.github/workflows/deploy.yml` runs lint, pytest and both reproducibility checks (site data and analysis results) on every push and pull request, then builds the static export and deploys it with `actions/deploy-pages` from `main`. Data URLs carry the build id, so each deploy is fetched fresh and cached until the next one.
 
 ## Data sources
 

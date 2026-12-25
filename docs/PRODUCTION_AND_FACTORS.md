@@ -1,8 +1,5 @@
 # Production forecasts and the factors tested (December 2026)
 
-> This note is about the website's model. The thesis uses a different yield model, the 0.75
-> blend below; see [paper/README.md](../paper/README.md).
-
 CropPred now forecasts district rice **production** as well as yield:
 
 ```
@@ -104,7 +101,7 @@ the previous model (persistence + 0.25 × weather) and 0.2283 for last year's yi
 **Yield base in the full pipeline (December 2026 audit).** The factor study's
 bounce-back base wins CV but not the 2022–2025 test, where persistence with the season's
 mean yearly gain (drift) scores 0.2154 and the bounce-back 0.2200: most of its gain over
-last year's yield was the drift. `yield_model.py` now offers the manuscript's seven bases
+last year's yield was the drift. `yield_model.py` now offers seven bases
 (trend, persistence, persistence with drift, persistence with district slope, three
 blends of persistence-with-drift and trend), the bounce-back base, and a smoothed level
 with drift. About 70–85% of each district's yearly change is not shared with its own
@@ -117,12 +114,12 @@ training years: 0.5 Aus, 0.8 Aman, 0.6 Boro.
 | --- | --- | --- |
 | **Smoothed level with drift** (chosen) | **0.2159** | 0.2168 |
 | Bounce-back | 0.2203 | 0.2200 |
-| Blend 0.75 persistence-with-drift + 0.25 trend (the thesis model) | 0.2253 | 0.2112 |
+| Blend 0.75 persistence-with-drift + 0.25 trend | 0.2253 | 0.2112 |
 | Persistence with drift | 0.2309 | 0.2154 |
 | Persistence | 0.2339 | 0.2283 |
 | Trend | 0.2486 | 0.3013 |
 
-The smoothed base has the lowest CV error; the thesis's blend has the lowest error on
+The smoothed base has the lowest CV error; the 0.75 blend has the lowest error on
 2022–2025. All candidates beyond trend and persistence were added after 2022–2025 scores had
 been seen, so those years are not a fully independent test. On the older 2005–2014 table
 CV also picks it and it is best on 2013–2014 (RMSE 0.291 vs 0.309 trend, 0.313 last year).
@@ -132,7 +129,7 @@ bases that differ by a few percent. A division-level drift instead of one drift 
 season did not help (CV 0.2159 → 0.2159–0.2184).
 
 **Weather.** The weather model is now fitted to the base residual minus its season
-mean, as in the manuscript, so it cannot learn the drift as weather. CV gives it weight
+mean, so it cannot learn the drift as weather. CV gives it weight
 0 (CV RMSE 0.2159 at 0 and at 0.25). Weather stays in the pipeline and is re-weighed by
 CV on every run.
 
@@ -170,7 +167,7 @@ Forecast bands for production are the 10th–90th percentile of held-out log err
 
 | Factor | Status |
 | --- | --- |
-| Region- and season-specific weather, floods, cyclones, NDVI | Tested earlier (manuscript §5.6, `paper/shocks/`, production-drivers study): no skill for yield or area; region-by-season models did worse out of sample |
+| Region- and season-specific weather, floods, cyclones, NDVI | Tested earlier (`paper/shocks/`, production-drivers study): no skill for yield or area; region-by-season models did worse out of sample |
 | Inflation / real prices | Tested in the production-drivers study: no gain. National nominal prices did not help either (above) |
 | Agricultural wages | The yearbook wage table (7.5) changes layout every few editions (region vs district rows, meal categories) and is missing from the 2025 edition; a national series would vary only by year, like prices, which did not help. Not extracted |
 | Pests and diseases | No public district-level series; news reports are too local and sparse (production-drivers study) |

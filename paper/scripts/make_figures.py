@@ -1,4 +1,4 @@
-"""Figures for the paper, drawn from paper/results/ (run paper_analysis first).
+"""Analysis figures, drawn from paper/results/ (run paper_analysis first).
 
     python -m paper.scripts.make_figures
 

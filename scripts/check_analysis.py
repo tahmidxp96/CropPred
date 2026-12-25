@@ -1,9 +1,9 @@
-"""Fail if rerunning the thesis analyses changes any committed thesis result.
+"""Fail if rerunning the analyses in paper/ changes any committed result.
 
 Compares every JSON and CSV file in paper/results with the committed version (git HEAD).
 Numbers may differ by TOLERANCE, for last-digit differences between machines.
 
-Usage: make check-thesis
+Usage: make check-analysis
 """
 import io
 import json
@@ -45,7 +45,7 @@ def main():
     listed = subprocess.run(["git", "ls-files", str(RESULTS)], capture_output=True, text=True, check=True).stdout
     files = [Path(f) for f in listed.split("\n") if f.endswith((".json", ".csv"))]
     if not files:
-        sys.exit("No committed thesis results found.")
+        sys.exit("No committed results found.")
     for f in files:
         committed = subprocess.run(["git", "show", f"HEAD:{f.as_posix()}"], capture_output=True, text=True)
         if committed.returncode != 0:
@@ -55,10 +55,10 @@ def main():
         else:
             compare(parse(committed.stdout, f.suffix), parse(f.read_text(), f.suffix), f.name, problems)
     if problems:
-        print("The rerun does not reproduce the committed thesis results:")
+        print("The rerun does not reproduce the committed results:")
         print("\n".join(problems[:30]))
         sys.exit(1)
-    print(f"All {len(files)} thesis result files reproduced.")
+    print(f"All {len(files)} result files reproduced.")
 
 
 if __name__ == "__main__":

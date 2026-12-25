@@ -1,7 +1,7 @@
-"""The thesis's original specification (paper/manuscript.md, Section 5.3).
+"""The first real-data specification: benchmark, weather gain and weight sensitivity.
 
-This is the model whose 1.6% "weather gain" the thesis shows to be yield drift, not
-weather. The thesis's main results come from revision_analysis.py. The model is a frozen
+This is the model whose 1.6% "weather gain" turned out to be yield drift, not
+weather. The main analysis is revision_analysis.py. The model is a frozen
 copy (original_spec.py), so changes to the site's model in src/model/ do not alter these
 numbers. Run from the repository root after `make features`:
 
