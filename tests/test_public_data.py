@@ -21,6 +21,15 @@ def test_raw_snapshot_matches_manifest():
     assert verify(str(ROOT / "data" / "raw" / "MANIFEST.json")) == []
 
 
+def test_robustness_inputs_match_their_manifest():
+    # kept apart from data/raw/MANIFEST.json, which the site publishes as its own data sources
+    from src.utils.manifest import load_manifest, verify
+
+    path = str(ROOT / "data" / "raw" / "robustness" / "MANIFEST.json")
+    assert len(load_manifest(path)) == 3
+    assert verify(path) == []
+
+
 def test_summary_schema():
     summary = load("summary.json")
     assert {"model_type", "train_years", "test_years", "data_sources", "model_metrics", "feature_importances"} <= set(summary)
