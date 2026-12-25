@@ -58,5 +58,23 @@
     "recorded_at": "2026-12-02",
     "sha256": "bdfc0239c6a346b8cfad46ce1e80438571b33b84d2342e76024304e0bd2dfe3f",
     "source": "NASA POWER monthly point API"
+  },
+  "robustness/cropland_weights.csv": {
+    "note": "Cropland (class 40) share of each weather-grid cell within geoBoundaries ADM2 districts, by paper/robustness/cropland_weights.py; CC BY 4.0",
+    "recorded_at": "2026-12-25",
+    "sha256": "bb3967a35bf23f1c75855145f08d32faaa4d0d281843e5716035c68c77864f51",
+    "source": "ESA WorldCover 2021 v200"
+  },
+  "robustness/power_daily_temp_monthly.csv": {
+    "note": "Daily T2M, T2M_MAX and T2M_MIN at district centroids averaged to months, by paper/robustness/fetch_power_daily_temp.py",
+    "recorded_at": "2026-12-25",
+    "sha256": "aae1ab08b25371e5be75a9816f02c54a8872e8d757256e23a4f53766b076c6c6",
+    "source": "NASA POWER"
+  },
+  "robustness/weather_monthly_cropland.csv": {
+    "note": "Cropland-weighted district months from the daily grids, by paper/robustness/build_weather.py",
+    "recorded_at": "2026-12-25",
+    "sha256": "ffd6f18fa992e8d6e86bc4e733c38bf58bc6edbff4ed05a9992f593926978e2c",
+    "source": "ERA5-Land and ERA5 (Copernicus/ECMWF via Open-Meteo), NOAA PERSIANN-CDR"
   }
 }
