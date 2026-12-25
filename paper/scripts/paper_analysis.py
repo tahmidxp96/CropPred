@@ -1,4 +1,4 @@
-"""Analyses reported in the paper (paper/manuscript.md, Sections 5-6).
+"""Benchmark, weather-gain and weight-sensitivity analyses.
 
 Re-uses the pipeline's own training code, so every number here comes from the same model
 and split as public/data/summary.json. Run from the repository root after `make features`:

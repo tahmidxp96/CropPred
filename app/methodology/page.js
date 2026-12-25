@@ -158,7 +158,7 @@ export default function MethodologyPage() {
               <Panel title="Base + weather anomaly">
                 <Formula>{"yield = base(district, season, year) + w × weather_effect(anomalies)"}</Formula>
                 <p>
-                  Nine bases use no weather, the same set as the paper plus two: a trend line per district and season;
+                  Nine bases use no weather: a trend line per district and season;
                   persistence (last observed yield); persistence with the season&apos;s mean yearly gain (drift); persistence
                   with the district&apos;s own slope; three blends of persistence-with-drift and the trend line; persistence with
                   bounce-back; and a smoothed level with drift, which treats official yields as a slowly moving level seen
