@@ -1,5 +1,12 @@
 # Real-data rebuild (December 2026): data sources, checks and results
 
+> **Correction.** This note first reported that weather improved the yield estimates by 1.6%.
+> **That claim is withdrawn.** The gain came from the yearly rise in yields, which the weather
+> model had learned; weather adds no detectable skill. Sections 1–3 (data and checks) stand.
+> Sections 4–7 describe the first real-data model of 10 December 2026, which neither the
+> thesis nor the website uses now. Current results: [thesis](../paper/README.md),
+> [website](../README.md#current-results-website-model-bbs-yields).
+
 This note records what changed when the simulated yield labels were replaced with district
 yields from the official BBS yearbooks, how those figures were checked, and how the new
 results compare with the previous model.
@@ -68,11 +75,11 @@ matches the extraction here. For example, the 2020 edition gives Narsingdi Aus 2
 * Rows with under 500 ha of a season's rice are left out of the model (85 of 2,861,
   mostly Aus in urban or Boro-dominated districts) and kept in the raw file.
 
-## 4. Model changes
+## 4. Model changes (10 December 2026, superseded)
 
 On real yields, a straight trend line per district fitted to 2010–2021 under-predicts
 2022–2024, when yields rose faster than the trend (national mean Aman 2.53 → 2.82 t/ha,
-Aus 2.44 → 2.81 t/ha). Last year's yield follows such level shifts. The model now has
+Aus 2.44 → 2.81 t/ha). Last year's yield follows such level shifts. This version had
 two candidate bases, chosen by rolling cross-validation on the training years only:
 
 * `trend`: the previous per-district linear trend;
@@ -87,7 +94,7 @@ correction raised CV error, so it is not applied.
 In the held-out years, each year may use the observed yields of earlier test years. This
 is the same one-step-ahead information that the "last year's yield" baseline uses.
 
-## 5. Results
+## 5. Results (10 December 2026, superseded)
 
 Train 2010–2021, held-out test 2022–2025 (632 district-season-years; 2025 is Boro only).
 
@@ -100,18 +107,20 @@ Train 2010–2021, held-out test 2022–2025 (632 district-season-years; 2025 is
 
 * Within season R²: Aus 77.2%, Aman 85.6%, Boro 59.3%. Anomaly R² is 40.9%, the share of
   the year-to-year deviation from each district-season's mean that is explained.
-* **Weather's contribution:** compared with the same persistence base without weather,
-  on the 631 rows where both exist, RMSE falls from 0.2283 to 0.2247 (−1.6%). The gain is
-  small but consistent: 84% of districts improve, and a district-block bootstrap 95% CI
-  for the MSE reduction is [0.0012, 0.0021] (t/ha)², which excludes zero.
+* **No weather gain.** With the weather term, RMSE is 1.6% lower than with last year's yield
+  alone (0.2283 to 0.2247 on the 631 rows where both exist). This was first reported as
+  weather skill, but it is drift. Adding each season's average yearly gain at the same
+  weight, with no weather, gives 0.2244, and the part of the weather term specific to each
+  district gives 0.2285, worse than no term. The district bootstrap that made the gain look
+  significant treated 64 districts as independent, although they share the same yearly rise.
 * **Older 2005–2014 table** (`make historical`, 16 greater districts, test 2013–2014):
   the same procedure picks persistence with w = 0.25. It scores RMSE 0.320, against 0.309
   for the trend and 0.313 for last year's yield. On that small, older set weather still
   does not help.
 
-## 6. Comparison with the previous model
+## 6. Comparison with the simulated-label model
 
-| | Previous model | New model |
+| | Simulated-label model | Model of 10 December 2026 |
 | --- | --- | --- |
 | Yield labels | Simulated by formula (2015–2023) | BBS yearbooks (2010–2025) |
 | Rows | 1,728 | 2,776 used (2,861 extracted) |
@@ -119,19 +128,17 @@ Train 2010–2021, held-out test 2022–2025 (632 district-season-years; 2025 is
 | Weather weight (CV) | 0 | 0.25 |
 | Test years | 2022–2023 | 2022–2025 |
 | Test R² / RMSE | 97.67% / 0.144 | 93.16% / 0.225 |
-| Beats best no-weather baseline? | No (equal to trend) | Yes, by 1.6% RMSE (last year's yield) |
+| Beats best no-weather baseline? | No (equal to trend) | No: beats last year's yield by 1.6% RMSE, but not last year's yield plus the yearly gain (0.215) |
 | Within-season R² | 65–69% | 59–86% |
 | Anomaly R² | −3.6% | 40.9% |
 
 The old pooled R² was higher because the labels were a smooth formula with 2% noise. It
-did not measure skill. The new numbers are lower but come from real yields, and they are
-the first in this project where weather adds measurable skill over the best no-weather
-baseline.
+did not measure skill. The new numbers are lower but come from real yields.
 
 ## 7. Caveats
 
-* Most of the skill comes from persistence. The weather gain is small, so any claim
-  should be stated relative to the persistence baseline.
+* The skill comes from past yields, not weather. Any weather claim should be tested against
+  last year's yield plus the average yearly gain, not last year's yield alone.
 * The weather is monthly NASA POWER at district centroids (~0.5° grid). Floods, cyclones
   and other sub-monthly shocks are not resolved.
 * BBS yields are survey/crop-cut estimates. Changes in estimation method between

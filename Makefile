@@ -2,7 +2,8 @@
 PYTHON ?= python3
 PY ?= $(PYTHON)
 
-.PHONY: pipeline features train factors export historical fetch fetch-yields fetch-factors test check-reproducible
+.PHONY: pipeline features train factors export historical fetch fetch-yields fetch-factors test check-reproducible \
+	thesis thesis-figures check-thesis
 
 pipeline: features train factors export historical
 
@@ -50,3 +51,20 @@ check-reproducible: pipeline
 # data/raw/nasa_weather_2004_2014.csv exists (python -m src.fetch.fetch_nasa --start 2004 --end 2014 --historical).
 historical:
 	$(PY) -m src.model.evaluate_historical
+
+# ---- Thesis (paper/) ----
+# Reruns every analysis reported in paper/manuscript.md from the committed data and
+# writes paper/results/. Independent of the site's model in src/model/.
+thesis: features
+	$(PY) -m paper.scripts.paper_analysis
+	$(PY) -m paper.scripts.revision_analysis
+	$(PY) -m paper.scripts.section5_numbers
+	$(PY) -m paper.shocks.shock_analysis
+
+# Needs matplotlib: pip install -r requirements-paper.txt
+thesis-figures:
+	$(PY) -m paper.scripts.make_figures
+
+# Fails if the rerun does not reproduce the committed thesis results.
+check-thesis: thesis
+	$(PY) scripts/check_thesis.py

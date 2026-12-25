@@ -1,5 +1,8 @@
 # Production forecasts and the factors tested (December 2026)
 
+> This note is about the website's model. The thesis uses a different yield model, the 0.75
+> blend below; see [paper/README.md](../paper/README.md).
+
 CropPred now forecasts district rice **production** as well as yield:
 
 ```
@@ -114,12 +117,14 @@ training years: 0.5 Aus, 0.8 Aman, 0.6 Boro.
 | --- | --- | --- |
 | **Smoothed level with drift** (chosen) | **0.2159** | 0.2168 |
 | Bounce-back | 0.2203 | 0.2200 |
-| Blend 0.75 persistence-with-drift + 0.25 trend (the manuscript's choice) | 0.2253 | 0.2112 |
+| Blend 0.75 persistence-with-drift + 0.25 trend (the thesis model) | 0.2253 | 0.2112 |
 | Persistence with drift | 0.2309 | 0.2154 |
 | Persistence | 0.2339 | 0.2283 |
 | Trend | 0.2486 | 0.3013 |
 
-The smoothed base is the only one good in both periods, and on the older 2005–2014 table
+The smoothed base has the lowest CV error; the thesis's blend has the lowest error on
+2022–2025. All candidates beyond trend and persistence were added after 2022–2025 scores had
+been seen, so those years are not a fully independent test. On the older 2005–2014 table
 CV also picks it and it is best on 2013–2014 (RMSE 0.291 vs 0.309 trend, 0.313 last year).
 On 2022–2025 its difference from persistence with drift is −0.7% of RMSE, 90% interval
 −7.8% to +3.4% (bootstrap over season-years and districts): four test years cannot rank

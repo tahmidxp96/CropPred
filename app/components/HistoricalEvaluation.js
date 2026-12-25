@@ -59,9 +59,9 @@ export default function HistoricalEvaluation() {
           <p className="text-xs text-slate-300 mt-4">
             Weather weight chosen by cross-validation: <span className="font-mono">{m.weather_weight}</span>. Anomaly R²:{" "}
             <span className="font-mono">{m.test_anomaly_r2}%</span>.{" "}
-            {m.weather_beats_trend
-              ? "On real yields, adding weather lowers the error compared with the trend alone."
-              : "On real yields, adding weather does not lower the error compared with the trend alone."}
+            {m.weather_weight === 0
+              ? "With weight 0, weather plays no part in these predictions: the model's result comes from past yields alone."
+              : "To judge what weather adds, compare the model with last year's yield plus season drift, not with the trend alone."}
           </p>
         </>
       ) : (

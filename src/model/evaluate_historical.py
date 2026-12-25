@@ -52,7 +52,7 @@ def with_weather(labels, nasa):
     metrics["source"] = "src/model/evaluate_historical.py"
     metrics.pop("generated_at", None)
     model, trend = metrics["baselines"][0], next(b for b in metrics["baselines"] if b["name"].startswith("Trend"))
-    metrics["weather_beats_trend"] = bool(model["rmse"] < trend["rmse"])
+    metrics["model_beats_trend"] = bool(model["rmse"] < trend["rmse"])
     return metrics
 
 
@@ -94,7 +94,7 @@ def main():
         print(f"Weather weight {m['weather_weight']}  CV RMSE {m['weather_weight_cv_rmse']}")
         for b in m["baselines"]:
             print(f"  {b['name']:<28} R² {b['r2']:6.2f}%  RMSE {b['rmse']:.4f}  MAE {b['mae']:.4f}")
-        print(f"  anomaly R² {m['test_anomaly_r2']}%  weather beats trend: {m['weather_beats_trend']}")
+        print(f"  anomaly R² {m['test_anomaly_r2']}%  model beats trend: {m['model_beats_trend']} (weather weight {m['weather_weight']})")
     else:
         print(result["next_step"])
     print(f"Wrote {OUTPUT}")

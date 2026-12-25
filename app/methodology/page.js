@@ -71,8 +71,8 @@ export default function MethodologyPage() {
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">From monthly weather to district yield estimates</h2>
           <p className="text-slate-300 text-sm leading-relaxed">
-            Each district&apos;s yield is modelled as a baseline (its last observed yield or its long-term trend, whichever
-            cross-validates better) plus a weather effect learned from how unusual each season&apos;s weather was.
+            Each district&apos;s yield is modelled as a baseline built from its past yields (chosen by cross-validation)
+            plus a weather effect learned from how unusual each season&apos;s weather was.
             Cross-validation decides how much weight the weather effect gets, and every accuracy number is reported next
             to simple baselines.
           </p>
@@ -158,7 +158,7 @@ export default function MethodologyPage() {
               <Panel title="Base + weather anomaly">
                 <Formula>{"yield = base(district, season, year) + w × weather_effect(anomalies)"}</Formula>
                 <p>
-                  Nine bases use no weather, the same set as the paper plus two: a trend line per district and season;
+                  Nine bases use no weather, the thesis&apos;s seven plus two: a trend line per district and season;
                   persistence (last observed yield); persistence with the season&apos;s mean yearly gain (drift); persistence
                   with the district&apos;s own slope; three blends of persistence-with-drift and the trend line; persistence with
                   bounce-back; and a smoothed level with drift, which treats official yields as a slowly moving level seen
@@ -166,6 +166,12 @@ export default function MethodologyPage() {
                   season). Rolling cross-validation picks one (current: <strong className="text-white">{m?.base ?? "trend"}</strong>).
                   The weather effect is an XGBoost
                   model (depth 3, 300 trees, learning rate 0.03) fitted to what the base leaves unexplained, after removing each season&apos;s average, so it cannot pass off the yearly gain as weather.
+                </p>
+                <p>
+                  The thesis reports a different model: a blend of 0.75 × (last observed yield + yearly gain) and 0.25 × the
+                  trend line, chosen from its seven bases (2022–2025 RMSE 0.211 t/ha, R² 93.96%). Its results and code are in{" "}
+                  <a href="https://github.com/tahmidxp96/CropPred/blob/main/paper/README.md" className="text-emerald-300 hover:text-emerald-200">the paper folder of the repository</a>.
+                  Both find that weather adds no detectable skill.
                 </p>
               </Panel>
               <Panel title="How much to trust the weather">

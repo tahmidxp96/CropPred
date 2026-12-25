@@ -53,8 +53,29 @@ jobs:
       - name: Check the pipeline reproduces the published data
         run: make check-reproducible
 
+  thesis:
+    name: Thesis results reproduce
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      # Rerun every analysis in paper/ and fail if a reported number would change.
+      - name: Check the thesis results reproduce
+        run: make check-thesis
+
   build-and-deploy:
-    needs: checks
+    needs: [checks, thesis]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

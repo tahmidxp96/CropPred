@@ -32,7 +32,7 @@ from sklearn.linear_model import RidgeCV
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
 
-from src.model.yield_model import ANOMALY_FEATURES, XGB_PARAMS
+from paper.scripts.original_spec import ANOMALY_FEATURES, XGB_PARAMS
 
 FEATURES = "data/processed/features.csv"
 WEATHER = "data/processed/weather_seasonal.csv"
