@@ -1,3 +1,0 @@
-# Extra packages for the analysis figures (make analysis-figures).
--r requirements.txt
-matplotlib==3.11.2

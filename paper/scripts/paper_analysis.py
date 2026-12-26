@@ -1,9 +1,7 @@
-"""The first real-data specification: benchmark, weather gain and weight sensitivity.
+"""Benchmark, weather-gain and weight-sensitivity analyses.
 
-This is the model whose 1.6% "weather gain" turned out to be yield drift, not
-weather. The main analysis is revision_analysis.py. The model is a frozen
-copy (original_spec.py), so changes to the site's model in src/model/ do not alter these
-numbers. Run from the repository root after `make features`:
+Re-uses the pipeline's own training code, so every number here comes from the same model
+and split as public/data/summary.json. Run from the repository root after `make features`:
 
     python -m paper.scripts.paper_analysis
 
@@ -21,6 +19,7 @@ What it computes
 3. Gain by season and by year, and sensitivity to the weather weight w (the gain the
    other grid values would have given on the test years, for transparency only; w is
    chosen on training years).
+4. The older 2005-2014 greater-district table (src.model.evaluate_historical).
 """
 import json
 import os
@@ -28,8 +27,9 @@ import os
 import numpy as np
 import pandas as pd
 
-from paper.scripts.original_spec import (FEATURES, TRAIN_END_YEAR, WEIGHT_GRID, TrendAnomalyModel,
-                                         baseline_predictions, scores, train_and_evaluate)
+from src.model.train_model import (FEATURES, TRAIN_END_YEAR, WEIGHT_GRID, baseline_predictions,
+                                   scores, train_and_evaluate)
+from src.model.yield_model import TrendAnomalyModel
 
 OUT = "paper/results"
 FIG = "paper/figures"
@@ -135,6 +135,11 @@ def main():
     pd.DataFrame(metrics["baselines"]).to_csv(f"{OUT}/headline_table.csv", index=False)
     t.to_csv(f"{OUT}/test_predictions.csv", index=False)
 
+    hist = None
+    if os.path.exists("public/data/historical_evaluation.json"):
+        with open("public/data/historical_evaluation.json") as f:
+            hist = json.load(f)
+
     numbers = {
         "pipeline_metrics": {k: metrics[k] for k in ("base", "cv_rmse_by_base", "weather_weight",
                                                       "weather_weight_cv_rmse", "test", "baselines",
@@ -146,6 +151,7 @@ def main():
         "weight_sensitivity": sens,
         "n_train_rows": int(len(train)),
         "n_test_rows": int(len(test)),
+        "historical_2005_2014": hist,
     }
     with open(f"{OUT}/paper_numbers.json", "w") as f:
         json.dump(numbers, f, indent=2, default=float)

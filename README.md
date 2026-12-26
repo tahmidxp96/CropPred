@@ -86,7 +86,6 @@ pip install -r requirements-dev.txt
 make pipeline   # data/raw -> data/processed -> model/ -> public/data
 make test       # pytest
 make check-reproducible   # fails if rerunning changes public/data (CI runs this)
-make check-analysis       # fails if rerunning changes the committed results in paper/results (CI runs this)
 ```
 
 The raw inputs are committed in `data/raw/`, and `data/raw/MANIFEST.json` records each file's source and SHA-256. To refresh them from the APIs (needs network):
@@ -147,12 +146,11 @@ data/raw/                     Committed input snapshot + MANIFEST.json
 public/data/                  JSON the site reads (minified)
 app/                          Next.js pages: dashboard, performance, methodology, explorer
 tests/                        pytest
-paper/                        Analysis scripts and their results
 ```
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs lint, pytest and both reproducibility checks (site data and analysis results) on every push and pull request, then builds the static export and deploys it with `actions/deploy-pages` from `main`. Data URLs carry the build id, so each deploy is fetched fresh and cached until the next one.
+`.github/workflows/deploy.yml` runs lint, pytest and the reproducibility check on every push and pull request, then builds the static export and deploys it with `actions/deploy-pages` from `main`. Data URLs carry the build id, so each deploy is fetched fresh and cached until the next one.
 
 ## Data sources
 

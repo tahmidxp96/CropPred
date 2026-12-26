@@ -25,13 +25,12 @@ from sklearn.linear_model import RidgeCV
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
 
-from paper.scripts.original_spec import XGB_PARAMS
+from src.model.yield_model import XGB_PARAMS
 from paper.scripts.revision_analysis import (Bases, base_pred, obs_dict, in_sample_base, cv_bases, block_bootstrap,
                                              year_clustered_t, rmse, GROUPS, WEIGHTS, KEYS, TRAIN_END, FIRST_CV, SEED)
 
 FEATURES = "data/processed/features.csv"
 SHOCKS = "data/processed/shock_indicators.csv"
-SHOCKS_COMMITTED = "paper/results/shocks/shock_indicators.csv"  # used when the indicators were not rebuilt
 OUT = "paper/results/shocks"
 
 HAOR = set(GROUPS["haor"])
@@ -275,7 +274,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
 
     df = pd.read_csv(FEATURES)[["district", "year", "season", "yield_mtha", "area_ha", "production_mt"]]
-    shocks = pd.read_csv(SHOCKS if os.path.exists(SHOCKS) else SHOCKS_COMMITTED)
+    shocks = pd.read_csv(SHOCKS)
     df = df.merge(shocks, on=["district", "year", "season"], how="left")
     missing = df[ALL_COLS].isna().mean().round(3).to_dict()
     # The NDVI record changes sensor (AVHRR to 2013, VIIRS S-NPP 2014-22, VIIRS NOAA-20 2023-).

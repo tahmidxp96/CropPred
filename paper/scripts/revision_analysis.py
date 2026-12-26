@@ -32,7 +32,7 @@ from sklearn.linear_model import RidgeCV
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
 
-from paper.scripts.original_spec import ANOMALY_FEATURES, XGB_PARAMS
+from src.model.yield_model import ANOMALY_FEATURES, XGB_PARAMS
 
 FEATURES = "data/processed/features.csv"
 WEATHER = "data/processed/weather_seasonal.csv"
@@ -83,7 +83,7 @@ class Bases:
                 continue
             last, v = prev
             gap = y - last
-            if kind == "persistence":          # the original base
+            if kind == "persistence":          # the paper's original base
                 out[i] = v + self.slope.get((d, s), 0.0) * (gap - 1)
             elif kind == "persistence_drift":   # + season mean annual change
                 out[i] = v + self.drift[s] * gap
