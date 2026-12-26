@@ -29,7 +29,7 @@ def test_weather_path_runs_on_fetched_file_shape():
     assert m["train_years"][1] == eh.TRAIN_END_YEAR
     assert [f["val_year"] for f in m["cv"]["folds"]] == list(range(eh.FIRST_CV_YEAR, eh.TRAIN_END_YEAR + 1))
     assert m["weather_weight"] in (0.0, 0.25, 0.5, 0.75, 1.0)
-    assert isinstance(m["weather_beats_trend"], bool)
+    assert isinstance(m["model_beats_trend"], bool)
 
 
 def test_status_without_weather(tmp_path, monkeypatch):

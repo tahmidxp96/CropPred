@@ -119,7 +119,9 @@ training years: 0.5 Aus, 0.8 Aman, 0.6 Boro.
 | Persistence | 0.2339 | 0.2283 |
 | Trend | 0.2486 | 0.3013 |
 
-The smoothed base is the only one good in both periods, and on the older 2005–2014 table
+The smoothed base has the lowest CV error; the 0.75 blend has the lowest error on
+2022–2025. All candidates beyond trend and persistence were added after 2022–2025 scores had
+been seen, so those years are not a fully independent test. On the older 2005–2014 table
 CV also picks it and it is best on 2013–2014 (RMSE 0.291 vs 0.309 trend, 0.313 last year).
 On 2022–2025 its difference from persistence with drift is −0.7% of RMSE, 90% interval
 −7.8% to +3.4% (bootstrap over season-years and districts): four test years cannot rank

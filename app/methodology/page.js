@@ -71,8 +71,8 @@ export default function MethodologyPage() {
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">From monthly weather to district yield estimates</h2>
           <p className="text-slate-300 text-sm leading-relaxed">
-            Each district&apos;s yield is modelled as a baseline (its last observed yield or its long-term trend, whichever
-            cross-validates better) plus a weather effect learned from how unusual each season&apos;s weather was.
+            Each district&apos;s yield is modelled as a baseline built from its past yields (chosen by cross-validation)
+            plus a weather effect learned from how unusual each season&apos;s weather was.
             Cross-validation decides how much weight the weather effect gets, and every accuracy number is reported next
             to simple baselines.
           </p>
